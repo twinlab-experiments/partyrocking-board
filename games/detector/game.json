@@ -1,0 +1,9 @@
+{
+  "name": "Detector de piezas",
+  "icon": "🔍",
+  "order": 900,
+  "description": "Herramienta de pruebas: enseña los toques y las piezas que reconoce la mesa, y calibra la escala de la pantalla.",
+  "minPlayers": 1,
+  "maxPlayers": 1,
+  "pieces": []
+}

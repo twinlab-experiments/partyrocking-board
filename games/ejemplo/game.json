@@ -1,0 +1,9 @@
+{
+  "name": "Cada una a su casa",
+  "icon": "🏠",
+  "order": 800,
+  "description": "Ejemplo de fichas en pantalla: arrastra cada ficha hasta la casa de su color. Sirve de plantilla para los juegos nuevos.",
+  "minPlayers": 1,
+  "maxPlayers": 4,
+  "pieces": ["ficha-roja", "ficha-azul", "ficha-verde", "ficha-amarilla"]
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Cada una a su casa</title>
+<link rel="stylesheet" href="/lib/mesa.css">
+<style>
+  /* Juego de ejemplo de la fase 1 (fichas en pantalla). Cópialo para empezar uno nuevo. */
+  body { background: radial-gradient(circle at 50% 50%, #1f2d3a 0%, var(--fondo) 75%); }
+  .casa {
+    position: fixed; border-radius: 50%;
+    border: 4px dashed var(--c); background: color-mix(in srgb, var(--c) 12%, transparent);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .casa.llena { border-style: solid; background: color-mix(in srgb, var(--c) 35%, transparent); }
+  .casa.mal { animation: temblor 0.35s; }
+  @keyframes temblor { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .mesa-ficha.bote { animation: bote 0.4s; }
+  @keyframes bote { 50% { filter: brightness(1.6); } }
+
+  /* La mesa no tiene "arriba": el aviso sale para los dos lados. */
+  #fin { position: fixed; inset: 0; display: none; place-items: center; background: rgba(0, 0, 0, 0.55); z-index: 1000; }
+  #fin.visible { display: grid; }
+  #fin .caja { display: grid; gap: 28px; justify-items: center; }
+  #fin h1 { margin: 0; font-size: 44px; }
+  #fin .lejos { transform: rotate(180deg); }
+  #otra { padding: 16px 34px; border-radius: 14px; font-size: 22px; background: var(--acento); color: #1a1a1a; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="fin">
+  <div class="caja">
+    <h1 class="lejos">¡Todas en casa!</h1>
+    <div id="otra">Otra vez</div>
+    <h1>¡Todas en casa!</h1>
+  </div>
+</div>
+
+<script src="/lib/catalogo.js"></script>
+<script src="/lib/piezas.js"></script>
+<script src="/lib/fichas.js"></script>
+<script src="/lib/mesa.js"></script>
+<script>
+  const mesa = new Mesa();
+  const COLORES = ["ficha-roja", "ficha-azul", "ficha-verde", "ficha-amarilla"];
+  const RADIO_CASA = mesa.mmAPx(32);
+  const casas = {};   // tipo -> {el, x, y, llena}
+  const fichas = [];
+
+  // Cada ficha empieza junto a un borde distinto: un jugador por lado.
+  function salida(i) {
+    const w = innerWidth, h = innerHeight, m = mesa.mmAPx(45);
+    return [{ x: w / 2, y: h - m }, { x: w / 2, y: m }, { x: m, y: h / 2 }, { x: w - m, y: h / 2 }][i];
+  }
+
+  function montar() {
+    const cx = innerWidth / 2, cy = innerHeight / 2, sep = RADIO_CASA * 1.35;
+    COLORES.forEach((tipo, i) => {
+      const x = cx + (i % 2 ? sep : -sep), y = cy + (i < 2 ? -sep : sep);
+      const el = document.createElement("div");
+      el.className = "casa";
+      el.style.cssText = `left:${x - RADIO_CASA}px;top:${y - RADIO_CASA}px;width:${2 * RADIO_CASA}px;height:${2 * RADIO_CASA}px;--c:${mesa.tipo(tipo).color}`;
+      document.body.appendChild(el);
+      casas[tipo] = { el, x, y, llena: false };
+      const s = salida(i);
+      fichas.push(mesa.ficha({ tipo, x: s.x, y: s.y, contenido: "★", datos: { salida: s } }));
+    });
+  }
+
+  function reiniciar() {
+    for (const f of fichas) f.mover(f.datos.salida.x, f.datos.salida.y);
+    for (const c of Object.values(casas)) { c.llena = false; c.el.classList.remove("llena"); }
+    document.getElementById("fin").classList.remove("visible");
+  }
+
+  const casaBajo = (p) => Object.entries(casas).find(([, c]) => Math.hypot(p.x - c.x, p.y - c.y) < RADIO_CASA);
+
+  // Al cogerla, su casa deja de estar llena (por si la sacan).
+  mesa.on("pieza:cogida", (p) => {
+    const c = casas[p.tipo];
+    if (c && casaBajo(p)?.[0] === p.tipo) { c.llena = false; c.el.classList.remove("llena"); }
+  });
+
+  // Al soltarla: si está en su casa, encaja en el centro; si está en otra, vuelve a su salida.
+  mesa.on("pieza:soltada", (p) => {
+    const bajo = casaBajo(p);
+    if (!bajo) return;
+    const [tipo, c] = bajo;
+    if (tipo === p.tipo) {
+      p.ficha.mover(c.x, c.y);
+      c.llena = true;
+      c.el.classList.add("llena");
+      if (Object.values(casas).every((k) => k.llena)) document.getElementById("fin").classList.add("visible");
+    } else {
+      c.el.classList.remove("mal"); void c.el.offsetWidth; c.el.classList.add("mal");
+      p.ficha.mover(p.ficha.datos.salida.x, p.ficha.datos.salida.y);
+    }
+  });
+
+  // Un toque (o clic) sin moverla: la ficha destella.
+  mesa.on("pieza:tocada", (p) => {
+    const el = p.ficha.el;
+    el.classList.remove("bote"); void el.offsetWidth; el.classList.add("bote");
+  });
+
+  mesa.alTocar(document.getElementById("otra"), reiniciar);
+  montar();
+</script>
+</body>
+</html>

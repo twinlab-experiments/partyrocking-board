@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Paper Ball Physics</title>
+<link rel="stylesheet" href="/lib/mesa.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+
+<div id="arriba">
+  <div id="niveles"></div>
+  <div id="pista"></div>
+</div>
+
+<div id="controles">
+  <div class="boton" id="b-deshacer" title="Quitar el último dibujo (Z)"></div>
+  <div class="boton" id="b-reiniciar" title="Empezar el nivel otra vez (R)"></div>
+  <div class="boton" id="b-sonido" title="Sonido (M)"></div>
+  <div class="boton grande" id="b-jugar" title="¡Adelante! / Pausa (espacio)"></div>
+</div>
+
+<div id="fin">
+  <div class="tarjeta">
+    <h1 id="fin-titulo">¡Muy bien!</h1>
+    <div class="estrellas">★★★</div>
+    <div class="fila">
+      <div class="boton grande" id="b-otra" title="Otra vez"></div>
+      <div class="boton grande" id="b-siguiente" title="Siguiente nivel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SDK de la mesa -->
+<script src="/lib/catalogo.js"></script>
+<script src="/lib/piezas.js"></script>
+<script src="/lib/mesa.js"></script>
+<!-- Motor de físicas (copias locales, licencia MIT: vendor/LICENCIAS.txt) -->
+<script src="vendor/matter.min.js"></script>
+<script src="vendor/decomp.min.js"></script>
+<!-- El juego: reglas y datos (también funcionan en Node) -->
+<script src="js/config.js"></script>
+<script src="js/geometria.js"></script>
+<script src="js/niveles.js"></script>
+<script src="js/gestor-niveles.js"></script>
+<script src="js/fisica.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/dibujo.js"></script>
+<!-- El juego: navegador -->
+<script src="js/render.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/entrada.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>

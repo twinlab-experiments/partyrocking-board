@@ -1,0 +1,93 @@
+/* Estilos comunes de PartyRocking Board: pantalla completa, sin selección ni gestos del navegador. */
+
+:root {
+  --fondo: #0f1419;
+  --fondo-2: #1a222b;
+  --texto: #eef2f6;
+  --texto-2: #9aa7b4;
+  --acento: #f59e0b;
+  --borde: #2c3844;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, "Segoe UI", sans-serif;
+  touch-action: none;           /* sin scroll ni zoom con los dedos */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+* { box-sizing: border-box; }
+
+/* Lo que se está tocando con alTocar() */
+.mesa-pulsado { filter: brightness(1.25); transform: scale(0.97); }
+
+/* Botón para volver al menú (lo pone mesa.js en cada juego) */
+.mesa-casa {
+  position: fixed; left: 12px; top: 12px; z-index: 50;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 28px; color: var(--texto-2);
+  background: var(--fondo-2); border: 1px solid var(--borde);
+  opacity: 0.7;
+}
+
+/* ---------------------------------------------------------------- fichas en pantalla (fichas.js) */
+
+.mesa-ficha {
+  position: fixed; left: 0; top: 0; z-index: 10;
+  display: grid; place-items: center;
+  border-radius: 50%; cursor: grab; touch-action: none;
+  background: radial-gradient(circle at 35% 30%,
+    color-mix(in srgb, var(--c) 60%, white), var(--c) 55%, color-mix(in srgb, var(--c) 65%, black));
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.12s;
+}
+.mesa-ficha.cogida {
+  cursor: grabbing;
+  box-shadow: 0 16px 26px rgba(0, 0, 0, 0.55), 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+.mesa-ficha-contenido { line-height: 1; pointer-events: none; }
+.mesa-ficha-frente {
+  position: absolute; left: 50%; top: -0.35em; margin-left: -0.2em; pointer-events: none;
+  border: 0.2em solid transparent; border-bottom: 0.3em solid var(--c); border-top: 0;
+}
+
+/* ---------------------------------------------------------------- simulador */
+
+.mesa-sim-bandeja {
+  position: fixed; left: 12px; bottom: 12px; z-index: 100;
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 10px; border-radius: 12px;
+  background: rgba(15, 20, 25, 0.92); border: 1px dashed var(--acento);
+  font-size: 14px; max-width: 220px;
+}
+.mesa-sim-bandeja small { color: var(--texto-2); font-size: 11px; }
+.mesa-sim-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 8px; cursor: grab;
+  background: var(--fondo-2);
+}
+.mesa-sim-item i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+
+.mesa-sim-pieza {
+  position: fixed; left: 0; top: 0; z-index: 90;
+  border-radius: 50%; cursor: grab;
+  background: color-mix(in srgb, var(--c) 35%, transparent);
+  border: 2px solid var(--c);
+}
+.mesa-sim-pieza.arrastrando { cursor: grabbing; }
+.mesa-sim-frente {
+  position: absolute; left: 50%; top: -9px; margin-left: -7px;
+  border: 7px solid transparent; border-bottom: 9px solid var(--c); border-top: 0;
+}
+.mesa-sim-pata {
+  position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px;
+  border-radius: 50%; background: var(--texto);
+}

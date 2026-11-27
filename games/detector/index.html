@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Detector de piezas</title>
+<link rel="stylesheet" href="/lib/mesa.css">
+<style>
+  canvas { position: fixed; inset: 0; }
+  #panel {
+    position: fixed; right: 12px; top: 12px; bottom: 12px; width: 380px;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 16px; border-radius: 16px;
+    background: rgba(26, 34, 43, 0.92); border: 1px solid var(--borde);
+    font-size: 14px;
+  }
+  #panel h2 { margin: 0; font-size: 18px; }
+  .fila { display: flex; gap: 8px; align-items: center; }
+  .cifra { font-size: 28px; font-weight: 700; color: var(--acento); }
+  .boton {
+    padding: 12px 16px; border-radius: 10px; text-align: center; flex: 1;
+    background: #2a3642; border: 1px solid var(--borde); font-size: 16px;
+  }
+  #tarjeta {
+    border: 2px dashed var(--acento); border-radius: 3.2mm; /* el radio no importa: lo que cuenta es el tamaño */
+    display: grid; place-items: center; color: var(--texto-2); font-size: 12px;
+  }
+  #registro { flex: 1; overflow: hidden; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--texto-2); }
+  #registro div:first-child { color: var(--texto); }
+  small { color: var(--texto-2); }
+</style>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+<div id="panel">
+  <h2>🔍 Detector de piezas</h2>
+  <div class="fila">
+    <div><div class="cifra" id="nToques">0</div><small>toques</small></div>
+    <div style="margin-left:24px"><div class="cifra" id="nPiezas">0</div><small>piezas</small></div>
+    <div style="margin-left:24px"><div class="cifra" id="nDedos">0</div><small>dedos</small></div>
+  </div>
+
+  <h2>Calibración</h2>
+  <small>Pon una tarjeta de crédito (85,6 × 54 mm) encima del recuadro y ajústalo hasta que coincida.</small>
+  <div id="tarjeta">tarjeta</div>
+  <div class="fila">
+    <div class="boton" id="menos">−</div>
+    <div class="boton" id="mas">+</div>
+    <div class="boton" id="reset">Reset</div>
+  </div>
+  <small id="escala"></small>
+
+  <h2>Sucesos</h2>
+  <div id="registro"></div>
+</div>
+
+<script src="/lib/catalogo.js"></script>
+<script src="/lib/piezas.js"></script>
+<script src="/lib/mesa.js"></script>
+<script>
+  const mesa = new Mesa();
+  const lienzo = document.getElementById("lienzo");
+  const ctx = lienzo.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+
+  // ---------------------------------------------------------------- calibración
+
+  function pintarTarjeta() {
+    $("tarjeta").style.width = mesa.mmAPx(85.6) + "px";
+    $("tarjeta").style.height = mesa.mmAPx(53.98) + "px";
+    $("escala").textContent = `${mesa.mmPorPx.toFixed(4)} mm por px · ${(25.4 / mesa.mmPorPx).toFixed(1)} px por pulgada`;
+  }
+  // Más grande el recuadro = menos mm por px.
+  mesa.alTocar($("menos"), () => { mesa.mmPorPx = mesa.mmPorPx * 1.01; pintarTarjeta(); });
+  mesa.alTocar($("mas"), () => { mesa.mmPorPx = mesa.mmPorPx / 1.01; pintarTarjeta(); });
+  mesa.alTocar($("reset"), () => { mesa.mmPorPx = 0; pintarTarjeta(); });
+  pintarTarjeta();
+
+  // ---------------------------------------------------------------- registro
+
+  const lineas = [];
+  mesa.on("suceso", (s) => {
+    const o = s.pieza || s.dedo;
+    const quien = s.pieza ? `${o.nombre} #${o.uid}` : `dedo ${o.id}`;
+    const donde = s.pieza ? `(${o.xMm.toFixed(0)}, ${o.yMm.toFixed(0)}) mm ${o.angulo.toFixed(0)}°` : `(${o.x.toFixed(0)}, ${o.y.toFixed(0)}) px`;
+    if (s.tipo === "movida" || s.tipo === "dedo-movido") return; // demasiados: solo se ven en el lienzo
+    lineas.unshift(`${s.tipo.padEnd(14)} ${quien} ${donde}`);
+    lineas.length = Math.min(lineas.length, 40);
+    $("registro").innerHTML = lineas.map((l) => `<div>${l}</div>`).join("");
+  });
+
+  // ---------------------------------------------------------------- dibujo
+
+  function tamano() {
+    lienzo.width = innerWidth * devicePixelRatio;
+    lienzo.height = innerHeight * devicePixelRatio;
+  }
+  addEventListener("resize", tamano);
+  tamano();
+
+  function pintar() {
+    const dpr = devicePixelRatio;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+    // Cuadrícula de 1 cm (cada 5 cm más marcada) para comprobar la calibración con una regla.
+    const cm = mesa.mmAPx(10);
+    for (let i = 0, x = 0; x < innerWidth; i++, x += cm) {
+      ctx.fillStyle = i % 5 ? "#18212a" : "#243241";
+      ctx.fillRect(Math.round(x), 0, 1, innerHeight);
+    }
+    for (let i = 0, y = 0; y < innerHeight; i++, y += cm) {
+      ctx.fillStyle = i % 5 ? "#18212a" : "#243241";
+      ctx.fillRect(0, Math.round(y), innerWidth, 1);
+    }
+
+    // Toques en bruto
+    ctx.font = "11px ui-monospace, Consolas, monospace";
+    for (const t of mesa.toques()) {
+      ctx.strokeStyle = "#5b6b7b";
+      ctx.beginPath(); ctx.arc(t.x, t.y, mesa.mmAPx(4), 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#5b6b7b";
+      ctx.fillText(t.id, t.x + 8, t.y - 8);
+    }
+
+    // Piezas reconocidas: su base, su triángulo de patas y hacia dónde miran
+    for (const p of mesa.piezas()) {
+      const pl = mesa.tipo(p.tipo);
+      const k = mesa.mmPorPx;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.angulo * Math.PI) / 180);
+      ctx.globalAlpha = p.perdida ? 0.35 : 1;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = p.color;
+      ctx.fillStyle = p.color + "33";
+      ctx.beginPath(); ctx.arc(0, 0, (pl.radio + 8) / k, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      pl.patas.forEach((q, i) => (i ? ctx.lineTo(q.x / k, q.y / k) : ctx.moveTo(q.x / k, q.y / k)));
+      ctx.closePath(); ctx.stroke();
+      // flecha del frente
+      const r = (pl.radio + 8) / k;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.moveTo(0, -r - 16); ctx.lineTo(-10, -r - 2); ctx.lineTo(10, -r - 2); ctx.fill();
+      ctx.restore();
+
+      ctx.fillStyle = "#eef2f6";
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${p.nombre} #${p.uid}`, p.x, p.y + (pl.radio + 8) / k + 20);
+      ctx.font = "12px ui-monospace, Consolas, monospace";
+      ctx.fillText(`${p.angulo.toFixed(0)}° · (${p.xMm.toFixed(0)}, ${p.yMm.toFixed(0)}) mm${p.perdida ? " · perdida" : ""}`,
+        p.x, p.y + (pl.radio + 8) / k + 36);
+      ctx.textAlign = "start";
+    }
+
+    // Dedos
+    const dedos = mesa.dedos();
+    for (const d of dedos) {
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(d.x, d.y, mesa.mmAPx(8), 0, Math.PI * 2); ctx.stroke();
+    }
+
+    $("nToques").textContent = mesa.toques().length;
+    $("nPiezas").textContent = mesa.piezas().length;
+    $("nDedos").textContent = dedos.length;
+    requestAnimationFrame(pintar);
+  }
+  requestAnimationFrame(pintar);
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/* Paper Ball Physics: interfaz con aspecto de papel y lápiz. */
+
+:root {
+  --tinta: #4a4036;
+  --papel: #fffaf0;
+  --acento: #e4572e;
+  --letra: "Segoe Print", "Comic Sans MS", "Chalkboard SE", "Bradley Hand", cursive;
+}
+
+body { background: #f3ead6; }
+#lienzo { position: fixed; inset: 0; touch-action: none; cursor: crosshair; }
+
+/* Botones de papel con borde "a mano" */
+.boton {
+  display: grid; place-items: center;
+  width: 76px; height: 76px;
+  background: var(--papel);
+  border: 3px solid var(--tinta);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  box-shadow: 3px 4px 0 rgba(74, 64, 54, 0.22);
+  transition: transform 0.12s, opacity 0.2s;
+}
+.boton svg { width: 70%; height: 70%; }
+.boton.grande { width: 104px; height: 104px; border-radius: 18px 225px 18px 255px / 255px 18px 225px 18px; }
+.boton.apagado { opacity: 0.35; }
+.boton.latido { animation: latido 1.3s ease-in-out infinite; }
+@keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1) rotate(-3deg); } }
+
+#controles {
+  position: fixed; top: 14px; right: 16px; z-index: 20;
+  display: flex; gap: 14px; align-items: center;
+}
+
+/* Niveles: puntitos numerados arriba en el centro */
+#arriba {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 20;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  pointer-events: none;
+}
+#niveles { display: flex; gap: 10px; pointer-events: auto; }
+.punto {
+  width: 50px; height: 50px; display: grid; place-items: center;
+  font: bold 24px var(--letra); color: var(--tinta);
+  background: var(--papel); border: 3px solid var(--tinta);
+  border-radius: 50% 45% 52% 48% / 48% 52% 45% 50%;
+  box-shadow: 2px 3px 0 rgba(74, 64, 54, 0.2);
+}
+.punto.actual { background: #ffd65a; transform: scale(1.15); }
+.punto.hecho { color: #e8932a; }
+.punto.cerrado { opacity: 0.35; }
+#pista {
+  font: 30px var(--letra); color: var(--tinta);
+  background: rgba(255, 250, 240, 0.85); padding: 2px 18px; border-radius: 12px;
+  transition: opacity 0.8s;
+}
+#pista.oculta { opacity: 0; }
+
+/* Fin de nivel */
+#fin {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center;
+  background: rgba(243, 234, 214, 0.35);
+  opacity: 0; pointer-events: none; transition: opacity 0.4s;
+}
+#fin.visible { opacity: 1; pointer-events: auto; }
+#fin .tarjeta {
+  display: grid; justify-items: center; gap: 18px;
+  padding: 30px 56px; background: var(--papel);
+  border: 4px solid var(--tinta);
+  border-radius: 30px 255px 25px 225px / 225px 25px 255px 30px;
+  box-shadow: 6px 8px 0 rgba(74, 64, 54, 0.2);
+  transform: rotate(-2deg) scale(0.9); transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#fin.visible .tarjeta { transform: rotate(-2deg) scale(1); }
+#fin-titulo { margin: 0; font: bold 64px var(--letra); color: var(--acento); }
+#fin .estrellas { font-size: 56px; color: #f2b134; letter-spacing: 10px; }
+#fin .fila { display: flex; gap: 26px; }
+#b-siguiente { background: #c9ecc6; }
+
+/* El botón ⌂ de la plataforma, con el mismo aspecto de papel */
+.mesa-casa {
+  background: var(--papel); color: var(--tinta); opacity: 1;
+  border: 3px solid var(--tinta);
+  border-radius: 50% 45% 52% 48% / 48% 52% 45% 50%;
+  box-shadow: 2px 3px 0 rgba(74, 64, 54, 0.2);
+}

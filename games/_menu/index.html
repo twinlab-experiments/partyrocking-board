@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>PartyRocking Board</title>
+<link rel="stylesheet" href="/lib/mesa.css">
+<style>
+  body {
+    display: grid; grid-template-rows: auto 1fr auto;
+    background: radial-gradient(circle at 50% 50%, #1d2833 0%, var(--fondo) 70%);
+  }
+  /* La mesa no tiene "arriba": el título sale para los que se sientan a cada lado. */
+  .banda { padding: 18px; text-align: center; }
+  .banda h1 { margin: 0; font-size: 34px; letter-spacing: 0.04em; }
+  .banda p { margin: 4px 0 0; color: var(--texto-2); }
+  .banda.lejos { transform: rotate(180deg); }
+
+  #juegos {
+    align-self: center; justify-self: center;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 24px;
+    padding: 24px; max-width: 1200px;
+  }
+  .juego {
+    width: 240px; padding: 22px; border-radius: 22px;
+    background: var(--fondo-2); border: 1px solid var(--borde);
+    text-align: center; transition: transform 0.1s;
+  }
+  .juego .icono { font-size: 64px; line-height: 1; }
+  .juego h2 { margin: 12px 0 6px; font-size: 22px; }
+  .juego p { margin: 0; color: var(--texto-2); font-size: 14px; line-height: 1.35; }
+  .juego .datos { margin-top: 10px; font-size: 13px; color: var(--acento); }
+  .vacio { color: var(--texto-2); }
+</style>
+</head>
+<body>
+  <div class="banda lejos"><h1>PartyRocking Board</h1><p>Toca un juego para empezar</p></div>
+  <div id="juegos"><p class="vacio">Cargando juegos…</p></div>
+  <div class="banda"><h1>PartyRocking Board</h1><p>Toca un juego para empezar</p></div>
+
+<script src="/lib/catalogo.js"></script>
+<script src="/lib/piezas.js"></script>
+<script src="/lib/mesa.js"></script>
+<script>
+  const mesa = new Mesa();
+  const caja = document.getElementById("juegos");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  fetch("/api/games")
+    .then((r) => r.json())
+    .then((juegos) => {
+      caja.innerHTML = "";
+      if (!juegos.length) caja.innerHTML = `<p class="vacio">No hay juegos en games/</p>`;
+      for (const j of juegos) {
+        const el = document.createElement("div");
+        el.className = "juego";
+        const jugadores = j.minPlayers === j.maxPlayers
+          ? `${j.minPlayers} jugador${j.minPlayers === 1 ? "" : "es"}`
+          : `${j.minPlayers}–${j.maxPlayers} jugadores`;
+        el.innerHTML = `<div class="icono">${esc(j.icon)}</div><h2>${esc(j.name)}</h2><p>${esc(j.description)}</p>` +
+          `<div class="datos">${esc(jugadores)}${j.pieces.length ? " · " + j.pieces.length + " piezas" : ""}</div>`;
+        caja.appendChild(el);
+        mesa.alTocar(el, () => mesa.juego(j.id));
+      }
+    })
+    .catch(() => { caja.innerHTML = `<p class="vacio">No se pudo leer la lista de juegos</p>`; });
+</script>
+</body>
+</html>

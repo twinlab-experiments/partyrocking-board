@@ -1,0 +1,9 @@
+{
+  "name": "Paper Ball Physics",
+  "icon": "✏️",
+  "order": 10,
+  "description": "Dibuja rampas, puentes y palancas que cobran vida y mete la bola de papel en la papelera.",
+  "minPlayers": 1,
+  "maxPlayers": 4,
+  "pieces": []
+}

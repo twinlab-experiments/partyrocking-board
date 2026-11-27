@@ -1,0 +1,15 @@
+{
+  "name": "partyrocking-board",
+  "version": "0.1.0",
+  "description": "PartyRocking Board: mesa de juegos local. Una pantalla táctil tumbada sobre la mesa y piezas físicas que la pantalla reconoce.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/piezas.js && node test/servidor.js && node test/paperball.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

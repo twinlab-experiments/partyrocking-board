@@ -1,0 +1,37 @@
+# CLAUDE.md: guía para seguir desarrollando PartyRocking Board
+
+PartyRocking Board es una mesa de juegos: una pantalla táctil tumbada, jugadores alrededor y piezas físicas que la pantalla reconoce (tres patas conductoras en triángulo). Está inspirada en board.fun, pero es un diseño propio. Es el proyecto hermano de `../partyrocking-web` (la misma plataforma con móviles como mandos) y sigue su estilo: JavaScript sin compilar, sin frameworks y sin dependencias.
+
+El usuario escribe en **español**. Mantén los textos de la interfaz, los comentarios, los nombres del SDK y los mensajes de commit en español.
+
+**Fase actual: 1, juegos con fichas en pantalla.** Los juegos se implementan y se prueban con clics y arrastrando fichas dibujadas (`mesa.ficha()`, en `fichas.js`), con el ratón o con el dedo. No hacen falta piezas físicas. El reconocimiento de piezas (`piezas.js`, el simulador y el detector) ya existe, pero es para la fase 2. Las fichas emiten los mismos sucesos `pieza:*` que darán las piezas físicas. Escribe los juegos contra esos sucesos, para que la fase 2 no obligue a reescribirlos.
+
+**El `README.md` es la definición viva del proyecto.** Cuando cambie una decisión, la arquitectura, el SDK, el catálogo o la hoja de ruta, actualízalo en el mismo cambio.
+
+## Comandos
+
+```bash
+npm start   # http://localhost:8080/  (?sim=1 o F2: simulador con ratón)
+npm test    # test/piezas.js (reconocimiento y seguimiento) + test/servidor.js
+```
+
+## Dónde está cada cosa
+
+- `server.js`: solo sirve ficheros y `GET /api/games`. No sabe nada de juegos ni de piezas. Sin dependencias.
+- `public/lib/piezas.js`: `reconocer` (tríos de toques → piezas) y `Seguidor` (sucesos en el tiempo). UMD y sin DOM: todo lo que se pueda probar en Node va aquí o en ficheros parecidos.
+- `public/lib/catalogo.js`: las piezas. Si añades una, `validarCatalogo` debe seguir pasando y la tabla del README debe reflejarla.
+- `public/lib/mesa.js`: el SDK del navegador (`Mesa`). Recoge los Pointer Events, llama a `seguidor.actualizar` en cada fotograma y emite `pieza:*` / `dedo:*`. Ofrece `alTocar`, la calibración (`mmPorPx` en `localStorage`), el simulador y el botón ⌂.
+- `public/lib/fichas.js`: `MesaFicha`, las fichas en pantalla (fase 1). Sucesos `pieza:cogida/movida/tocada/soltada`, y `cogida` y `soltada` siempre van en pareja. Lo que el juego hace por código (`mover`, `quitar`) no emite sucesos. Los elementos con `data-ficha` quedan fuera de los toques de la mesa.
+- `public/lib/simulador.js`: piezas físicas virtuales con el ratón. Los elementos con `data-sim` quedan fuera de los toques de la mesa.
+- `games/paperball/`: ✏️ Paper Ball Physics. Lee su `README.md` antes de tocarlo. Las reglas, los datos y la física (`config`, `geometria`, `niveles`, `gestor-niveles`, `fisica`, `partida`, `dibujo`) son UMD y sin DOM, y `test/paperball.js` los prueba en Node. Si cambias un nivel o un parámetro de `config.js`, `npm test` dice si los niveles siguen teniendo solución y si se pueden ganar sin dibujar. Matter.js y poly-decomp están copiados en `vendor/`.
+- `games/<id>/index.html` + `game.json`: un juego. `games/_menu/` es el menú (las carpetas con `_` no se listan). `games/ejemplo/` es la plantilla de un juego con fichas, y `games/detector/` la herramienta de piezas físicas.
+
+## Reglas (no romperlas)
+
+- Para botones, usa `mesa.alTocar`, no `click`: funciona con ratón y dedo, y no se disparará con las patas de las piezas físicas.
+- Los juegos reaccionan a los sucesos `pieza:*` y `dedo:*`, no a Pointer Events en bruto. "Jugada hecha" = `pieza:soltada`.
+- Diseña como si las fichas fueran físicas: el juego no puede moverlas en la mesa real. `ficha.mover()` sirve para colocar, encajar o devolver, no como mecánica principal.
+- La mesa no tiene "arriba": piensa en jugadores a todos los lados.
+- Todo local: sin CDN ni internet. Los recursos van en la carpeta del juego.
+- Unidades: px de CSS para la posición en pantalla y mm para la geometría de las piezas. Los ángulos van en grados, en el sentido de las agujas del reloj, con 0 hacia arriba de la pantalla.
+- Juegos originales: se puede tomar un género como inspiración, pero sin copiar nombres, arte, personajes ni niveles.
