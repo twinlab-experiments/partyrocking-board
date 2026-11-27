@@ -21,6 +21,7 @@
       this.C = config;
       this.trazos = new Map();
       this.siguienteColor = 0;
+      this.colorElegido = null;   // null: cada trazo con el siguiente color (arcoíris); si no, ese color
       this.oyentes = {};
     }
 
@@ -36,7 +37,8 @@
       p = this._dentroDelMundo(p);
       if (this.partida.fisica.ocupado(p)) return false;
       const colores = this.C.dibujo.colores;
-      this.trazos.set(id, { puntos: [p], color: colores[this.siguienteColor++ % colores.length], bloqueado: false });
+      const color = this.colorElegido || colores[this.siguienteColor++ % colores.length];
+      this.trazos.set(id, { puntos: [p], color, bloqueado: false });
       return true;
     }
 

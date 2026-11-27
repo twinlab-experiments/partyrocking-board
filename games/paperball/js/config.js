@@ -35,6 +35,7 @@
       friccion: 0.6,
       friccionAire: 0.001,
       rebote: 0.1,
+      friccionChincheta: 0.03,  // freno del giro alrededor de una chincheta, por paso (como una bisagra)
       pasoMin: 5,               // distancia mínima entre puntos mientras se dibuja
       simplificar: 2.5,         // tolerancia de Ramer-Douglas-Peucker
       maxPuntos: 40,
@@ -52,6 +53,8 @@
     papelera: { ancho: 170, alto: 190, abertura: 36, grosor: 12 },
 
     victoria: { tiempo: 0.35 },   // segundos que la bola debe estar dentro de la papelera
+    ayuda: { tiempo: 40, perdidas: 3 }, // la ayuda (una solución en lápiz fantasma) sale a los 40 s o a la 3.ª bola perdida
+    toque: { borrar: 0.65, toqueMax: 0.4, mover: 12 }, // mantener pulsado un dibujo para borrarlo (s); toque corto = chincheta
     perdida: { espera: 0.9 },     // segundos antes de devolver la bola a su sitio
   };
 });

@@ -44,7 +44,7 @@ npm test         # pruebas sin navegador (reconocimiento de piezas + servidor)
 
 | Juego | Jugadores | De qué va |
 |---|---|---|
-| ✏️ **Paper Ball Physics** | 1–4 | Lo que dibujas cobra vida: rampas, puentes, barreras y pesos con físicas reales (Matter.js) para meter una bola de papel en la papelera. 5 niveles con muchas soluciones. Varios jugadores pueden dibujar a la vez. Detalles en [`games/paperball/README.md`](games/paperball/README.md). |
+| ✏️ **Paper Ball Physics** | 1–4 | Lo que dibujas cobra vida: rampas, puentes, barreras y pesos con físicas reales (Matter.js) para meter una bola de papel en la papelera. Chinchetas para clavar dibujos, estrellas según los dibujos usados y una ayuda que aparece si te atascas. 15 niveles en 3 mundos (cuaderno, máquinas y noche) con trampolines, cintas, ventiladores, botones, compuertas y una papelera que se mueve, un modo libre sin objetivo, un duelo para dos jugadores enfrentados (cada uno en su mitad de la pantalla, orientada hacia él) y un editor de niveles. Varios jugadores pueden dibujar a la vez, cada uno con su cera, y la vista se gira 180° para el otro lado de la mesa. Detalles en [`games/paperball/README.md`](games/paperball/README.md). |
 | 🏠 **Cada una a su casa** | 1–4 | Ejemplo y plantilla de fichas en pantalla: lleva cada ficha a su casa. |
 | 🔍 **Detector de piezas** | — | Herramienta para la fase 2: toques, piezas reconocidas y calibración. |
 
@@ -294,7 +294,9 @@ El valor se guarda en el navegador (`localStorage`, `mesa.mmPorPx`) y lo usan to
     - la geometría de los trazos;
     - que los dibujos sean cuerpos dinámicos que conservan su forma;
     - las reglas de la partida;
-    - que cada nivel no se gane sin dibujar y sí con sus soluciones.
+    - los elementos de los niveles (trampolín, cinta, ventilador, botón, compuerta, papelera móvil) y el modo libre;
+    - las operaciones del editor de niveles;
+    - que cada nivel (también los del duelo) no se gane sin dibujar y sí con sus soluciones.
 - A mano: los juegos con el ratón o en una pantalla táctil, y el Detector, con el simulador o con piezas de verdad.
 
 ## Estructura
@@ -325,6 +327,10 @@ test/
 - [ ] **Fase 1: juegos con fichas en pantalla.** Sin piezas físicas: se juega y se prueba con clics y arrastrando fichas (ratón o dedo).
   - [x] Fichas en pantalla en el SDK (`fichas.js`) y juego de ejemplo.
   - [x] Primer juego de verdad: ✏️ Paper Ball Physics (dibujo con físicas, 5 niveles).
+  - [x] Paper Ball: chinchetas, borrar un dibujo concreto, estrellas y ayuda progresiva.
+  - [x] Paper Ball: 15 niveles en 3 mundos con máquinas, modo libre, estuche de ceras, vista girada 180°, música y un sonido por color.
+  - [x] Paper Ball: duelo para dos jugadores enfrentados y editor de niveles.
+  - [ ] Paper Ball: gráficos generados (bola, papelera, texturas, decoración, personajes-cera).
   - [ ] Probar Paper Ball Physics en la pantalla táctil de 24" y ajustar trazos y botones.
   - [ ] Girar fichas con el dedo (ahora solo con la rueda del ratón).
 - [ ] **Fase 2: piezas físicas.**

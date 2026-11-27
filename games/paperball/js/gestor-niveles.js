@@ -1,7 +1,7 @@
 // Paper Ball Physics: gestor de niveles (Level Manager).
-// Sabe cuántos niveles hay, cuáles están desbloqueados y cuáles completados.
-// El progreso se guarda en un almacén con getItem/setItem (localStorage en el navegador,
-// un objeto en memoria en las pruebas).
+// Sabe cuántos niveles hay, cuáles están desbloqueados, cuáles completados y la mejor
+// puntuación (estrellas) de cada uno. El progreso se guarda en un almacén con
+// getItem/setItem (localStorage en el navegador, un objeto en memoria en las pruebas).
 (function (raiz, fabrica) {
   if (typeof module === "object" && module.exports) module.exports = fabrica();
   else raiz.PBGestorNiveles = fabrica();
@@ -22,11 +22,17 @@
       let p = {};
       try { p = JSON.parse(almacen.getItem(CLAVE)) || {}; } catch {}
       this.completados = new Set(Array.isArray(p.completados) ? p.completados : []);
+      this.mejores = p.estrellas && typeof p.estrellas === "object" ? p.estrellas : {};
     }
 
     get total() { return this.niveles.length; }
+    get mundos() { return this.niveles.mundos || [{ nombre: "", icono: "", papel: "cuaderno" }]; }
+    get libre() { return this.niveles.libre || null; }
+    // Índices de los niveles de un mundo.
+    delMundo(m) { return this.niveles.map((n, i) => ((n.mundo || 0) === m ? i : -1)).filter((i) => i >= 0); }
     nivel(i) { return this.niveles[i]; }
     completado(i) { return this.completados.has(this.niveles[i].id); }
+    estrellas(i) { return this.mejores[this.niveles[i].id] || (this.completado(i) ? 1 : 0); }
 
     // Se puede jugar el 1, y cada uno cuyo anterior está completado.
     desbloqueado(i) { return i === 0 || this.completado(i - 1) || this.completado(i); }
@@ -37,9 +43,11 @@
       return i === -1 ? this.total - 1 : i;
     }
 
-    completar(i) {
-      this.completados.add(this.niveles[i].id);
-      try { this.almacen.setItem(CLAVE, JSON.stringify({ completados: [...this.completados] })); } catch {}
+    completar(i, estrellas = 1) {
+      const id = this.niveles[i].id;
+      this.completados.add(id);
+      this.mejores[id] = Math.max(this.mejores[id] || 0, estrellas);
+      try { this.almacen.setItem(CLAVE, JSON.stringify({ completados: [...this.completados], estrellas: this.mejores })); } catch {}
     }
   }
 

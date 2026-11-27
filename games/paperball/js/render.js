@@ -12,6 +12,13 @@
 
   const TINTA = "#4a4036";       // grafito
   const SOMBRA = "rgba(70, 45, 20, 0.16)";
+
+  // Cada mundo tiene su papel. En la cartulina de noche, el lápiz es tiza clara.
+  const PAPELES = {
+    cuaderno: { lineas: "rayas", raya: "rgba(120, 160, 210, 0.28)", margen: "rgba(230, 110, 110, 0.3)", tinta: TINTA, grano: "120, 90, 50", vineta: "rgba(90, 60, 20, 0.18)", sombra: SOMBRA },
+    cuadricula: { lineas: "cuadros", raya: "rgba(110, 150, 205, 0.2)", margen: null, tinta: TINTA, grano: "120, 90, 50", vineta: "rgba(90, 60, 20, 0.16)", sombra: SOMBRA },
+    noche: { lineas: null, raya: null, margen: null, tinta: "#ece6f7", grano: "255, 255, 255", vineta: "rgba(0, 0, 10, 0.4)", sombra: "rgba(0, 0, 10, 0.35)" },
+  };
   const LETRA = '"Segoe Print", "Comic Sans MS", "Chalkboard SE", "Bradley Hand", cursive';
 
   // ---------------------------------------------------------------- utilidades
@@ -184,7 +191,40 @@
     cera(ctx, [{ x: d.x - 30, y: d.y - 4 }, { x: d.x, y: d.y }, { x: d.x - 12, y: d.y - 34 }], { color: "#e4572e", ancho: 6, semilla: 6 });
   }
 
-  const DECORADOS = { sol, nube, hierba, flecha };
+  // Luna creciente: un círculo al que se le borra un trozo (se dibuja en su propia capa).
+  function luna(ctx, d) {
+    ctx.save();
+    ctx.fillStyle = "#f6eec5";
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath(); ctx.arc(d.x + d.r * 0.45, d.y - d.r * 0.2, d.r * 0.85, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function estrellas(ctx, d) {
+    const r = azar(Math.round(d.x * 7 + d.y));
+    ctx.save();
+    for (let i = 0; i < (d.n || 20); i++) {
+      const x = d.x + (r() - 0.5) * d.w, y = d.y + (r() - 0.5) * d.h;
+      ctx.globalAlpha = 0.5 + r() * 0.5;
+      estrella(ctx, x, y, 3 + r() * 6, r() < 0.3 ? "#ffd65a" : "#f3edd9");
+    }
+    ctx.restore();
+  }
+
+  function engranaje(ctx, d) {
+    const n = 10, r = d.r, ps = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a0 = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? r * 0.78 : r;
+      ps.push({ x: d.x + rr * Math.cos(a0 - 0.08), y: d.y + rr * Math.sin(a0 - 0.08) });
+      ps.push({ x: d.x + rr * Math.cos(a0 + 0.08), y: d.y + rr * Math.sin(a0 + 0.08) });
+    }
+    cera(ctx, ps, { color: "#9aa4ad", ancho: 4, cerrado: true, semilla: d.x, alfa: 0.7 });
+    cera(ctx, Array.from({ length: 13 }, (_, i) => ({ x: d.x + r * 0.3 * Math.cos((i / 12) * 6.283), y: d.y + r * 0.3 * Math.sin((i / 12) * 6.283) })),
+      { color: "#9aa4ad", ancho: 3, semilla: d.y, alfa: 0.7 });
+  }
+
+  const DECORADOS = { sol, nube, hierba, flecha, luna, estrellas, engranaje };
 
   // ---------------------------------------------------------------- formas de los cuerpos
 
@@ -209,13 +249,13 @@
     }
   }
 
-  function formaObjeto(g, pb) {
+  function formaObjeto(g, pb, tinta = TINTA) {
     if (pb.forma === "circulo") {
       const ps = Array.from({ length: 25 }, (_, i) => ({ x: pb.centro.x + pb.radio * Math.cos((i / 24) * 6.283), y: pb.centro.y + pb.radio * Math.sin((i / 24) * 6.283) }));
       g.fillStyle = pb.color || "#c9b8a6";
       camino(g, ps); g.fill();
-      rayado(g, ps, { color: TINTA, separacion: 10, alfa: 0.25 });
-      cera(g, ps, { color: TINTA, ancho: 3.5, cerrado: true });
+      rayado(g, ps, { color: tinta, separacion: 10, alfa: 0.25 });
+      cera(g, ps, { color: tinta, ancho: 3.5, cerrado: true });
       return;
     }
     g.fillStyle = pb.color || "#e0b27a";
@@ -227,7 +267,7 @@
       if (l > largo) { largo = l; angulo = Math.atan2(b.y - a.y, b.x - a.x); }
     });
     rayado(g, pb.puntos, { color: mezclar(pb.color || "#e0b27a", "#6b4a2a", 0.5), separacion: 7, angulo, ancho: 1.5, alfa: 0.5, semilla: 8 });
-    cera(g, pb.puntos, { color: TINTA, ancho: 3.5, cerrado: true, semilla: 9 });
+    cera(g, pb.puntos, { color: tinta, ancho: 3.5, cerrado: true, semilla: 9 });
   }
 
   // Bola de papel arrugado: facetas "low poly" con luz desde arriba a la izquierda.
@@ -272,11 +312,18 @@
 
   // ---------------------------------------------------------------- renderizador
 
+  // Opciones (para el modo duelo, en el que dos mundos comparten el lienzo):
+  //   config   la configuración del mundo (su tamaño), si no es la normal
+  //   vista    () => {x, y, w, h, girado}: el trozo de pantalla (px CSS) donde se dibuja este
+  //            mundo, girado 180° si `girado`. Con vista, el tamaño del lienzo lo pone quien
+  //            lo comparte, y el renderizador solo pinta dentro de su trozo.
   class Renderizador {
-    constructor(canvas, juego) {
+    constructor(canvas, juego, op = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
       this.juego = juego;               // {fisica, partida, dibujo}
+      this.C = op.config || C;
+      this.vista = op.vista || null;
       this.particulas = [];
       this.textos = [];
       this.fondo = null;
@@ -285,30 +332,71 @@
 
     get fisica() { return this.juego.fisica; }
 
+    // El papel del nivel actual (según su mundo).
+    get papel() {
+      const { partida } = this.juego, n = partida.nivel;
+      const mundos = partida.gestor.mundos;
+      return PAPELES[n.papel || (mundos[n.mundo || 0] || {}).papel] || PAPELES.cuaderno;
+    }
+
     redimensionar() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = window.innerWidth, H = window.innerHeight;
-      this.canvas.width = Math.round(W * dpr);
-      this.canvas.height = Math.round(H * dpr);
-      this.canvas.style.width = W + "px";
-      this.canvas.style.height = H + "px";
-      const { ancho, alto } = C.mundo;
+      if (!this.vista) {
+        this.canvas.width = Math.round(W * dpr);
+        this.canvas.height = Math.round(H * dpr);
+        this.canvas.style.width = W + "px";
+        this.canvas.style.height = H + "px";
+      }
+      const v = (this.v = this.vista ? this.vista() : { x: 0, y: 0, w: W, h: H, girado: false });
+      const { ancho, alto } = this.C.mundo;
       this.dpr = dpr;
-      this.escala = Math.min(W / ancho, H / alto);
-      this.ox = (W - ancho * this.escala) / 2;
-      this.oy = (H - alto * this.escala) / 2;
+      this.escala = Math.min(v.w / ancho, v.h / alto);
+      this.ox = v.x + (v.w - ancho * this.escala) / 2;
+      this.oy = v.y + (v.h - alto * this.escala) / 2;
       this.k = dpr * this.escala;       // píxeles reales por unidad del mundo
       this.fondo = null;                // se repinta
       for (const c of this.fisica.dinamicos()) if (c.plugin.pb) c.plugin.pb.sprite = null;
       this.spriteBola = null;
     }
 
-    pantallaAMundo(x, y) { return { x: (x - this.ox) / this.escala, y: (y - this.oy) / this.escala }; }
-    mundoAPantalla(x, y) { return { x: x * this.escala + this.ox, y: y * this.escala + this.oy }; }
+    // Con la vista girada 180° (para los del otro lado de la mesa), el lienzo se gira con CSS
+    // y aquí solo hay que dar la vuelta a las coordenadas de pantalla.
+    // En el duelo, la vista de un jugador se gira dentro de su trozo (v.girado).
+    pantallaAMundo(x, y) {
+      if (this.girado) { x = window.innerWidth - x; y = window.innerHeight - y; }
+      const v = this.v;
+      if (v.girado) { x = 2 * v.x + v.w - x; y = 2 * v.y + v.h - y; }
+      return { x: (x - this.ox) / this.escala, y: (y - this.oy) / this.escala };
+    }
+    mundoAPantalla(x, y) {
+      let p = { x: x * this.escala + this.ox, y: y * this.escala + this.oy };
+      const v = this.v;
+      if (v.girado) p = { x: 2 * v.x + v.w - p.x, y: 2 * v.y + v.h - p.y };
+      return this.girado ? { x: window.innerWidth - p.x, y: window.innerHeight - p.y } : p;
+    }
+
+    // ¿El punto de pantalla cae en el trozo de este mundo?
+    contiene(x, y) {
+      const v = this.v;
+      return x >= v.x && x <= v.x + v.w && y >= v.y && y <= v.y + v.h;
+    }
+
+    // El trozo de este mundo en píxeles reales del lienzo.
+    _rect() {
+      const v = this.v, d = this.dpr;
+      return { x: Math.round(v.x * d), y: Math.round(v.y * d), w: Math.round(v.w * d), h: Math.round(v.h * d) };
+    }
 
     nivelCargado() { this.fondo = null; this.particulas = []; this.textos = []; }
 
-    _transformarMundo(ctx) { ctx.setTransform(this.k, 0, 0, this.k, this.ox * this.dpr, this.oy * this.dpr); }
+    _transformarMundo(ctx) {
+      const v = this.v, d = this.dpr;
+      if (v.girado) {
+        const cx = (v.x + v.w / 2) * d, cy = (v.y + v.h / 2) * d;
+        ctx.setTransform(-this.k, 0, 0, -this.k, 2 * cx - this.ox * d, 2 * cy - this.oy * d);
+      } else ctx.setTransform(this.k, 0, 0, this.k, this.ox * d, this.oy * d);
+    }
 
     // ---------------------------------------------------------------- fondo (papel + escenario)
 
@@ -318,44 +406,56 @@
       const fondo = lienzo(W, H);
       const g = fondo.getContext("2d");
 
-      // Papel: color, rayas de cuaderno, grano y viñeta.
+      // Papel: color, rayas de cuaderno (o cuadrícula), grano y viñeta (solo en su trozo).
+      const papel = this.papel;
+      const R = this._rect();
+      g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip();
       g.fillStyle = nivel.color || "#fbf3df";
-      g.fillRect(0, 0, W, H);
+      g.fillRect(R.x, R.y, R.w, R.h);
       this._transformarMundo(g);
-      const { ancho, alto } = C.mundo;
+      const { ancho, alto } = this.C.mundo;
       const ext = 2000;
-      g.strokeStyle = "rgba(120, 160, 210, 0.28)";
-      g.lineWidth = 2;
-      for (let y = -ext + 18; y < alto + ext; y += 54) { g.beginPath(); g.moveTo(-ext, y); g.lineTo(ancho + ext, y); g.stroke(); }
-      g.strokeStyle = "rgba(230, 110, 110, 0.3)";
-      g.beginPath(); g.moveTo(64, -ext); g.lineTo(64, alto + ext); g.stroke();
+      if (papel.lineas) {
+        g.strokeStyle = papel.raya;
+        g.lineWidth = 2;
+        for (let y = -ext + 18; y < alto + ext; y += 54) { g.beginPath(); g.moveTo(-ext, y); g.lineTo(ancho + ext, y); g.stroke(); }
+        if (papel.lineas === "cuadros") {
+          for (let x = -ext + 30; x < ancho + ext; x += 54) { g.beginPath(); g.moveTo(x, -ext); g.lineTo(x, alto + ext); g.stroke(); }
+        }
+      }
+      if (papel.margen) {
+        g.strokeStyle = papel.margen;
+        g.beginPath(); g.moveTo(64, -ext); g.lineTo(64, alto + ext); g.stroke();
+      }
       g.setTransform(1, 0, 0, 1, 0, 0);
       const r = azar(7);
-      for (let i = 0; i < (W * H) / 1400; i++) {
-        g.fillStyle = `rgba(120, 90, 50, ${r() * 0.08})`;
-        g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2);
+      for (let i = 0; i < (R.w * R.h) / 1400; i++) {
+        g.fillStyle = `rgba(${papel.grano}, ${r() * 0.08})`;
+        g.fillRect(R.x + r() * R.w, R.y + r() * R.h, 1 + r() * 2, 1 + r() * 2);
       }
-      const vin = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      const mx = R.x + R.w / 2, my = R.y + R.h / 2;
+      const vin = g.createRadialGradient(mx, my, Math.min(R.w, R.h) * 0.35, mx, my, Math.max(R.w, R.h) * 0.75);
       vin.addColorStop(0, "rgba(0,0,0,0)");
-      vin.addColorStop(1, "rgba(90, 60, 20, 0.18)");
+      vin.addColorStop(1, papel.vineta);
       g.fillStyle = vin;
-      g.fillRect(0, 0, W, H);
+      g.fillRect(R.x, R.y, R.w, R.h);
 
       // Escenario en su propia capa (con grano de cera) y encima del papel.
       const capa = lienzo(W, H);
       const e = capa.getContext("2d");
+      e.beginPath(); e.rect(R.x, R.y, R.w, R.h); e.clip();
       this._transformarMundo(e);
       for (const d of nivel.decoracion || []) if (d.tipo !== "hierba" && DECORADOS[d.tipo]) DECORADOS[d.tipo](e, d);
       (nivel.solidos || []).forEach((s, i) => {
         e.save();
         e.translate(7, 9);
-        e.fillStyle = SOMBRA;
+        e.fillStyle = papel.sombra;
         camino(e, s.puntos); e.fill();
         e.restore();
         e.fillStyle = s.color || "#cfd8c0";
         camino(e, s.puntos); e.fill();
         rayado(e, s.puntos, { color: mezclar(s.color || "#cfd8c0", "#3a2f25", 0.35), separacion: 13, alfa: 0.35, semilla: i + 1 });
-        cera(e, s.puntos, { color: TINTA, ancho: 4, cerrado: true, semilla: i + 40 });
+        cera(e, s.puntos, { color: s.estilo === "nube" ? "#9bb3c9" : papel.tinta, ancho: 4, cerrado: true, semilla: i + 40 });
       });
       for (const d of nivel.decoracion || []) if (d.tipo === "hierba") hierba(e, d);
       aplicarGrano(e, W, H, 0.22);
@@ -399,7 +499,7 @@
     _spriteDe(cuerpo) {
       const pb = cuerpo.plugin.pb;
       if (pb.tipo === "dibujo") return this._sprite(pb, (g) => formaDibujo(g, pb), pb.puntos, pb.radio);
-      if (pb.tipo === "objeto") return this._sprite(pb, (g) => formaObjeto(g, pb), pb.puntos, pb.radio);
+      if (pb.tipo === "objeto") return this._sprite(pb, (g) => formaObjeto(g, pb, this.papel.tinta), pb.puntos, pb.radio);
       if (pb.tipo === "bola") return this._sprite(pb, (g) => formaBola(g, pb.radio), null, pb.radio);
       return null;
     }
@@ -427,7 +527,20 @@
       if (!p) return;
       const { x, y, ancho: w, alto: h, abertura: ab } = p;
       const pts = [{ x: x - w / 2, y }, { x: x + w / 2, y }, { x: x + w / 2 + ab, y: y - h }, { x: x - w / 2 - ab, y: y - h }];
-      const feliz = this.juego.partida.estado === "ganado";
+      const feliz = this.juego.partida.estado === "ganado" || performance.now() < (this.alegreHasta || 0);
+      // Papelera viajera: su camino, con flechitas en los extremos, para ver hasta dónde va.
+      if (p.mueve) {
+        const a = p.x0 - 20, b = p.x0 + p.mueve.dx + 20, yv = y + 4;
+        ctx.save();
+        ctx.strokeStyle = this.papel.lineas ? "rgba(74, 64, 54, 0.35)" : "rgba(236, 230, 247, 0.45)";
+        ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.setLineDash([14, 12]);
+        ctx.beginPath(); ctx.moveTo(a, yv - 10); ctx.lineTo(b, yv - 10); ctx.stroke();
+        ctx.setLineDash([]);
+        for (const [xx, s] of [[a, -1], [b, 1]]) {
+          ctx.beginPath(); ctx.moveTo(xx - 12 * s, yv - 22); ctx.lineTo(xx, yv - 10); ctx.lineTo(xx - 12 * s, yv + 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
       ctx.save();
       ctx.translate(7, 9); ctx.fillStyle = SOMBRA; camino(ctx, pts); ctx.fill();
       ctx.restore();
@@ -449,10 +562,11 @@
         ctx.stroke();
       }
       ctx.restore();
-      cera(ctx, pts, { color: TINTA, ancho: 4, cerrado: true, semilla: 501 });
+      const tinta = this.papel.tinta;
+      cera(ctx, pts, { color: tinta, ancho: 4, cerrado: true, semilla: 501 });
       // borde
       cera(ctx, [{ x: x - w / 2 - ab - 8, y: y - h }, { x: x + w / 2 + ab + 8, y: y - h }], { color: "#7d93a8", ancho: 14, semilla: 502, pasadas: 2 });
-      cera(ctx, [{ x: x - w / 2 - ab - 8, y: y - h - 7 }, { x: x + w / 2 + ab + 8, y: y - h - 7 }], { color: TINTA, ancho: 2.5, semilla: 503, pasadas: 1 });
+      cera(ctx, [{ x: x - w / 2 - ab - 8, y: y - h - 7 }, { x: x + w / 2 + ab + 8, y: y - h - 7 }], { color: tinta, ancho: 2.5, semilla: 503, pasadas: 1 });
       // cara
       const fx = x, fy = y - h * 0.45;
       const b = f.bola.position;
@@ -482,24 +596,188 @@
 
     // ---------------------------------------------------------------- ayuda (trazo fantasma + lápiz)
 
+    // Dos clases de ayuda:
+    //   - la del nivel (nivel.ayuda): se ve al empezar, hasta que se dibuja algo;
+    //   - la progresiva (partida.trazosAyuda): una solución entera, cuando el jugador se atasca.
     _ayuda(ctx, t) {
-      const { partida, fisica } = this.juego;
-      const ayuda = partida.nivel.ayuda;
-      if (!ayuda || fisica.dibujos.length || partida.estado !== "preparando" || this.juego.dibujo.activos().length) return;
+      const { partida, fisica, dibujo } = this.juego;
+      if (partida.estado === "ganado") return;
+      let trazos = partida.trazosAyuda;
+      if (!trazos && partida.nivel.ayuda && !fisica.dibujos.length && partida.estado === "preparando" && !dibujo.activos().length) {
+        trazos = [partida.nivel.ayuda];
+      }
+      if (!trazos) return;
       ctx.save();
       ctx.setLineDash([16, 14]);
       ctx.lineDashOffset = -t / 40;
-      ctx.strokeStyle = "rgba(74, 64, 54, 0.4)";
+      ctx.strokeStyle = "rgba(46, 134, 171, 0.45)";
       ctx.lineWidth = 6;
       ctx.lineCap = "round";
-      camino(ctx, ayuda, false); ctx.stroke();
+      for (const tr of trazos) { camino(ctx, tr, false); ctx.stroke(); }
+      // dónde clavar (si la solución usa chinchetas)
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "rgba(228, 87, 46, 0.8)";
+      for (const p of partida.chinchetasAyuda || []) {
+        ctx.beginPath(); ctx.arc(p.x, p.y, 14 + 3 * Math.sin(t / 200), 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.restore();
-      // un lápiz que recorre el trazo
-      const u = ((t / 2200) % 1.3) / 1.0;
-      if (u > 1) return;
-      const L = ayuda.length - 1, i = Math.min(L - 1, Math.floor(u * L)), f = u * L - i;
-      const p = { x: ayuda[i].x + (ayuda[i + 1].x - ayuda[i].x) * f, y: ayuda[i].y + (ayuda[i + 1].y - ayuda[i].y) * f };
-      lapiz(ctx, p.x, p.y);
+      // un lápiz que recorre los trazos, uno detrás de otro
+      const total = trazos.reduce((s, tr) => s + tr.length - 1, 0);
+      const u = (t / (1400 + 500 * trazos.length)) % 1.3;
+      if (u > 1 || !total) return;
+      let k = u * total;
+      for (const tr of trazos) {
+        const L = tr.length - 1;
+        if (k > L) { k -= L; continue; }
+        const i = Math.min(L - 1, Math.floor(k)), f = k - i;
+        lapiz(ctx, tr[i].x + (tr[i + 1].x - tr[i].x) * f, tr[i].y + (tr[i + 1].y - tr[i].y) * f);
+        break;
+      }
+    }
+
+    // ---------------------------------------------------------------- elementos (trampolín, cinta…)
+
+    _elementos(ctx, t) {
+      const f = this.fisica, tinta = this.papel.tinta;
+      for (const el of f.elementos) {
+        const d = el.d;
+        ctx.save();
+        if (el.tipo === "muelle") {
+          // Cara roja sobre un muelle en zigzag; se aplasta un momento al lanzar algo.
+          const k = Math.max(0, 1 - (f.tiempo - el.ultimo) / 0.25);
+          const aplastado = el.ultimo >= 0 ? 5 * k * Math.cos((1 - k) * 12) : 0;
+          ctx.translate(d.x, d.y); ctx.rotate(el.angulo);
+          const w = el.ancho;
+          ctx.fillStyle = "#8d99a6"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
+          ctx.fillRect(-w / 2, 15, w, 7); ctx.strokeRect(-w / 2, 15, w, 7);
+          ctx.strokeStyle = "#5d6b78"; ctx.lineWidth = 3.5; ctx.lineJoin = "round";
+          for (const s of [-0.3, 0.3]) {
+            ctx.beginPath();
+            for (let i = 0; i <= 6; i++) ctx.lineTo(w * s + (i % 2 ? 9 : -9), 15 - (i / 6) * (11 - aplastado));
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#e4572e"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(-w / 2 - 4, aplastado - 2, w + 8, 8, 4); ctx.fill(); ctx.stroke();
+        } else if (el.tipo === "cinta") {
+          // Cinta con rodillos y flechas que avanzan.
+          const w = el.ancho, x0 = d.x - w / 2, y0 = d.y;
+          ctx.fillStyle = "#6f7782"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.roundRect(x0, y0, w, 26, 13); ctx.fill(); ctx.stroke();
+          const paso = 46, despl = ((f.tiempo * 60 * el.velocidad) % paso + paso) % paso;
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(x0 + 6, y0 + 3, w - 12, 20, 10); ctx.clip();
+          ctx.strokeStyle = "#ffd65a"; ctx.lineWidth = 4; ctx.lineCap = "round";
+          const dir = Math.sign(el.velocidad) || 1;
+          for (let x = x0 - paso + despl; x < x0 + w + paso; x += paso) {
+            ctx.beginPath(); ctx.moveTo(x - 6 * dir, y0 + 7); ctx.lineTo(x + 4 * dir, y0 + 13); ctx.lineTo(x - 6 * dir, y0 + 19); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = "#c9ced6";
+          for (const x of [x0 + 13, x0 + w - 13]) {
+            ctx.beginPath(); ctx.arc(x, y0 + 13, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            const a = f.tiempo * el.velocidad * 0.15 * 60 / 8;
+            ctx.beginPath(); ctx.moveTo(x, y0 + 13); ctx.lineTo(x + 7 * Math.cos(a), y0 + 13 + 7 * Math.sin(a)); ctx.stroke();
+          }
+        } else if (el.tipo === "ventilador") {
+          ctx.translate(d.x, d.y); ctx.rotate(el.angulo);
+          const w = el.ancho;
+          // el aire: rayitas que salen hacia delante
+          if (el.encendido) {
+            ctx.save();
+            ctx.strokeStyle = this.papel.lineas ? "rgba(46, 134, 171, 0.35)" : "rgba(200, 225, 255, 0.35)";
+            ctx.lineWidth = 3; ctx.lineCap = "round";
+            const n = Math.max(3, Math.round(w / 60));
+            for (let i = 0; i < n; i++) {
+              const x = -w / 2 + ((i + 0.5) / n) * w;
+              for (let j = 0; j < 4; j++) {
+                const u = ((t / 1000) * 0.9 + j / 4 + hash(i, 3) * 0.25) % 1;
+                const y = -u * el.alcance, l = 30 + 20 * (1 - u);
+                ctx.globalAlpha = (1 - u) * 0.9;
+                ctx.beginPath(); ctx.moveTo(x + Math.sin(u * 9 + i) * 6, y); ctx.lineTo(x + Math.sin(u * 9 + i + 1) * 6, y - l); ctx.stroke();
+              }
+            }
+            ctx.restore();
+          }
+          ctx.fillStyle = el.encendido ? "#9fc6d8" : "#a7adb5"; ctx.strokeStyle = tinta; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.roundRect(-w / 2, 0, w, 46, 10); ctx.fill(); ctx.stroke();
+          // rejilla y hélices (giran si está encendido)
+          ctx.strokeStyle = "rgba(60, 60, 70, 0.45)"; ctx.lineWidth = 2;
+          for (let x = -w / 2 + 14; x < w / 2 - 8; x += 14) { ctx.beginPath(); ctx.moveTo(x, 6); ctx.lineTo(x, 40); ctx.stroke(); }
+          const giro = el.encendido ? t / 60 : 0;
+          ctx.fillStyle = "#f2f4f7"; ctx.strokeStyle = tinta; ctx.lineWidth = 2.5;
+          for (const cx of w > 200 ? [-w / 4, w / 4] : [0]) {
+            for (let k = 0; k < 3; k++) {
+              const a = giro + (k * Math.PI * 2) / 3;
+              ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * 9, 23 + Math.sin(a) * 9, 10, 5, a, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            ctx.fillStyle = tinta; ctx.beginPath(); ctx.arc(cx, 23, 4, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "#f2f4f7";
+          }
+        } else if (el.tipo === "boton") {
+          // Un "cable" de puntitos hasta lo que activa, para que se entienda qué hace.
+          const obj = f.elementos.find((o) => o.id === el.activa);
+          if (obj) {
+            const q = obj.cuerpo.position;
+            ctx.save();
+            ctx.setLineDash([3, 12]); ctx.lineCap = "round"; ctx.lineWidth = 5;
+            ctx.strokeStyle = el.pulsado ? "rgba(59, 178, 115, 0.55)" : "rgba(228, 87, 46, 0.4)";
+            ctx.lineDashOffset = -t / 60;
+            ctx.beginPath(); ctx.moveTo(d.x, d.y - 8);
+            ctx.quadraticCurveTo((d.x + q.x) / 2, Math.min(d.y, q.y) - 120, q.x, q.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+          const w = el.ancho, alto = el.pulsado ? 5 : 12;
+          ctx.fillStyle = "#8d99a6"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
+          ctx.fillRect(d.x - w / 2 - 6, d.y - 4, w + 12, 4);
+          ctx.fillStyle = el.pulsado ? "#3bb273" : "#e4572e";
+          ctx.beginPath(); ctx.roundRect(d.x - w / 2, d.y - 4 - alto, w, alto, 5); ctx.fill(); ctx.stroke();
+        } else if (el.tipo === "compuerta") {
+          const p = el.cuerpo.position;
+          const ps = el.puntos.map((q) => ({ x: q.x + p.x, y: q.y + p.y }));
+          ctx.fillStyle = "#c98b4f";
+          camino(ctx, ps); ctx.fill();
+          ctx.save(); camino(ctx, ps); ctx.clip();
+          ctx.strokeStyle = "rgba(255, 214, 90, 0.85)"; ctx.lineWidth = 9;
+          for (let y = Math.min(...ps.map((q) => q.y)) - 40; y < Math.max(...ps.map((q) => q.y)) + 40; y += 34) {
+            ctx.beginPath(); ctx.moveTo(p.x - 60, y + 30); ctx.lineTo(p.x + 60, y - 30); ctx.stroke();
+          }
+          ctx.restore();
+          cera(ctx, ps, { color: tinta, ancho: 3.5, cerrado: true, semilla: 71 });
+        }
+        ctx.restore();
+      }
+    }
+
+    // Chinchetas: el punto fijo del papel, con su sombrita.
+    _chinchetas(ctx) {
+      for (const ch of this.fisica.chinchetas) {
+        ctx.save();
+        ctx.fillStyle = "rgba(60, 40, 20, 0.25)";
+        ctx.beginPath(); ctx.ellipse(ch.x + 5, ch.y + 7, 11, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#e4572e";
+        ctx.strokeStyle = TINTA; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(ch.x, ch.y, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+        ctx.beginPath(); ctx.arc(ch.x - 4, ch.y - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Mantener pulsado para borrar: un círculo que se va completando.
+    _borrando(ctx) {
+      if (!this.entrada) return;
+      for (const b of this.entrada.progresoBorrado()) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "rgba(74, 64, 54, 0.2)";
+        ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 38, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "#c0392b";
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 38, -Math.PI / 2, -Math.PI / 2 + b.u * Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // ---------------------------------------------------------------- partículas y textos
@@ -563,11 +841,14 @@
       const ctx = this.ctx;
       const { fisica, partida, dibujo } = this.juego;
       if (!this.fondo) this._pintarFondo();
+      ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (this.vista) { const R = this._rect(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); }
       ctx.drawImage(this.fondo, 0, 0);
       this._transformarMundo(ctx);
 
       this._ayuda(ctx, t);
+      this._elementos(ctx, t);
 
       const ahora = fisica.tiempo;
       for (const o of fisica.objetos) {
@@ -588,6 +869,7 @@
         const escala = edad < 0.3 ? 1 + 0.1 * Math.sin((edad / 0.3) * Math.PI) : 1;
         this._ponerSprite(ctx, d, this._spriteDe(d), escala);
       }
+      this._chinchetas(ctx);
 
       // La bola respira un poco mientras espera.
       const espera = !partida.corriendo() ? Math.sin(t / 380) * 2.5 - 2.5 : 0;
@@ -599,6 +881,7 @@
         cera(ctx, tr.puntos.length > 1 ? tr.puntos : [tr.puntos[0], { x: tr.puntos[0].x + 0.1, y: tr.puntos[0].y }],
           { color: tr.color, ancho: C.dibujo.grosor, semilla: 1 });
         const u = tr.puntos[tr.puntos.length - 1];
+        if (!tr.bloqueado) ceraPersonaje(ctx, u.x, u.y, tr.color, t);
         if (tr.bloqueado) {
           ctx.save(); ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 4; ctx.lineCap = "round";
           ctx.beginPath(); ctx.moveTo(u.x - 9, u.y - 9); ctx.lineTo(u.x + 9, u.y + 9); ctx.moveTo(u.x + 9, u.y - 9); ctx.lineTo(u.x - 9, u.y + 9); ctx.stroke();
@@ -606,7 +889,9 @@
         }
       }
 
+      this._borrando(ctx);
       this._particulas(ctx, dt);
+      ctx.restore();
       void ahora;
     }
   }
@@ -619,6 +904,35 @@
       ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
     }
     ctx.closePath(); ctx.fill();
+  }
+
+  // Personaje-cera: una cera con cara que va dibujando el trazo (la punta está en x, y).
+  function ceraPersonaje(ctx, x, y, color, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(0.75 + Math.sin(t / 140) * 0.06);
+    ctx.scale(1.35, 1.35);
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = TINTA; ctx.lineWidth = 3;
+    // punta
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, -20); ctx.lineTo(-11, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // cuerpo y envoltorio de papel
+    ctx.beginPath(); ctx.roundRect(-13, -92, 26, 74, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath(); ctx.rect(-13, -74, 26, 36); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-9, -68); ctx.lineTo(9, -68); ctx.moveTo(-9, -44); ctx.lineTo(9, -44); ctx.stroke();
+    // cara (mira hacia la punta)
+    ctx.fillStyle = TINTA;
+    const parpadeo = (t / 1000) % 3 < 0.1;
+    for (const s of [-1, 1]) {
+      if (parpadeo) { ctx.fillRect(s * 5 - 3, -59, 6, 2); continue; }
+      ctx.beginPath(); ctx.arc(s * 5, -58, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = TINTA; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -53, 4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.restore();
   }
 
   function lapiz(ctx, x, y) {
@@ -634,5 +948,5 @@
     ctx.restore();
   }
 
-  raiz.PBRender = { Renderizador, cera, LETRA };
+  raiz.PBRender = { Renderizador, cera, LETRA, PAPELES };
 })(typeof self !== "undefined" ? self : this);

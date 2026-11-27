@@ -7,7 +7,12 @@
 //   crearDibujo(forma, color)    convierte un trazo en un cuerpo DINÁMICO que conserva su forma
 //   paso()                       avanza un paso fijo de 1/60 s (en subpasos)
 //   bloqueado(a, b) / ocupado(p) para que el dibujo no atraviese nada
-//   on("impacto" | "fuera", fn)  sucesos para el sonido y los efectos
+//   clavar(cuerpo, p) / desclavar(ch)   chinchetas: fijan un punto de un dibujo al papel
+//   dibujoEn(p) / chinchetaEn(p) qué hay bajo un toque
+//   on("impacto" | "quitado" | "desclavado" | "muelle" | "boton", fn)  sucesos para el sonido y los efectos
+//
+// Los elementos especiales (trampolines, cintas, ventiladores, botones y compuertas) están en
+// elementos.js; la papelera puede moverse de lado a lado (nivel.papelera.mueve).
 //
 // Cada cuerpo lleva en body.plugin.pb lo que necesita el renderizador: tipo ("solido",
 // "papelera", "objeto", "dibujo", "bola"), forma y puntos LOCALES (relativos a su posición
@@ -15,11 +20,11 @@
 (function (raiz, fabrica) {
   if (typeof module === "object" && module.exports) {
     module.exports = fabrica(require("../vendor/matter.min.js"), require("../vendor/decomp.min.js"),
-      require("./config.js"), require("./geometria.js"));
+      require("./config.js"), require("./geometria.js"), require("./elementos.js"));
   } else {
-    raiz.PBFisica = fabrica(raiz.Matter, raiz.decomp, raiz.PBConfig, raiz.PBGeometria);
+    raiz.PBFisica = fabrica(raiz.Matter, raiz.decomp, raiz.PBConfig, raiz.PBGeometria, raiz.PBElementos);
   }
-})(typeof self !== "undefined" ? self : this, function (Matter, decomp, C, G) {
+})(typeof self !== "undefined" ? self : this, function (Matter, decomp, C, G, E) {
   "use strict";
   const { Engine, Composite, Bodies, Body, Query, Events, Constraint } = Matter;
 
@@ -105,7 +110,8 @@
       this.oyentes = {};
       this.siguienteId = 1;
       this._vaciar();
-      Events.on(this.engine, "collisionStart", (e) => this._impactos(e));
+      Events.on(this.engine, "collisionStart", (e) => { this._impactos(e); this._contactos(e); });
+      Events.on(this.engine, "collisionActive", (e) => this._contactos(e));
     }
 
     on(evento, fn) { (this.oyentes[evento] = this.oyentes[evento] || []).push(fn); }
@@ -117,9 +123,12 @@
       this.papelera = null;   // {partes, x, y, interior}
       this.objetos = [];
       this.dibujos = [];
+      this.chinchetas = [];   // {cuerpo, restriccion, x, y}: (x, y) es el punto fijo del papel
+      this.elementos = [];    // ver elementos.js
       this.bola = null;
       this.inicioBola = null;
       this.tiempo = 0;
+      this.reloj = 0;         // reloj de la papelera móvil: también corre con el mundo parado
     }
 
     cargar(nivel) {
@@ -134,6 +143,7 @@
         this.solidos.push(cuerpo);
       }
 
+      this.elementos = E.crear(this, nivel.elementos);
       this._montarPapelera(nivel.papelera);
 
       for (const o of nivel.objetos || []) {
@@ -166,7 +176,7 @@
       Body.setInertia(this.bola, b.inercia * this.bola.mass * b.radio * b.radio);
       this.bola.plugin.pb = { tipo: "bola", radio: b.radio };
 
-      Composite.add(this.engine.world, [...this.solidos, ...this.papelera.partes, this.bola]);
+      Composite.add(this.engine.world, [...this.solidos, ...this.elementos.flatMap((e) => e.cuerpos), ...this.papelera.partes, this.bola]);
     }
 
     _montarPapelera(p) {
@@ -187,7 +197,26 @@
         { x: x - w / 2 + g / 2, y: y - g }, { x: x + w / 2 - g / 2, y: y - g },
         { x: x + w / 2 + ab - g / 2, y: y - h + r * 0.6 }, { x: x - w / 2 - ab + g / 2, y: y - h + r * 0.6 },
       ];
-      this.papelera = { partes, x, y, ancho: w, alto: h, abertura: ab, grosor: g, interior };
+      this.papelera = { partes, x, y, x0: x, mueve: p.mueve || null, ancho: w, alto: h, abertura: ab, grosor: g, interior };
+    }
+
+    // Papelera que va y viene: x(t) = x0 + dx · (1 − cos(2πt / periodo)) / 2. Su reloj sigue
+    // aunque el mundo esté parado, así el jugador puede elegir cuándo pulsar ▶.
+    avanzarPapelera(segundos) {
+      if (!this.papelera || !this.papelera.mueve) return;
+      this.reloj += segundos;
+      this._moverPapelera();
+    }
+
+    _moverPapelera() {
+      const p = this.papelera;
+      if (!p || !p.mueve) return;
+      const x = p.x0 + (p.mueve.dx * (1 - Math.cos((2 * Math.PI * this.reloj) / p.mueve.periodo))) / 2;
+      const dx = x - p.x;
+      if (Math.abs(dx) < 1e-6) return;
+      for (const parte of p.partes) Body.setPosition(parte, { x: parte.position.x + dx, y: parte.position.y }, true);
+      for (const q of p.interior) q.x += dx;
+      p.x = x;
     }
 
     // Convierte un trazo preparado (ver PBGeometria.prepararTrazo) en un cuerpo dinámico.
@@ -218,11 +247,49 @@
     quitarDibujo(cuerpo, motivo = "quitado") {
       const i = this.dibujos.indexOf(cuerpo);
       if (i === -1) return false;
+      for (const ch of this.chinchetas.filter((c) => c.cuerpo === cuerpo)) this.desclavar(ch);
       this.dibujos.splice(i, 1);
       Composite.remove(this.engine.world, cuerpo);
       this._emitir("quitado", { cuerpo, motivo });
       return true;
     }
+
+    // ---------------------------------------------------------------- chinchetas
+    //
+    // Una chincheta une un punto del dibujo a un punto fijo del papel: con una, el dibujo
+    // gira alrededor de ella (balancines, ruedas, compuertas); con dos, se queda quieto.
+
+    clavar(cuerpo, p) {
+      const restriccion = Constraint.create({
+        pointA: { x: p.x, y: p.y }, bodyB: cuerpo,
+        pointB: { x: p.x - cuerpo.position.x, y: p.y - cuerpo.position.y },
+        stiffness: 1, length: 0,
+      });
+      Composite.add(this.engine.world, restriccion);
+      const ch = { cuerpo, restriccion, x: p.x, y: p.y };
+      this.chinchetas.push(ch);
+      return ch;
+    }
+
+    desclavar(ch) {
+      const i = this.chinchetas.indexOf(ch);
+      if (i === -1) return false;
+      this.chinchetas.splice(i, 1);
+      Composite.remove(this.engine.world, ch.restriccion);
+      this._emitir("desclavado", { ch });
+      return true;
+    }
+
+    chinchetaEn(p, radio = 26) {
+      let mejor = null, d = radio;
+      for (const ch of this.chinchetas) {
+        const dd = Math.hypot(ch.x - p.x, ch.y - p.y);
+        if (dd <= d) { mejor = ch; d = dd; }
+      }
+      return mejor;
+    }
+
+    dibujoEn(p) { return Query.point(this.dibujos, p)[0] || null; }
 
     // ---------------------------------------------------------------- simulación
 
@@ -230,14 +297,21 @@
       const F = this.C.fisica;
       const dt = F.paso / F.subpasos;
       for (let i = 0; i < F.subpasos; i++) {
+        for (const el of this.elementos) if (el.antes) el.antes();
         Engine.update(this.engine, dt);
+        for (const el of this.elementos) if (el.despues) el.despues(F.subpasos);
+        this.tiempo += F.paso / 1000 / F.subpasos;
+        this.reloj += F.paso / 1000 / F.subpasos;
+        this._moverPapelera();
         this._limitarVelocidades();
       }
-      this.tiempo += F.paso / 1000;
       this._limpiarFuera();
     }
 
     _limitarVelocidades() {
+      // Rozamiento en el eje de las chinchetas: lo clavado gira, pero no se balancea para siempre.
+      const freno = 1 - this.C.dibujo.friccionChincheta / this.C.fisica.subpasos;
+      for (const ch of this.chinchetas) Body.setAngularVelocity(ch.cuerpo, Body.getAngularVelocity(ch.cuerpo) * freno);
       const max = this.C.fisica.velocidadMax;
       for (const b of this.dinamicos()) {
         const v = Body.getVelocity(b);
@@ -260,6 +334,16 @@
       }
     }
 
+    // Lo que toca un elemento (trampolín, cinta…) se lo apunta, y el elemento actúa tras el subpaso.
+    _contactos(e) {
+      for (const par of e.pairs) {
+        const A = par.bodyA.parent, B = par.bodyB.parent;
+        const ea = A.plugin.pb && A.plugin.pb.elemento, eb = B.plugin.pb && B.plugin.pb.elemento;
+        if (ea && ea.choque && !B.isStatic) ea.choque(B, par);
+        if (eb && eb.choque && !A.isStatic) eb.choque(A, par);
+      }
+    }
+
     _impactos(e) {
       for (const par of e.pairs) {
         const A = par.bodyA.parent, B = par.bodyB.parent;
@@ -277,7 +361,9 @@
     // ---------------------------------------------------------------- consultas
 
     dinamicos() { return [this.bola, ...this.objetos, ...this.dibujos].filter(Boolean); }
-    cuerpos() { return [...this.solidos, ...(this.papelera ? this.papelera.partes : []), ...this.dinamicos()]; }
+    cuerpos() {
+      return [...this.solidos, ...this.elementos.flatMap((e) => e.cuerpos), ...(this.papelera ? this.papelera.partes : []), ...this.dinamicos()];
+    }
 
     // ¿El punto está dentro de algo?
     ocupado(p) { return Query.point(this.cuerpos(), p).length > 0; }
