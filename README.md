@@ -207,9 +207,86 @@ El software ya tolera parte de esto: una pieza puede perder contacto 250 ms sin 
 1. **La mesa no tiene "arriba".** Los jugadores se sientan alrededor. Lo que tenga que leer un jugador se orienta hacia su lado, y lo común va duplicado o centrado (mira el título del menú, que sale para los dos lados). Los juegos deben pensar en **zonas por jugador** junto a cada borde.
 2. **Las piezas son la entrada principal; los dedos, la secundaria.** Un juego debería poder jugarse moviendo piezas (en la fase 1, fichas en pantalla), y usar los dedos para botones y gestos sencillos.
 3. **Para botones, `mesa.alTocar()` en vez de `click`.** Funciona igual con un clic de ratón o con el dedo, y cuando lleguen las piezas físicas no se disparará con sus patas, que también generan clics. Para lo demás, usa los sucesos `dedo:*` y `pieza:*`.
-4. **Escucha sucesos, no toques.** Los juegos reaccionan a los sucesos `pieza:*`, que funcionan igual con fichas en pantalla y con piezas físicas, y no a los Pointer Events en bruto.
+4. **Escucha sucesos, no toques.** Los juegos reaccionan a los sucesos `pieza:*`, que funcionan igual con fichas en pantalla y con piezas físicas, y no a los Pointer Events en bruto. Los juegos con gestos propios (arrastrar piezas a un mundo, cocinar) usan un adaptador de Pointer Events que traduce los toques a sus operaciones, y otro adaptador para las piezas físicas que llama a las mismas (ver [Stack, arquitectura y convenciones](#stack-arquitectura-y-convenciones)).
 5. **Todo local.** Sin internet, sin cuentas y sin recursos de CDN. Si un juego necesita sonido, imágenes o una librería, van en su carpeta. Por ejemplo, Paper Ball Physics trae Matter.js en `games/paperball/vendor/`.
 6. **Diseños propios.** Los juegos pueden inspirarse en géneros conocidos, pero no copian nombres, arte, personajes ni niveles de juegos existentes.
+
+## Stack, arquitectura y convenciones
+
+Las decisiones que comparten la plataforma y los juegos. Si una cambia, se actualiza aquí.
+
+### Stack
+
+| | Qué se usa | Por qué |
+|---|---|---|
+| Lenguaje | **JavaScript sin compilar** (ES2020+), sin TypeScript ni bundler | Se abre el fichero y se edita: sin paso de compilación, sin `node_modules` y sin configuración. |
+| Dependencias | **Ninguna** (`package.json` sin `dependencies`) | La mesa funciona sin internet y sin instalar nada. Si hace falta una librería, se copia en `games/<id>/vendor/` (Matter.js en Paper Ball). |
+| Servidor | `server.js` con Node 18+ y solo módulos de Node | Sirve ficheros y la lista de juegos. Nada más. |
+| Gráficos | **Canvas 2D** (dibujos por código) + HTML/CSS para la interfaz | Sin motor de juegos: ni Phaser, ni Pixi, ni Three.js. Los juegos son 2D o 2.5D y el Canvas basta para 60 fps. Los gráficos se pueden cambiar por imágenes sin tocar la lógica (Tiny Chefs ya las carga si existen). |
+| Físicas | Solo donde hacen falta: **Matter.js** en Paper Ball | Tiny Rescue tiene sus propias colisiones sencillas y Tiny Chefs no necesita físicas (zonas, estados y temporizadores). |
+| Entrada | **Pointer Events** (ratón, dedos y lápiz, varios a la vez) a través de `mesa.js` | Un mismo código para ratón y pantalla táctil, con un `pointerId` por dedo. |
+| Sonido | **WebAudio sintetizado** (`public/lib/sonido.js`), sin ficheros de audio | Todo local y ligero. |
+| Datos guardados | `localStorage`, con la clave de cada juego (`paperball.*`, `tinyrescue.*`, `tinychefs.*`, `mesa.*`) | Sin cuentas ni servidor de datos. |
+| Pruebas | `node test/*.js` con `assert` (sin frameworks) y, opcional, **Playwright** para el navegador (`npm run e2e`) | Las reglas se prueban sin pantalla. Playwright no es una dependencia: se usa si está instalado. |
+
+### Arquitectura de un juego
+
+Todos los juegos siguen las mismas capas. Las de arriba no saben nada de pantallas y se prueban en Node; las de abajo son las únicas que tocan el DOM:
+
+```
+ datos y reglas (UMD, sin DOM, probados en Node)
+   config.js · niveles.js · gestor de niveles · reglas del juego (física, tinis, cocina…)
+          ▲ operaciones (colocar, mover, coger, soltar, tocar…)        │ sucesos (on/emitir)
+          │                                                             ▼
+ entrada (adaptadores)                       escena (Canvas 2D)        efectos (sonido, partículas)
+   ratón y dedos (Pointer Events)              fondo en caché            interfaz (HTML + mesa.alTocar)
+   piezas físicas (sucesos pieza:*)            + lo que cambia
+          └──────────────── juego.js: une las piezas, bucle a paso fijo, escala y giro ────────────────┘
+```
+
+- **Las reglas no dependen de la entrada.** Todo cambio pasa por unas pocas operaciones (el *gestor de piezas* de Tiny Rescue, las *operaciones semánticas* de la cocina de Tiny Chefs, las de la partida en Paper Ball). Ratón, dedos y piezas físicas son adaptadores distintos que llaman a las mismas operaciones; así la fase 2 no obliga a reescribir los juegos.
+- **Sucesos hacia fuera.** Las reglas emiten sucesos (`on("transformado")`, `on("tini")`, `on("impacto")`…) y los efectos deciden cómo se ven y cómo suenan. La lógica nunca llama al sonido ni al Canvas.
+- **Bucle a paso fijo** de 1/60 s para la simulación (igual en el navegador y en las pruebas) y dibujo con `requestAnimationFrame`.
+- **Mundo lógico fijo.** Cada juego trabaja en su propio sistema de coordenadas (1920 × 1080 en Paper Ball y Tiny Chefs, 1600 × 1000 en Tiny Rescue) y se escala a la pantalla. Lo que se guarda (niveles, soluciones) no depende del tamaño de la pantalla.
+
+### Convenciones generales
+
+- **Idioma:** español en la interfaz, los comentarios, los nombres (variables, funciones, ficheros, sucesos) y los mensajes de commit. Los nombres de patrones conocidos (Level Manager, Input Adapter…) se citan en inglés en los comentarios para que se reconozcan.
+- **Módulos UMD** para todo lo que no toca el DOM: el mismo fichero vale con `<script>` (deja un global) y con `require` en Node. Sin `import`/`export`: así funciona abriendo el HTML tal cual.
+- **Globales con prefijo** por juego o plataforma: `Mesa*` (plataforma: `Mesa`, `MesaFicha`, `MesaGestorNiveles`, `MesaSonido`), `PB*` (Paper Ball), `TR*` (Tiny Rescue), `TC*` (Tiny Chefs). Para depurar y para las pruebas en el navegador, cada juego deja su estado en `window.paperball`, `window.tinyrescue` o `window.tinychefs`.
+- **Unidades:** px de CSS para la pantalla, mm para la geometría de las piezas, unidades del mundo de cada juego para el juego, segundos para los tiempos y grados para los ángulos (en el sentido de las agujas del reloj, 0 hacia arriba).
+- **Botones con `mesa.alTocar`**, nunca con `click` (las patas de las piezas físicas también hacen clic). Toques, arrastres y piezas: con sucesos `pieza:*`/`dedo:*` o, en los juegos con gestos propios, con un adaptador de Pointer Events que tiene en cuenta `pointerId` (un gesto por dedo, nunca una variable global de «lo que se arrastra»).
+- **Sin gestos del navegador:** `touch-action: none`, sin selección ni menú contextual (`mesa.css`). Nada de scroll en la mesa: todo tiene que caber.
+- **La mesa no tiene "arriba":** cada juego ofrece girar la vista 180° (y, si se juega por los dos lados a la vez, textos para cada lado: duelo, carrera, modo «dos lados»).
+- **Todo local:** sin CDN, sin fuentes externas, sin peticiones a internet.
+- **Diseños propios:** se toma la idea de un género, nunca nombres, arte, personajes ni niveles de otros juegos. Las imágenes que sirvieron de referencia se guardan en `ejemplos/` con su explicación.
+- **Documentación viva:** este README define el proyecto y cada juego tiene el suyo (`games/<id>/README.md`) con cómo se juega, su arquitectura, cómo añadir cosas y lo pendiente. Se actualizan en el mismo cambio que el código. `CLAUDE.md` resume lo necesario para seguir desarrollando.
+- **Pruebas:** toda regla nueva lleva su prueba en `test/<juego>.js`. `npm test` tiene que pasar entero antes de cada commit. Los cambios de interfaz de Tiny Chefs se comprueban también con `npm run e2e`.
+- **Git:** commits en español, con un título que diga qué cambia y una lista de los cambios. Nada de capturas ni ficheros temporales en el repositorio (`capturas/` está en `.gitignore`).
+
+### Convenciones de los juegos
+
+Comunes a los tres juegos:
+
+| | Convención |
+|---|---|
+| Carpeta | `games/<id>/`: `index.html`, `game.json` (nombre, icono, orden, descripción, jugadores), `estilo.css`, `js/` y `README.md`. Recursos propios en `vendor/` o `assets/`. |
+| Ficheros | `config.js` (parámetros), `niveles.js` (niveles como **datos**), `partida.js` (estado), `entrada.js`/`arrastre.js` (entrada), `render.js`/`escena.js` (dibujo), `audio.js`, `ui.js`, `juego.js` (arranque). |
+| Niveles | Datos en `niveles.js`, con un `id` estable (las estrellas se guardan por `id`). Progreso con un gestor de niveles: se desbloquean en orden y el mejor resultado se guarda en `<juego>.progreso`. |
+| Estrellas | De 1 a 3 en cada nivel, con un criterio que se explica al jugador en la tarjeta del final. |
+| Niveles comprobados | `npm test` demuestra que cada nivel **se puede ganar** y que no se gana sin hacer nada: con sus soluciones grabadas (Paper Ball, Tiny Rescue) o con cocineros de prueba que lo juegan (Tiny Chefs). |
+| Modos | Por la URL, `?modo=…` (`duelo`, `carrera`, `editor`). `?nivel=<id>` abre un nivel. |
+| Editor | Cada juego tiene un editor de niveles (`?modo=editor`). Lo que se guarda va a «Mis niveles» (`<juego>.mios`), sale en el selector después de los niveles normales, siempre abierto, y se puede exportar en el formato de `niveles.js`. |
+| Interfaz | Botones grandes con iconos SVG y poco texto, el botón ⌂ de la plataforma arriba a la izquierda y un selector de niveles con las estrellas conseguidas. Atajos de teclado para probar con el ordenador (espacio, R, M, G…). |
+| Sonido | Sintetizado, con un tiempo mínimo entre repeticiones y un botón de silencio que se recuerda (`<juego>.silencio`). |
+
+Propias de cada juego:
+
+| Juego | Convenciones propias |
+|---|---|
+| ✏️ **Paper Ball Physics** | Lo dibujado se convierte en **cuerpos dinámicos** de Matter.js (`fisica.js` envuelve Matter.js y es lo único que lo conoce). Mundo de 1920 × 1080 con subpasos para que nada atraviese los trazos finos. Cada nivel guarda sus soluciones como trazos. Todavía usa su propio gestor de niveles y su sonido (pasarlos a los comunes está en la hoja de ruta). |
+| 🐣 **Tiny Rescue** | **Toda la entrada pasa por el gestor de piezas** (`colocar`, `mover`, `rotar`, `quitar`): arrastre, piezas físicas y editor. Mundo de 1600 × 1000 con rejilla de 20, y de 1600 × 560 en la carrera (dos mundos, uno en cada mitad de la pantalla). Los tinis andan solos: la partida solo cambia por las piezas. Una línea de puntos prevé el recorrido con las mismas reglas. |
+| 🍳 **Tiny Chefs** | **Operaciones semánticas** de la cocina (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`), cada una con su `quien` (una mano: un puntero o una pieza), así varias personas cocinan a la vez sin pisarse y nada se duplica. Recetas **solo como datos** (transformaciones, montajes, requisitos y extras): la guía y el recetario salen del plan de cada receta. Escenario de 1920 × 1080 escalado entero (HTML y Canvas juntos). Las estrellas se calibran con cocineros de prueba (`js/cocinero.js`) y se escalan según cuántos juegan. Gráficos por código con inventario de imágenes (`ASSETS.md`). |
 
 ## SDK de la mesa
 
@@ -265,6 +342,8 @@ El software ya tolera parte de esto: una pieza puede perder contacto 250 ms sin 
 3. Abre `http://localhost:8080/` y sale en el menú.
 
 Si el juego tiene reglas que se puedan probar sin pantalla, ponlas en un fichero aparte sin DOM (como `piezas.js`) y añade sus pruebas a `npm test`.
+
+Para un juego completo, sigue las capas y las convenciones de [Stack, arquitectura y convenciones](#stack-arquitectura-y-convenciones): reglas UMD sin DOM con sus pruebas, niveles como datos con el gestor de niveles común, entrada por adaptadores, sonido con `MesaSonido`, un `README.md` propio y un prefijo para sus globales.
 
 ## Simulador de piezas
 
