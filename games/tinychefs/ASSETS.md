@@ -1,123 +1,61 @@
 # Tiny Chefs: inventario de gráficos
 
-Ahora todo se dibuja por código (`js/dibujo-comida.js` y `js/escena.js`). Este inventario es para cambiarlo por imágenes generadas sin tocar la lógica: cada recurso sustituye a una función de dibujo del mismo nombre y tamaño. Si falta una imagen, se queda el dibujo por código.
+Desde la V2.1, los ingredientes, los platos, los utensilios, las estaciones y los muebles son **sprites 3D low-poly renderizados** (70 imágenes en `assets/`). Los genera la fábrica de [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md): modelos de Kenney (CC0) y modelos propios hechos por código en Blender, con el mismo estilo de luz, cámara y materiales. Los comensales, los fondos, la interfaz y los efectos se siguen dibujando por código.
 
-**Convenciones**
+**Siempre queda el dibujo por código.** `js/sprites.js` solo pide las imágenes que están en `assets/manifest.json`. Si una falta, no carga o se abre el juego con `?sprites=0`, cada cosa se dibuja como antes, con la misma lógica y las mismas zonas.
 
-- Carpeta: `games/tinychefs/assets/<categoría>/`. PNG con transparencia (o WebP), a **2×** del tamaño en pantalla: el escenario mide 1920 × 1080 y las pantallas de la mesa pueden ser 4K.
-- Vista **cenital casi ortográfica** (cámara a unos 70° del suelo, como una cocina de juguete vista desde arriba), luz suave desde arriba a la izquierda y la sombra en una capa aparte o muy suave.
-- Un estado = un fichero (`tomate-crudo.png`, `tomate-cortado.png`…). Los objetos van centrados en su lienzo, con el mismo tamaño de referencia en cada familia.
-- Sin texto en las imágenes (los textos los pone la interfaz).
-- **Para usar una imagen:** déjala en `assets/` con su ruta y añade esa ruta a `assets/manifest.json` (por ejemplo `["ingredients/raw/tomate.png", "dishes/pizza.png"]`). `js/sprites.js` solo pide las que están en la lista y, si una no está, se sigue dibujando por código. Ahora el cargador usa ingredientes (crudos y preparados), platos terminados y utensilios; el resto del inventario (estaciones, muebles, comensales, fondos, efectos) es para más adelante.
+## Convenciones
 
-**Estilo común** (va delante de cada prompt):
+- Carpeta `assets/<categoría>/`. PNG RGBA a **2×** del tamaño en pantalla (el escenario mide 1920 × 1080 y las pantallas de la mesa pueden ser 4K).
+- Sin texto en las imágenes (los textos los pone la interfaz). Un estado es un fichero: `<ing>.png` en `raw/` y `<ing>-<estado>.png` en `prepared/`.
+- `assets/manifest.json` es un array de rutas relativas. No se edita a mano: lo escribe `tools/tinychefs-assets/generar-manifest.js`.
+- `npm test` comprueba con `tools/tinychefs-assets/validar-assets.js`:
+  - que el manifest y los ficheros coinciden;
+  - el formato RGBA;
+  - el tamaño de cada familia y el de cada estación (según su rectángulo de `config.js`);
+  - que cada sprite tiene licencia en `catalogo.json`.
+- Estilo: cocina de juguete low-poly 2.5D, formas redondeadas, materiales mate, luz suave desde arriba a la izquierda y sombra de contacto suave. Las hojas de contacto y las capturas de antes y después están en `tools/tinychefs-assets/revision/`.
 
-> `Cute low-poly 2.5D toy kitchen game asset, top-down three-quarter view (camera about 70 degrees), soft rounded chunky shapes, warm cheerful palette, matte materials with subtle bevels, soft studio light from top-left, very soft contact shadow, clean silhouette, no text, no outline, isolated on transparent background, consistent cozy cooperative cooking board game style,`
+## Hechos (V2.1)
 
-## Ingredientes en crudo (`ingredients/raw/`)
-
-Tamaño en pantalla 90 × 90 (fichero 180 × 180). Son las casillas de la despensa y lo que se arrastra.
-
-| Fichero | Descripción | Prompt (tras el estilo común) |
-|---|---|---|
-| `tomate.png` | Tomate rojo brillante con estrella verde de hojas | `a single ripe glossy red tomato with a small green star-shaped calyx and stem` |
-| `lechuga.png` | Lechuga redonda, hojas rizadas verdes por capas | `a round head of fresh green lettuce with layered ruffled leaves` |
-| `queso.png` | Cuña de queso amarillo con agujeros | `a wedge of yellow swiss cheese with round holes` |
-| `carne.png` | Filete o hamburguesa cruda rosa con vetas blancas | `a raw pink beef patty with light marbling` |
-| `champi.png` | Champiñón marrón claro | `a single white button mushroom with a light brown cap` |
-| `cebolla.png` | Cebolla morada con anillos marcados | `a whole purple red onion with visible rings` |
-| `zanahoria.png` | Zanahoria naranja con hojas verdes, en diagonal | `a single orange carrot with green leafy top, diagonal` |
-| `pimiento.png` | Pimiento amarillo | `a yellow bell pepper with green stem` |
-| `huevo.png` | Huevo blanco crema | `a single cream white egg` |
-| `pasta.png` | Nido de espaguetis secos | `a nest of dry yellow spaghetti pasta` |
-| `pan.png` | Pan de hamburguesa con sésamo | `a soft golden hamburger bun with sesame seeds` |
-| `harina.png` | Saquito de harina con una espiga dibujada | `a small paper sack of flour tied at the top with a wheat ear symbol` |
-
-## Ingredientes preparados (`ingredients/prepared/`)
-
-Mismo tamaño (180 × 180). Para las transiciones, la escena funde el estado de antes con el de después según el progreso.
-
-| Fichero | Descripción | Prompt |
-|---|---|---|
-| `tomate-cortado.png` | 4 rodajas de tomate | `four fresh tomato slices with seeds, arranged loosely` |
-| `tomate-batido.png` | Salsa de tomate en un cuenquito | `a small white bowl of smooth red tomato sauce` |
-| `lechuga-cortado.png` | Hojas de lechuga troceadas | `a small pile of chopped green lettuce leaves` |
-| `cebolla-cortado.png` | Aros de cebolla morada | `purple onion rings, sliced` |
-| `cebolla-cocinado.png` | Cebolla pochada dorada | `golden caramelized onion rings` |
-| `zanahoria-cortado.png` | Rodajas de zanahoria | `round orange carrot slices` |
-| `pimiento-cortado.png` | Tiras de pimiento amarillo | `yellow bell pepper strips` |
-| `champi-cortado.png` | Láminas de champiñón | `sliced white mushrooms` |
-| `champi-cocinado.png` | Champiñones salteados dorados | `sauteed golden brown mushroom slices` |
-| `carne-asado.png` | Hamburguesa asada con marcas de parrilla | `a grilled beef patty with dark grill marks` |
-| `carne-quemado.png` | Hamburguesa quemada, casi negra | `a burnt black beef patty with a little smoke` |
-| `huevo-batido.png` | Huevo batido en un cuenquito | `a small bowl of whisked yellow egg` |
-| `huevo-cocinado.png` | Tortilla redonda dorada | `a round golden omelette` |
-| `harina-batido.png` | Bola de masa | `a smooth ball of pizza dough` |
-| `pasta-hervido.png` | Espaguetis cocidos | `a small heap of cooked spaghetti` |
-| `pizza-crudo.png` | Base de pizza cruda con salsa y queso sin fundir | `an unbaked pizza with tomato sauce and shredded cheese` |
-| `pizza-horneado.png` | Pizza horneada con queso fundido y albahaca | `a freshly baked pizza with melted cheese and basil leaves` |
-| `quemado-humo.png` | Humo gris para lo quemado (encima del dibujo oscurecido) | `a small wisp of grey smoke` |
-
-Los toppings de la pizza (champiñón, pimiento, cebolla) van en capas aparte: `pizza-topping-<ing>.png` (`scattered <ing> toppings, top view`).
-
-## Platos terminados (`dishes/`)
-
-180 × 180 en pantalla en el emplatado, 110 × 110 en los pedidos (fichero 360 × 360). Cada uno con su plato o cuenco blanco.
-
-| Fichero | Prompt |
-|---|---|
-| `ensalada.png` | `a white bowl with fresh salad: chopped lettuce and tomato slices` |
-| `hamburguesa.png` | `a white plate with a tall cheeseburger: bun, lettuce, patty, melted cheese` |
-| `pizza.png` | `a white plate with a whole baked pizza` |
-| `pasta.png` | `a white bowl of spaghetti with tomato sauce and a basil leaf` |
-| `tortilla.png` | `a white plate with a round golden omelette and herbs` |
-| `plato-vacio.png` | `an empty round white ceramic plate` |
-| `plato-sucio.png` | `an empty white plate with food smudges` |
-
-## Estaciones (`stations/`)
-
-Del tamaño de su rectángulo en `config.js` (× 2). Fondo transparente; el contenido (alimentos) va encima. Cada estado es una capa que se superpone.
-
-| Fichero | Tamaño en pantalla | Variantes | Prompt |
+| Familia | Carpeta y tamaño del fichero | Sprites | Dónde se usan |
 |---|---|---|---|
-| `horno.png` | 250 × 262 | `horno-fuego.png` (llamas, capa animable), `horno-brasas.png` | `a red brick wood-fired pizza oven dome with dark arched mouth, chimney pipe, on a light stone base with a front ledge` |
-| `parrilla.png` | 304 × 246 | `parrilla-brasas.png` (capa) | `a stainless steel grill with black grate bars and a hood above` |
-| `fregadero.png` | 198 × 230 | `fregadero-agua.png`, `fregadero-espuma.png` | `a stainless steel kitchen sink with a chrome faucet` |
-| `tabla.png` | 292 × 202 | — | `a wooden kitchen counter block with a light wooden cutting board on top` |
-| `bol.png` | 288 × 202 | `bol-mezcla-amarilla.png`, `bol-mezcla-roja.png` | `a wooden counter with a big light blue ceramic mixing bowl` |
-| `encimera.png` | 300 × 202 | — | `a white marble kitchen countertop block` |
-| `sarten.png` | 292 × 212 | `fogon-llama.png` (aro de llamas azules) | `a wooden counter with a black gas stove top and a black frying pan` |
-| `olla.png` | 288 × 212 | `olla-hirviendo.png` | `a wooden counter with a gas stove top and a red cooking pot with water` |
-| `emplatado.png` | 316 × 212 | — | `a stainless steel plating table` |
-| `platos-limpios.png` | 140 × 150 | pila de 1 a 6 | `a stack of clean white plates on a steel shelf` |
-| `cerrada.png` | — | capa | `a soft cream cloth cover with a small padlock` |
+| Ingredientes en crudo | `ingredients/raw/`, 180 × 180 | tomate, lechuga, queso, carne, champi, cebolla, zanahoria, pimiento, huevo, harina, pasta, pan | Despensa, estaciones, arrastres y montaje (`TCDibujo.comida`, a 1,2× la caja del dibujo) |
+| Ingredientes preparados | `ingredients/prepared/`, 180 × 180 | tomate-cortado/batido, lechuga-cortado, carne-asado/quemado, champi-cortado/cocinado, cebolla-cortado/cocinado, zanahoria-cortado, pimiento-cortado, huevo-batido/cocinado/quemado, harina-batido, pasta-hervido/quemado | Lo mismo. Si un quemado no tiene sprite, se dibuja el estado de antes oscurecido. |
+| Pizza por capas | `ingredients/prepared/pizza-<capa>-<crudo\|horneado>.png` | masa, salsa, queso, champi, pimiento, cebolla | Se dibujan solo las capas que lleva (horno, arrastre y plato); la quemada, oscurecida |
+| Platos | `dishes/`, 360 × 360 | plato-vacio, plato-sucio, ensalada, hamburguesa, pasta, tortilla, pizza | Emplatado, pedidos, recetario, fregadero. Los extras pedidos (tomate, cebolla, champi…) se ponen encima con su sprite; la pizza del plato se compone por capas. |
+| Utensilios | `tools/`, 220 × 220, en diagonal | cuchillo, batidor, espatula, cuchara, molinillo, esponja | Barra de utensilios y uso en las estaciones (se giran respecto al ángulo −0,6) |
+| Estaciones | `stations/`, 2 × (rectángulo + 36 px) y lo que sobresalga | horno, parrilla, fregadero, tabla, bol, encimera, sarten, olla, emplatado, papelera | Fondo en caché (`escena-fondo.js`). El fuego, las brasas, el agua, las burbujas y el vapor los sigue pintando el juego. |
+| Capas de estación | `stations/<estación>-<capa>.png`, mismo tamaño | sarten-sarten, olla-olla, papelera-tapa | La sartén salta al saltear, la olla tiembla y la tapa se abre (`escena-cocina.js`) |
+| Muebles | `furniture/` | despensa, mesa (con sillas y plantita), maceta | Fondo en caché; los comensales y los platos van encima |
 
-## Utensilios (`tools/`)
+## Licencias
 
-110 × 110 en pantalla (fichero 220 × 220), en diagonal (de abajo a la izquierda a arriba a la derecha).
+`tools/tinychefs-assets/catalogo.json` dice la fuente y la licencia de cada sprite.
 
-| Fichero | Prompt |
-|---|---|
-| `cuchillo.png` | `a chef knife with a dark handle and shiny steel blade` |
-| `batidor.png` | `a wire balloon whisk with a green handle` |
-| `espatula.png` | `a slotted metal spatula with an orange handle` |
-| `cuchara.png` | `a wooden cooking spoon` |
-| `molinillo.png` | `a wooden pepper grinder` |
-| `esponja.png` | `a yellow and green kitchen sponge with soap bubbles` |
-| `papelera.png` (+ `papelera-tapa.png`) | `a green pedal kitchen trash bin with a lid` |
+- **Kenney, Food Kit 2.0, CC0 1.0** (<https://kenney.nl/assets/food-kit>). Se usan estos modelos, a veces recoloreados o recortados:
+  - tomato, tomato-slice, cabbage, meat-patty, mushroom, onion, carrot, paprika, paprika-slice, egg, burger-cheese;
+  - cooking-knife, whisk, cooking-spatula, cooking-spoon, pepper-mill.
+  - CC0 no obliga a citar, pero se cita igual.
+- **Propios** (geometría hecha por código en los scripts de la fábrica, con la licencia del proyecto): lo demás. Por ejemplo:
+  - todas las estaciones y los muebles;
+  - los platos;
+  - el queso, la carne cruda, el pan, la harina, la pasta, las salsas y los batidos;
+  - las láminas y los aros;
+  - las capas de la pizza y la esponja.
 
-Fondos de la barra: `ui/casilla-<color>.png` (124 × 122, verde, amarillo, naranja, turquesa, lila, azul y gris), `rounded colorful tile button, soft bevel`.
+No hay en el repositorio ni packs externos completos ni modelos 3D: solo los PNG que usa el juego.
 
-## Muebles y comedor (`furniture/`)
+## Pendientes (se dibujan por código)
 
-| Fichero | Tamaño | Prompt |
-|---|---|---|
-| `mesa.png` | 184 × 128 | `a small square wooden restaurant table, top view` |
-| `silla-izq.png`, `silla-der.png` | 60 × 88 | `a small wooden chair seen from above, backrest on the left` (y a la derecha) |
-| `maceta.png` | 70 × 90 | `a small terracotta pot with a green leafy plant` |
-| `planta-colgante.png` | 160 × 160 | `a hanging green ivy plant seen from above` |
-| `pizarra.png` | 92 × 132 | `a small chalkboard menu on an easel with a chef hat doodle` |
-| `despensa.png` | 316 × 830 | `a tall wooden pantry shelf with 12 cream compartments in 2 columns` |
+Quedan sin sprite:
+- los comensales;
+- los fondos (suelo, pared y toldo);
+- la interfaz (logo, estrellas, bocadillos, insignias, casillas de la barra);
+- los efectos (vapor, humo, fuego, burbujas, chispas, confeti);
+- la pila de platos limpios y la pizarra.
+
+Las tablas de abajo son la referencia para hacerlos. Lo más fácil es añadirlos a la fábrica con el mismo estilo, aunque también valdrían imágenes de otra fuente con el mismo tamaño.
 
 ## Comensales (`customers/`)
 

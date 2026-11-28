@@ -82,11 +82,11 @@ Mismo enfoque que Tiny Rescue: JavaScript sin compilar, Canvas 2D y módulos UMD
 | Editor de niveles | `js/editor-nivel.js` + `js/editor.js` | La lógica sin DOM (las recetas deciden estaciones y despensa; estrellas con un cocinero de prueba) y el panel (`?modo=editor`). |
 | Level/Progress Manager | `public/lib/gestor-niveles.js` | **Compartido** con Tiny Rescue: orden, desbloqueo y mejores estrellas en `localStorage` (`tinychefs.progreso`). |
 | Escena (render) | `js/escena.js` + `escena-fondo.js`, `escena-cocina.js`, `escena-comedor.js` | La cocina en 2.5D. `escena.js`: geometría (qué hay en cada punto, para la entrada), el bucle de dibujo, arrastres, destinos y partículas. El fondo fijo se pinta en su propio lienzo, debajo, solo cuando cambia (`escena-fondo.js`); cada fotograma se dibuja encima lo que cambia: la cocina (`escena-cocina.js`) y el comedor con la guía y el recetario (`escena-comedor.js`). Son métodos de la misma clase, repartidos por zonas. |
-| Dibujos | `js/dibujo-comida.js` | Ingredientes en cada estado, platos, recetas y utensilios dibujados por código (gráficos provisionales, fáciles de cambiar por sprites). Lo que más se repite (alimentos y platos) se dibuja una vez en un lienzo aparte a la escala de la pantalla y luego se copia (caché de 120 dibujos). |
+| Dibujos | `js/dibujo-comida.js` | Ingredientes en cada estado, platos, recetas y utensilios: con su sprite si lo hay (la pizza por capas, los extras encima del plato, lo quemado oscurecido) y, si no, dibujados por código. Lo que más se repite de los dibujos por código (alimentos y platos) se dibuja una vez en un lienzo aparte a la escala de la pantalla y luego se copia (caché de 120 dibujos). |
 | Mouse/Touch Input Adapter + Drag and Drop | `js/entrada.js` | Pointer Events → operaciones semánticas. Un gesto por `pointerId` (sin variables globales del arrastre). |
 | Physical Tool Input Adapter | `js/utensilios-mesa.js` | Preparado para la fase 2: piezas físicas → las mismas operaciones. |
 | Audio Manager | `js/audio.js` | Efectos de cocina sobre el sintetizador **compartido** `public/lib/sonido.js` (`MesaSonido`, también lo usa Tiny Rescue): una musiquilla distinta en cada nivel (escala y tempo), más rápida en la hora punta, y un arpegio propio para cada receta servida. |
-| Asset Manager | `js/sprites.js` | Carga las imágenes de `assets/` que estén en `assets/manifest.json`; si una no está, se usa su dibujo por código. |
+| Asset Manager | `js/sprites.js` | Carga y decodifica las imágenes de `assets/` que estén en `assets/manifest.json` (ninguna con `?sprites=0`); si una no está, se usa su dibujo por código. `estacion()` / `enRect()` colocan los sprites de estaciones y muebles sobre su rectángulo de `config.js`. |
 | Efectos | `js/efectos.js` | Sucesos de la lógica → sonidos, partículas y animaciones. |
 | Interfaz | `js/ui.js` | Barra de arriba, pausa, fin del servicio y selector de niveles (con `mesa.alTocar`). |
 | Arranque | `js/juego.js` | Une los módulos, escala el escenario a la pantalla, lo gira 180° y lleva el bucle a paso fijo (1/60 s). Con **calidad adaptativa**: si los fotogramas tardan, prueba a dibujar a menos resolución, y si no mejora lo deshace (en 4K lo lento suele ser componer la página, no el juego). |
@@ -152,7 +152,7 @@ Desde el selector de niveles (la última tarjeta) o con `?modo=editor`. Un nivel
 - el editor: lo que deciden las recetas, límites y opciones, y que las estrellas propuestas son alcanzables. `INFORME=1 node test/tinychefs.js` enseña sus puntos.
 - el horno: extras durante la espera, el toque que lo mete ya y tirar a la papelera una pizza a medio montar.
 
-**En el navegador:** `npm run e2e` (`test/e2e/tinychefs.js`, con Chromium y Playwright, que no viene con el proyecto: `npm i --no-save playwright && npx playwright install chromium`, o `PLAYWRIGHT=/ruta/a/playwright`). Diez pruebas: el nivel 1 entero con el ratón desde el menú, las cinco recetas con todos los gestos, lo quemado, dos dedos a la vez con eventos táctiles reales, las ayudas, jugadores y dos lados, los utensilios físicos con el simulador, racha, hora punta e imágenes, el editor de principio a fin y 60 fps en 1920 × 1080; y en todas, que no haya errores en la consola.
+**En el navegador:** `npm run e2e` (`test/e2e/tinychefs.js`, con Chromium y Playwright, que no viene con el proyecto: `npm i --no-save playwright && npx playwright install chromium`, o `PLAYWRIGHT=/ruta/a/playwright`). Once pruebas: el nivel 1 entero con el ratón desde el menú, las cinco recetas con todos los gestos, lo quemado, dos dedos a la vez con eventos táctiles reales, las ayudas, jugadores y dos lados, los utensilios físicos con el simulador, racha, hora punta e imágenes, el editor de principio a fin, los sprites (se cargan todos, se usan y `?sprites=0` vuelve a los dibujos sin pedir ninguna imagen) y 60 fps en 1920 × 1080; y en todas, que no haya errores en la consola.
 
 Además, a mano con Playwright, se han probado con el ratón las cinco recetas y todos los gestos (utensilios, mantener, voltear, montaje, fregadero, papelera, quemado), el nivel 1 completo, dos dedos a la vez con eventos táctiles reales, el selector, la cocina libre, la pausa, la vista girada, la cocina ampliada, el modo de dos lados, los utensilios físicos con el simulador (cuchillo y batidor), la hora punta, la racha, la reacción a un plato equivocado, las imágenes que sustituyen al dibujo y pantallas de 1920 × 1080, 1600 × 900 y 1366 × 768, a 60 fps y sin errores en la consola.
 
@@ -168,12 +168,33 @@ Además, a mano con Playwright, se han probado con el ratón las cinco recetas y
 
 ## Gráficos
 
-Ahora todo se dibuja por código, con un estilo de cocina de juguete en 2.5D (vista cenital, bloques con frente, sombras suaves). Para sustituirlos por imágenes generadas hay un inventario con rutas, tamaños, variantes y un prompt para cada recurso: [`ASSETS.md`](ASSETS.md). El juego ya las carga: basta con dejar la imagen en `assets/` y añadir su ruta a `assets/manifest.json` (ingredientes, platos terminados y utensilios; lo que no tenga imagen se sigue dibujando).
+Desde la V2.1, la comida, los platos, los utensilios, las estaciones y los muebles son **sprites low-poly 2.5D renderizados en 3D** (70 PNG en `assets/`). Los produce una fábrica reproducible, [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md):
+- con Blender sin ventana: modelos CC0 de Kenney y modelos propios hechos por código;
+- con Pillow: sombras, revisión y hojas de contacto.
+
+[`ASSETS.md`](ASSETS.md) es el inventario: qué hay, dónde se usa, licencias y lo que falta. Los comensales, los fondos, la interfaz y los efectos se siguen dibujando por código.
+
+- **El dibujo por código sigue ahí.** Si falta una imagen, o con `?sprites=0`, todo se dibuja como antes. Las reglas, las zonas y la entrada no saben si hay sprites.
+- **Las estaciones y los muebles** se renderizan con el mismo encuadre que su rectángulo de `config.js` (2×, con 36 px de margen), así los huecos caen en su sitio. Van en el fondo en caché. Las partes que se mueven (la sartén, la olla, la tapa de la papelera) son capas del mismo tamaño que se dibujan cada fotograma.
+- **Rendimiento:** con sprites dibuja más deprisa que con el código. En 1920 × 1080, con Chromium sin gráfica:
+
+  | Nivel | Antes | Con sprites | Con `?sprites=0` |
+  |---|---|---|---|
+  | Completo | 0,83 ms | 0,64 ms | 0,75 ms |
+  | Pizzería | 0,59 ms | 0,37 ms | 0,51 ms |
+
+  Todo a 60 fps. Los 70 PNG ocupan 5 MB y se decodifican antes de usarse.
+- **Limitaciones:**
+  - las imágenes son fijas: no hay animación por fotogramas, así que el fuego, el vapor, las burbujas y los cortes siguen siendo dibujos por código encima;
+  - los platos se ven desde un ángulo algo más bajo (55°) que las estaciones (70°), para que la comida se lea bien;
+  - los extras encima de un plato se colocan en sitios fijos;
+  - la despensa sale algo más clara abajo (por la luz);
+  - para regenerar hace falta Blender 4.5 y el Food Kit de Kenney descargado (ver la fábrica).
 
 ## Propuestas pendientes
 
 - Probarlo en la pantalla de 24" con varios jugadores: tamaños, tiempos de cada estación, paciencia de los comensales y si la cocina ampliada y el modo de dos lados bastan para jugar alrededor de la mesa (si no, una disposición «dos orillas», con la despensa y el comedor en lados opuestos).
-- Generar las imágenes del inventario de `ASSETS.md` (el juego ya las carga) y, después, las de estaciones, muebles y comensales, que aún no tienen sitio en el cargador.
+- Sprites de lo que falta (comensales, fondos, interfaz, efectos y la pila de platos) con la misma fábrica (`ASSETS.md`, «Pendientes»), y animaciones por fotogramas para el fuego y el vapor.
 - Fabricar los utensilios físicos y completar su `MAPA`.
 - Más recetas (sopa, tortitas, bocadillos) y más estaciones (freidora, batidora).
 - Medir los fps en la pantalla de la mesa (en 4K, el navegador de pruebas sin gráfica llega a unos 48 fps; con gráfica debería ir a 60).

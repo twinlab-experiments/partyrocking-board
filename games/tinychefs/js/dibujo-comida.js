@@ -372,6 +372,45 @@
     ctx.drawImage(img, x - (img.width * k) / 2, y - (img.height * k) / 2, img.width * k, img.height * k);
     return true;
   }
+  const hay = (ruta) => !!(raiz.TCSprites && raiz.TCSprites.imagen(ruta));
+
+  // Tamaño de los sprites respecto a la caja de los dibujos por código (92 px por unidad para la
+  // comida, 100 para los platos y los utensilios): sus imágenes llevan margen para la sombra.
+  const LADO = { comida: 92 * 1.2, receta: 100 * 1.12, utensilio: 100 * 1.55, plato: 2 * 1.18 };
+
+  // La pizza por capas (masa, salsa, queso y toppings), crudas u horneadas, según lo que lleve.
+  // Sirve para la del horno a medio montar, la horneada y la que va en el plato.
+  const TOPPINGS = ["champi", "pimiento", "cebolla"];
+  function pizzaCapas(ctx, a, x, y, lado) {
+    const e = a.estado === "crudo" ? "crudo" : "horneado";
+    if (!hay(`ingredients/prepared/pizza-masa-${e}.png`)) return false;
+    const partes = a.partes || ["harina", "tomate", "queso"];
+    ctx.save();
+    if (a.estado === "quemado") ctx.filter = "brightness(0.32) saturate(0.5)";
+    sprite(ctx, `ingredients/prepared/pizza-masa-${e}.png`, x, y, lado);
+    if (partes.includes("tomate")) sprite(ctx, `ingredients/prepared/pizza-salsa-${e}.png`, x, y, lado);
+    if (partes.includes("queso")) sprite(ctx, `ingredients/prepared/pizza-queso-${e}.png`, x, y, lado);
+    for (const t of TOPPINGS) if (partes.includes(t)) sprite(ctx, `ingredients/prepared/pizza-${t}-${e}.png`, x, y, lado);
+    ctx.restore();
+    return true;
+  }
+
+  // Un alimento con su sprite (o el de su estado anterior, oscurecido, si se ha quemado y no hay
+  // uno propio). false si no hay sprite: entonces se dibuja por código.
+  function comidaSprite(ctx, a, x, y, s) {
+    const S = raiz.TCSprites;
+    if (!S) return false;
+    const lado = LADO.comida * s;
+    if (a.ing === "pizza") return pizzaCapas(ctx, a, x, y, lado);
+    if (sprite(ctx, S.rutaComida(a), x, y, lado)) return true;
+    if (a.estado === "quemado" && a.antes && hay(S.rutaComida({ ing: a.ing, estado: a.antes }))) {
+      ctx.save(); ctx.filter = "brightness(0.32) saturate(0.5)";
+      sprite(ctx, S.rutaComida({ ing: a.ing, estado: a.antes }), x, y, lado);
+      ctx.restore();
+      return true;
+    }
+    return false;
+  }
 
   // ---------------------------------------------------------------- caché de dibujos
   //
@@ -399,7 +438,7 @@
 
   function comida(ctx, a, x, y, s = 1, t = 0) {
     if (!a) return;
-    if (!(a.partes && a.partes.length > 3) && raiz.TCSprites && sprite(ctx, raiz.TCSprites.rutaComida(a), x, y, 92 * s)) return;
+    if (comidaSprite(ctx, a, x, y, s)) return;
     if (usarCache) return cacheado(ctx, `c:${a.ing}.${a.estado}.${(a.partes || []).join("+")}.${a.antes || ""}`, x, y, s, 124, (g) => comidaDirecta(g, a, 0, 0, 1));
     comidaDirecta(ctx, a, x, y, s);
   }
@@ -414,7 +453,9 @@
 
   // ---------------------------------------------------------------- platos y recetas
 
-  function vajilla(ctx, r, cuenco = false) {
+  function vajilla(ctx, r, cuenco = false, sucio = false) {
+    // (con sprite: el plato de cerámica, centrado en (0, 0) como el dibujo)
+    if (sprite(ctx, sucio && hay("dishes/plato-sucio.png") ? "dishes/plato-sucio.png" : "dishes/plato-vacio.png", 0, 2, r * LADO.plato * 1.02)) return;
     sombra(ctx, 3, r * 0.28, r * 1.05, r * 0.32, 0.25);
     ctx.fillStyle = "#ffffff"; circulo(ctx, 0, 0, r); ctx.fill();
     ctx.strokeStyle = "#dfe6ec"; ctx.lineWidth = 3; ctx.stroke();
@@ -472,8 +513,35 @@
     },
   };
 
+  // Dónde van los extras sobre cada plato (unidades de 100 px) y su tamaño.
+  const EXTRAS = {
+    ensalada: [[0.22, 0.12], [-0.2, 0.16], [0.02, -0.2]],
+    hamburguesa: [[0.36, 0.2], [-0.36, 0.22]],
+    pasta: [[0.22, 0.16], [-0.2, 0.18]],
+    tortilla: [[0.3, 0.2], [-0.3, 0.2], [0.0, -0.32]],
+  };
+
+  function recetaSprite(ctx, id, x, y, s, extras) {
+    if (id === "pizza") {      // el plato y, encima, la pizza horneada con sus toppings
+      if (!hay("dishes/plato-vacio.png") || !hay("ingredients/prepared/pizza-masa-horneado.png")) return sprite(ctx, "dishes/pizza.png", x, y, LADO.receta * s);
+      sprite(ctx, "dishes/plato-vacio.png", x, y, LADO.receta * s);
+      pizzaCapas(ctx, { ing: "pizza", estado: "horneado", partes: ["harina", "tomate", "queso", ...extras] }, x, y - 4 * s, LADO.receta * s * 0.82);
+      return true;
+    }
+    if (!sprite(ctx, `dishes/${id}.png`, x, y, LADO.receta * s)) return false;
+    // los extras que lleva de verdad, con sus sprites de ingrediente preparado
+    const pos = EXTRAS[id] || [];
+    const R_ = R.RECETAS[id];
+    extras.forEach((ing, k) => {
+      const q = R_ && R_.extras.find(([i]) => i === ing);
+      const p = pos[k % Math.max(1, pos.length)];
+      if (q && p) comidaSprite(ctx, { ing, estado: q[1] }, x + p[0] * 100 * s, y + p[1] * 100 * s, 0.42 * s);
+    });
+    return true;
+  }
+
   function receta(ctx, id, x, y, s = 1, extras = []) {
-    if (sprite(ctx, `dishes/${id}.png`, x, y, 100 * s)) return;
+    if (recetaSprite(ctx, id, x, y, s, extras)) return;
     if (usarCache) return cacheado(ctx, `r:${id}.${extras.join("+")}`, x, y, s, 136, (g) => recetaDirecta(g, id, 0, 0, 1, extras));
     recetaDirecta(ctx, id, x, y, s, extras);
   }
@@ -561,7 +629,12 @@
   };
 
   function utensilio(ctx, id, x, y, s = 1, angulo = -0.6) {
-    if (sprite(ctx, `tools/${id}.png`, x, y, 100 * s)) return;
+    if (hay(`tools/${id}.png`)) {   // el sprite ya está en diagonal (como el ángulo -0,6): se gira lo que falte
+      ctx.save(); ctx.translate(x, y); ctx.rotate(angulo + 0.6);
+      sprite(ctx, `tools/${id}.png`, 0, 0, LADO.utensilio * s);
+      ctx.restore();
+      return;
+    }
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     sombra(ctx, 4, 22, 40, 8, 0.2);
     ctx.rotate(angulo);
@@ -569,5 +642,5 @@
     ctx.restore();
   }
 
-  raiz.TCDibujo = { cache: { usar: (si) => { usarCache = si; }, tam: () => CACHE.size, vaciar: () => CACHE.clear() }, sprite, rr, circulo, elipse, sombra, bola, brillo, hash, comida, receta, plato, vajilla, utensilio, TAU };
+  raiz.TCDibujo = { hay, pizzaCapas, cache: { usar: (si) => { usarCache = si; }, tam: () => CACHE.size, vaciar: () => CACHE.clear() }, sprite, rr, circulo, elipse, sombra, bola, brillo, hash, comida, receta, plato, vajilla, utensilio, TAU };
 })(typeof self !== "undefined" ? self : this);

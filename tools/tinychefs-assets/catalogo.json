@@ -1,0 +1,842 @@
+[
+ {
+  "id": "ingredientes/tomate",
+  "ruta": "ingredients/raw/tomate.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:tomato",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/tomate-cortado",
+  "ruta": "ingredients/prepared/tomate-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:tomato-slice",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/tomate-batido",
+  "ruta": "ingredients/prepared/tomate-batido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "salsa de tomate en un cuenquito"
+ },
+ {
+  "id": "ingredientes/lechuga",
+  "ruta": "ingredients/raw/lechuga.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:cabbage",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/lechuga-cortado",
+  "ruta": "ingredients/prepared/lechuga-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "hojas troceadas"
+ },
+ {
+  "id": "ingredientes/queso",
+  "ruta": "ingredients/raw/queso.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "cuña de queso con agujeros"
+ },
+ {
+  "id": "ingredientes/carne",
+  "ruta": "ingredients/raw/carne.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "hamburguesa cruda con vetas"
+ },
+ {
+  "id": "ingredientes/carne-asado",
+  "ruta": "ingredients/prepared/carne-asado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:meat-patty",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/carne-quemado",
+  "ruta": "ingredients/prepared/carne-quemado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:meat-patty",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "la asada, oscurecida"
+ },
+ {
+  "id": "ingredientes/champi",
+  "ruta": "ingredients/raw/champi.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:mushroom",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/champi-cortado",
+  "ruta": "ingredients/prepared/champi-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "láminas"
+ },
+ {
+  "id": "ingredientes/champi-cocinado",
+  "ruta": "ingredients/prepared/champi-cocinado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "láminas salteadas"
+ },
+ {
+  "id": "ingredientes/cebolla",
+  "ruta": "ingredients/raw/cebolla.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:onion",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "en morado"
+ },
+ {
+  "id": "ingredientes/cebolla-cortado",
+  "ruta": "ingredients/prepared/cebolla-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "aros"
+ },
+ {
+  "id": "ingredientes/cebolla-cocinado",
+  "ruta": "ingredients/prepared/cebolla-cocinado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "aros pochados"
+ },
+ {
+  "id": "ingredientes/zanahoria",
+  "ruta": "ingredients/raw/zanahoria.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:carrot",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/zanahoria-cortado",
+  "ruta": "ingredients/prepared/zanahoria-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "rodajas"
+ },
+ {
+  "id": "ingredientes/pimiento",
+  "ruta": "ingredients/raw/pimiento.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:paprika",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "recoloreado a amarillo"
+ },
+ {
+  "id": "ingredientes/pimiento-cortado",
+  "ruta": "ingredients/prepared/pimiento-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:paprika-slice",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "aros, en amarillo"
+ },
+ {
+  "id": "ingredientes/huevo",
+  "ruta": "ingredients/raw/huevo.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:egg",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "en blanco crema"
+ },
+ {
+  "id": "ingredientes/huevo-batido",
+  "ruta": "ingredients/prepared/huevo-batido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "batido en un cuenquito"
+ },
+ {
+  "id": "ingredientes/huevo-cocinado",
+  "ruta": "ingredients/prepared/huevo-cocinado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "tortilla dorada"
+ },
+ {
+  "id": "ingredientes/huevo-quemado",
+  "ruta": "ingredients/prepared/huevo-quemado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/harina",
+  "ruta": "ingredients/raw/harina.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "saco de harina atado, con una banda"
+ },
+ {
+  "id": "ingredientes/harina-batido",
+  "ruta": "ingredients/prepared/harina-batido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "bola de masa"
+ },
+ {
+  "id": "ingredientes/pasta",
+  "ruta": "ingredients/raw/pasta.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "nido de pasta seca"
+ },
+ {
+  "id": "ingredientes/pasta-hervido",
+  "ruta": "ingredients/prepared/pasta-hervido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "espaguetis cocidos"
+ },
+ {
+  "id": "ingredientes/pasta-quemado",
+  "ruta": "ingredients/prepared/pasta-quemado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/pizza-masa-crudo",
+  "ruta": "ingredients/prepared/pizza-masa-crudo.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-salsa-crudo",
+  "ruta": "ingredients/prepared/pizza-salsa-crudo.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-queso-crudo",
+  "ruta": "ingredients/prepared/pizza-queso-crudo.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-champi-crudo",
+  "ruta": "ingredients/prepared/pizza-champi-crudo.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-pimiento-crudo",
+  "ruta": "ingredients/prepared/pizza-pimiento-crudo.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-cebolla-crudo",
+  "ruta": "ingredients/prepared/pizza-cebolla-crudo.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-masa-horneado",
+  "ruta": "ingredients/prepared/pizza-masa-horneado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-salsa-horneado",
+  "ruta": "ingredients/prepared/pizza-salsa-horneado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-queso-horneado",
+  "ruta": "ingredients/prepared/pizza-queso-horneado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-champi-horneado",
+  "ruta": "ingredients/prepared/pizza-champi-horneado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-pimiento-horneado",
+  "ruta": "ingredients/prepared/pizza-pimiento-horneado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pizza-cebolla-horneado",
+  "ruta": "ingredients/prepared/pizza-cebolla-horneado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa de la pizza"
+ },
+ {
+  "id": "ingredientes/pan",
+  "ruta": "ingredients/raw/pan.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "pan de hamburguesa con sésamo"
+ },
+ {
+  "id": "estaciones/tabla",
+  "ruta": "stations/tabla.png",
+  "tam": [
+   728,
+   548
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "estaciones/bol",
+  "ruta": "stations/bol.png",
+  "tam": [
+   720,
+   548
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "estaciones/encimera",
+  "ruta": "stations/encimera.png",
+  "tam": [
+   744,
+   548
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "estaciones/sarten",
+  "ruta": "stations/sarten.png",
+  "tam": [
+   728,
+   568
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mueble con fogón; la sartén va aparte"
+ },
+ {
+  "id": "estaciones/sarten-sarten",
+  "ruta": "stations/sarten-sarten.png",
+  "tam": [
+   728,
+   568
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa: la sartén (salta al saltear)"
+ },
+ {
+  "id": "estaciones/olla",
+  "ruta": "stations/olla.png",
+  "tam": [
+   720,
+   568
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mueble con fogón; la olla va aparte"
+ },
+ {
+  "id": "estaciones/olla-olla",
+  "ruta": "stations/olla-olla.png",
+  "tam": [
+   720,
+   568
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa: la olla con agua"
+ },
+ {
+  "id": "estaciones/emplatado",
+  "ruta": "stations/emplatado.png",
+  "tam": [
+   776,
+   568
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "estaciones/parrilla",
+  "ruta": "stations/parrilla.png",
+  "tam": [
+   752,
+   864
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "estaciones/fregadero",
+  "ruta": "stations/fregadero.png",
+  "tam": [
+   540,
+   692
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "estaciones/horno",
+  "ruta": "stations/horno.png",
+  "tam": [
+   644,
+   716
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "horno de leña de ladrillo con su bandeja; el fuego lo pinta el juego"
+ },
+ {
+  "id": "estaciones/papelera",
+  "ruta": "stations/papelera.png",
+  "tam": [
+   388,
+   444
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "el cubo, sin tapa"
+ },
+ {
+  "id": "estaciones/papelera-tapa",
+  "ruta": "stations/papelera-tapa.png",
+  "tam": [
+   388,
+   444
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "capa: la tapa (se abre al arrastrar algo encima)"
+ },
+ {
+  "id": "platos/plato-vacio",
+  "ruta": "dishes/plato-vacio.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "platos/plato-sucio",
+  "ruta": "dishes/plato-sucio.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "con restos"
+ },
+ {
+  "id": "platos/hamburguesa",
+  "ruta": "dishes/hamburguesa.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural+kenney:burger-cheese",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit) + propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "platos/ensalada",
+  "ruta": "dishes/ensalada.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "platos/pasta",
+  "ruta": "dishes/pasta.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "platos/tortilla",
+  "ruta": "dishes/tortilla.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": ""
+ },
+ {
+  "id": "platos/pizza",
+  "ruta": "dishes/pizza.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "para los pedidos; en el plato la monta el juego por capas"
+ },
+ {
+  "id": "utensilios/cuchillo",
+  "ruta": "tools/cuchillo.png",
+  "tam": [
+   220,
+   220
+  ],
+  "categoria": "utensilios",
+  "fuente": "kenney:cooking-knife",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "utensilios/batidor",
+  "ruta": "tools/batidor.png",
+  "tam": [
+   220,
+   220
+  ],
+  "categoria": "utensilios",
+  "fuente": "kenney:whisk",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "utensilios/espatula",
+  "ruta": "tools/espatula.png",
+  "tam": [
+   220,
+   220
+  ],
+  "categoria": "utensilios",
+  "fuente": "kenney:cooking-spatula",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "utensilios/cuchara",
+  "ruta": "tools/cuchara.png",
+  "tam": [
+   220,
+   220
+  ],
+  "categoria": "utensilios",
+  "fuente": "kenney:cooking-spoon",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "cuchara de madera"
+ },
+ {
+  "id": "utensilios/molinillo",
+  "ruta": "tools/molinillo.png",
+  "tam": [
+   220,
+   220
+  ],
+  "categoria": "utensilios",
+  "fuente": "kenney:pepper-mill",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "tumbado"
+ },
+ {
+  "id": "utensilios/esponja",
+  "ruta": "tools/esponja.png",
+  "tam": [
+   220,
+   220
+  ],
+  "categoria": "utensilios",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "esponja con estropajo y burbujas"
+ },
+ {
+  "id": "mobiliario/despensa",
+  "ruta": "furniture/despensa.png",
+  "tam": [
+   744,
+   1744
+  ],
+  "categoria": "mobiliario",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "estantería con 12 casillas (los ingredientes los pone el juego)"
+ },
+ {
+  "id": "mobiliario/mesa",
+  "ruta": "furniture/mesa.png",
+  "tam": [
+   864,
+   564
+  ],
+  "categoria": "mobiliario",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mesa con dos sillas y una plantita"
+ },
+ {
+  "id": "mobiliario/maceta",
+  "ruta": "furniture/maceta.png",
+  "tam": [
+   304,
+   416
+  ],
+  "categoria": "mobiliario",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "maceta con planta (borde derecho del comedor)"
+ }
+]

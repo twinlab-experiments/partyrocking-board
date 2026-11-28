@@ -9,6 +9,7 @@
 
   Object.assign(raiz.TCEscena.prototype, {
     _dinamico(ctx, t, dt) {
+      const S = raiz.TCSprites;
       const k = this.cocina, Z = this.Z.estaciones;
       const agitar = (est) => { const a = this.anim[est]; return a && a.no && t - a.no < 0.35 ? Math.sin((t - a.no) * 60) * 6 * (1 - (t - a.no) / 0.35) : 0; };
 
@@ -61,12 +62,14 @@
         const s = this.anim.sarten && this.anim.sarten.saltear, salto = s && t - s < 0.3 ? Math.sin(((t - s) / 0.3) * Math.PI) * 16 : 0;
         if (a && !a.agarrado && a.estado !== "quemado") this._fuego(ctx, x + 4, y, t);
         ctx.save(); ctx.translate(agitar("sarten") + salto * 0.4, -salto * 0.3);
-        sombra(ctx, x, y + 46, 96, 18, 0.35);
-        const g = ctx.createRadialGradient(x - 20, y - 20, 10, x, y, 86);
-        g.addColorStop(0, "#56565f"); g.addColorStop(1, "#24242a");
-        ctx.fillStyle = g; circulo(ctx, x, y, 82); ctx.fill();
-        ctx.fillStyle = "#1b1b20"; circulo(ctx, x, y, 66); ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 74, 3.6, 5.2); ctx.stroke();
+        if (!(S && S.estacion(ctx, "sarten-sarten", Z.sarten))) {      // (sin sprite, la sartén dibujada)
+          sombra(ctx, x, y + 46, 96, 18, 0.35);
+          const g = ctx.createRadialGradient(x - 20, y - 20, 10, x, y, 86);
+          g.addColorStop(0, "#56565f"); g.addColorStop(1, "#24242a");
+          ctx.fillStyle = g; circulo(ctx, x, y, 82); ctx.fill();
+          ctx.fillStyle = "#1b1b20"; circulo(ctx, x, y, 66); ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.12)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 74, 3.6, 5.2); ctx.stroke();
+        }
         if (a) this._transicion(ctx, a, x, y - salto, 1.05, "sarten");
         ctx.restore();
         if (cocinando && Math.random() < 0.25) this.particula({ tipo: "chispa", x: x + (Math.random() - 0.5) * 100, y: y + (Math.random() - 0.5) * 60, vx: (Math.random() - 0.5) * 80, vy: -80 - Math.random() * 60, color: "#fff3c4", tam: 3, vida: 0.4 });
@@ -74,19 +77,23 @@
       }
       // olla
       if (k.activa("olla")) {
-        const [x, y] = Z.olla.huecos[0], a = k.item("olla", 0);
-        if (a && !a.agarrado && a.estado !== "quemado") this._fuego(ctx, x + 4, y, t);
+        const [x, y0] = Z.olla.huecos[0], a = k.item("olla", 0);
+        if (a && !a.agarrado && a.estado !== "quemado") this._fuego(ctx, x + 4, y0, t);
         ctx.save(); ctx.translate(agitar("olla"), 0);
-        sombra(ctx, x, y + 50, 100, 20, 0.35);
-        ctx.fillStyle = "#c2342e"; for (const s of [-1, 1]) { rr(ctx, x + s * 92 - 16, y - 16, 32, 20, 8); ctx.fill(); }
-        const g = ctx.createLinearGradient(x - 84, 0, x + 84, 0);
-        g.addColorStop(0, "#d8463c"); g.addColorStop(0.5, "#f26a5c"); g.addColorStop(1, "#b52f27");
-        ctx.fillStyle = g; circulo(ctx, x, y, 84); ctx.fill();
-        ctx.fillStyle = "#e7ecef"; circulo(ctx, x, y, 72); ctx.fill();
         const hierve = a && !a.agarrado && a.estado !== "quemado";
-        const ga = ctx.createRadialGradient(x - 20, y - 20, 10, x, y, 70);
-        ga.addColorStop(0, hierve ? "#e6f6ff" : "#d6eefc"); ga.addColorStop(1, hierve ? "#a9d8f3" : "#b9e0f5");
-        ctx.fillStyle = ga; circulo(ctx, x, y, 66); ctx.fill();
+        const conSprite = !!(S && S.estacion(ctx, "olla-olla", Z.olla));
+        const y = conSprite ? y0 - 14 : y0;          // (la superficie del agua del sprite)
+        if (!conSprite) {
+          sombra(ctx, x, y + 50, 100, 20, 0.35);
+          ctx.fillStyle = "#c2342e"; for (const s of [-1, 1]) { rr(ctx, x + s * 92 - 16, y - 16, 32, 20, 8); ctx.fill(); }
+          const g = ctx.createLinearGradient(x - 84, 0, x + 84, 0);
+          g.addColorStop(0, "#d8463c"); g.addColorStop(0.5, "#f26a5c"); g.addColorStop(1, "#b52f27");
+          ctx.fillStyle = g; circulo(ctx, x, y, 84); ctx.fill();
+          ctx.fillStyle = "#e7ecef"; circulo(ctx, x, y, 72); ctx.fill();
+          const ga = ctx.createRadialGradient(x - 20, y - 20, 10, x, y, 70);
+          ga.addColorStop(0, hierve ? "#e6f6ff" : "#d6eefc"); ga.addColorStop(1, hierve ? "#a9d8f3" : "#b9e0f5");
+          ctx.fillStyle = ga; circulo(ctx, x, y, 66); ctx.fill();
+        }
         if (a) this._transicion(ctx, a, x, y, 1.0, "olla");
         if (hierve) {
           for (let i = 0; i < 7; i++) {
@@ -133,10 +140,12 @@
           ctx.beginPath(); ctx.ellipse(cx - 40 + i * 16, z.y + 166 - (encendido ? 18 : 6) - fl, w * 0.5, encendido ? 26 + fl : 10, 0, 0, TAU); ctx.fill();
         }
         if (encendido) { const g = ctx.createRadialGradient(cx, z.y + 150, 10, cx, z.y + 150, 110); g.addColorStop(0, "rgba(255,180,80,0.45)"); g.addColorStop(1, "rgba(255,180,80,0)"); ctx.fillStyle = g; circulo(ctx, cx, z.y + 150, 110); ctx.fill(); }
-        // bandeja
-        ctx.fillStyle = "#b9b2a6"; elipse(ctx, x, y + 6, 70, 42); ctx.fill();
-        ctx.fillStyle = "#d6cfc3"; elipse(ctx, x, y + 2, 64, 37); ctx.fill();
-        ctx.fillStyle = "rgba(120,100,80,0.18)"; elipse(ctx, x + 6, y + 6, 40, 20); ctx.fill();
+        // bandeja (con sprite, ya está en el del horno)
+        if (!(S && S.imagen("stations/horno.png"))) {
+          ctx.fillStyle = "#b9b2a6"; elipse(ctx, x, y + 6, 70, 42); ctx.fill();
+          ctx.fillStyle = "#d6cfc3"; elipse(ctx, x, y + 2, 64, 37); ctx.fill();
+          ctx.fillStyle = "rgba(120,100,80,0.18)"; elipse(ctx, x + 6, y + 6, 40, 20); ctx.fill();
+        }
         if (a) this._transicion(ctx, a, x, y, 1.12, "horno");
         else if (k.montaje.length) this._montaje(ctx, x, y);
         if (a && a.espera > 0 && !a.agarrado) this._arranque(ctx, a, x, y, t);
@@ -147,8 +156,8 @@
         const n = Math.min(4, k.sucios);
         for (let i = 0; i < n; i++) {
           ctx.save(); ctx.translate(x - 18 + i * 12, y + 10 - i * 8); ctx.rotate(-0.3 + i * 0.2);
-          D.vajilla(ctx, 40);
-          ctx.fillStyle = "rgba(170,110,60,0.45)"; for (let j = 0; j < 4; j++) { elipse(ctx, Math.cos(j * 1.7 + i) * 14, Math.sin(j * 1.7 + i) * 12, 6, 4); ctx.fill(); }
+          D.vajilla(ctx, 40, false, true);
+          if (!D.hay("dishes/plato-sucio.png")) { ctx.fillStyle = "rgba(170,110,60,0.45)"; for (let j = 0; j < 4; j++) { elipse(ctx, Math.cos(j * 1.7 + i) * 14, Math.sin(j * 1.7 + i) * 12, 6, 4); ctx.fill(); } }
           ctx.restore();
         }
         if (k.sucios > 4) this._chapa(ctx, x + 60, y - 50, "×" + k.sucios, "#6c7680");
@@ -355,6 +364,14 @@
       // papelera: se abre si se arrastra algo encima
       const p = this.Z.estaciones.papelera, [x, y] = p.huecos[0];
       const abierta = this.arrastres.some((a) => a.destino && a.destino.est === "papelera");
+      const S = raiz.TCSprites;
+      if (S && S.imagen("stations/papelera-tapa.png")) {
+        S.estacion(ctx, "papelera", p);
+        ctx.save(); ctx.translate(x - 38, y - 30); ctx.rotate(abierta ? -0.9 : 0); ctx.translate(-(x - 38), -(y - 30));
+        S.estacion(ctx, "papelera-tapa", p);
+        ctx.restore();
+        return;
+      }
       ctx.save(); ctx.translate(x, y + 6);
       sombra(ctx, 0, 46, 44, 10, 0.25);
       const g = ctx.createLinearGradient(-36, 0, 36, 0);

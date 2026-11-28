@@ -2,3 +2,8 @@ node_modules/
 capturas/
 .DS_Store
 Thumbs.db
+
+# Tiny Chefs: descargas de recursos externos y temporales de la fábrica de sprites
+tools/tinychefs-assets/descargas/
+tools/tinychefs-assets/salida/
+__pycache__/

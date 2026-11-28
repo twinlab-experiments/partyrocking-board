@@ -348,6 +348,42 @@ prueba("editor de niveles: crear, calcular estrellas, probar, guardar y jugarlo 
   await page.close();
 });
 
+prueba("sprites: se cargan todos los del manifest, se usan en la cocina y ?sprites=0 vuelve a los dibujos", async ({ nav, base }) => {
+  const page = await pagina(nav);
+  const fallos = [];
+  page.on("response", (r) => { if (r.status() >= 400) fallos.push(r.status() + " " + r.url()); });
+  const h = ayudas(page);
+  await h.abrir(base, "?nivel=completo");
+  const manifest = await page.evaluate(() => fetch("assets/manifest.json").then((r) => r.json()));
+  await h.esperar((n) => window.TCSprites && TCSprites.cuantas() === n, manifest.length, 10000);
+  assert.ok(manifest.length > 50, "hay sprites");
+  // los usa: un tomate en la tabla se dibuja con su imagen (la escena pide la ruta del sprite)
+  const usadas = await page.evaluate(() => {
+    const pedidas = new Set(), orig = TCSprites.imagen;
+    TCSprites.imagen = (r) => { pedidas.add(r); return orig(r); };
+    const k = tinychefs.cocina; k.coger("x", { tipo: "despensa", ing: "tomate" }); k.soltar("x", { tipo: "estacion", est: "tabla" });
+    tinychefs.escena.frame(performance.now() / 1000, 0.016);
+    TCSprites.imagen = orig;
+    return [...pedidas];
+  });
+  assert.ok(["ingredients/raw/tomate.png", "dishes/plato-vacio.png", "tools/cuchillo.png", "stations/horno.png"].every((r) => usadas.includes(r)), usadas.join(","));
+  // sin sprites: no se pide ninguna imagen y el juego funciona igual
+  const page2 = await pagina(nav);
+  const pedidas2 = [];
+  page2.on("request", (r) => { if (/\/assets\//.test(r.url())) pedidas2.push(r.url()); });
+  const h2 = ayudas(page2);
+  await h2.abrir(base, "?nivel=completo&sprites=0");
+  await page2.waitForTimeout(500);
+  assert.strictEqual(await page2.evaluate(() => TCSprites.cuantas()), 0);
+  assert.deepStrictEqual(pedidas2, []);
+  await h2.arrastrar(await h2.celda("lechuga"), await h2.H("tabla"));
+  assert.strictEqual(await h2.estado("tabla"), "lechuga.crudo");
+  assert.deepStrictEqual(fallos, []);
+  assert.deepStrictEqual(page.errores, []);
+  assert.deepStrictEqual(page2.errores, []);
+  await page.close(); await page2.close();
+});
+
 prueba("rendimiento: 60 fps en 1920 × 1080 con la cocina llena", async ({ nav, base }) => {
   const page = await pagina(nav);
   const h = ayudas(page);

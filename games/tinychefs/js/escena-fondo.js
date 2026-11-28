@@ -57,7 +57,11 @@
       for (let i = 0; i < Z.mesas.length; i++) this._mesa(ctx, i, i < this.comensales.mesas.length);
 
       // estaciones
+      // (con su sprite, si lo hay en assets/; si no, el dibujo por código)
+      const S = raiz.TCSprites;
       for (const [id, z] of Object.entries(Z.estaciones)) {
+        if (id === "papelera") continue;          // (va en la barra de utensilios: se dibuja con ella)
+        if (S && S.estacion(ctx, id, z, (this.cocina.huecos[id] || []).length)) continue;
         const f = this["_e_" + id];
         if (f) f.call(this, ctx, z);
       }
@@ -247,19 +251,25 @@
     },
 
     _despensa(ctx) {
-      const d = this.Z.despensa;
-      this._bloque(ctx, d.x - 8, d.y - 14, d.w + 16, d.h + 30, 22, "#d39252", "#a8692f", 22);
-      ctx.fillStyle = "#f6e6cf"; rr(ctx, d.x, d.y - 4, d.w, d.h + 2, 16); ctx.fill();
+      const d = this.Z.despensa, S = raiz.TCSprites;
+      // (con sprite: la estantería con sus casillas; si no, dibujada)
+      const conSprite = !!(S && S.enRect(ctx, "furniture/despensa.png", d));
+      if (!conSprite) {
+        this._bloque(ctx, d.x - 8, d.y - 14, d.w + 16, d.h + 30, 22, "#d39252", "#a8692f", 22);
+        ctx.fillStyle = "#f6e6cf"; rr(ctx, d.x, d.y - 4, d.w, d.h + 2, 16); ctx.fill();
+      }
       const ings = this.despensa();
       for (let i = 0; i < d.columnas * d.filas; i++) {
         const c = this.celdaDespensa(i);
         const ing = ings[i];
         const activo = ing && this.cocina.ingredientes.has(ing);
-        ctx.save();
-        ctx.shadowColor = "rgba(120,80,40,0.25)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
-        ctx.fillStyle = activo ? "#fffaf2" : "#efe2cc"; rr(ctx, c.x, c.y, c.w, c.h, 16); ctx.fill();
-        ctx.restore();
-        ctx.fillStyle = "rgba(230,200,160,0.35)"; rr(ctx, c.x + 6, c.y + c.h - 18, c.w - 12, 12, 6); ctx.fill();
+        if (!conSprite) {
+          ctx.save();
+          ctx.shadowColor = "rgba(120,80,40,0.25)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+          ctx.fillStyle = activo ? "#fffaf2" : "#efe2cc"; rr(ctx, c.x, c.y, c.w, c.h, 16); ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = "rgba(230,200,160,0.35)"; rr(ctx, c.x + 6, c.y + c.h - 18, c.w - 12, 12, 6); ctx.fill();
+        } else if (!activo) { ctx.fillStyle = "rgba(220,200,170,0.45)"; rr(ctx, c.x, c.y, c.w, c.h, 14); ctx.fill(); }
         if (!ing) continue;
         ctx.save();
         if (!activo) { ctx.globalAlpha = 0.22; ctx.filter = "grayscale(1)"; }
@@ -272,6 +282,9 @@
       const [x, y] = this.Z.mesas[i];
       ctx.fillStyle = activa ? "rgba(255,240,220,0.35)" : "rgba(255,240,220,0.12)"; rr(ctx, x - 180, y - 90, 360, 186, 26); ctx.fill();
       if (!activa) ctx.globalAlpha = 0.45;
+      // (con sprite: la mesa con sus sillas y la plantita, todas iguales)
+      const S = raiz.TCSprites;
+      if (S && S.enRect(ctx, "furniture/mesa.png", { x: x - 180, y: y - 90, w: 360, h: 186 })) { ctx.globalAlpha = 1; return; }
       for (const s of [-1, 1]) this._silla(ctx, x + s * 132, y + 10, s);
       this._bloque(ctx, x - 92, y - 58, 184, 128, 22, "#e9a865", "#b8743a", 14);
       ctx.strokeStyle = "rgba(160,95,40,0.25)"; ctx.lineWidth = 2;
@@ -286,6 +299,8 @@
     },
 
     _maceta(ctx, x, y, s) {
+      const S = raiz.TCSprites;
+      if (s === 1 && S && S.enRect(ctx, "furniture/maceta.png", { x: x - 40, y: y - 50, w: 80, h: 82 })) return;
       ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
       sombra(ctx, 0, 30, 34, 10, 0.25);
       ctx.fillStyle = "#c8693d"; ctx.beginPath(); ctx.moveTo(-24, 0); ctx.lineTo(24, 0); ctx.lineTo(18, 32); ctx.lineTo(-18, 32); ctx.closePath(); ctx.fill();

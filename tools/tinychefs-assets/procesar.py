@@ -1,0 +1,161 @@
+# Tiny Chefs, fábrica de sprites: procesado de los PNG con Pillow.
+#
+#   python procesar.py hoja <carpeta> <salida.png> [columnas]   hoja de contacto (fondo claro y oscuro)
+#   python procesar.py revisar                                  revisa los sprites del juego (assets/)
+#
+# La revisión comprueba, para cada PNG de games/tinychefs/assets/: que es RGBA, que tiene
+# transparencia y algo visible, que lo visible no toca el borde (no está recortado), que no está
+# casi vacío, y que las variantes de un mismo ingrediente tienen el mismo tamaño. Devuelve un
+# código de error si algo falla.
+import json
+import io as _io
+import os
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
+ASSETS = os.path.join(RAIZ, "games", "tinychefs", "assets")
+
+
+def fuente(tam=14):
+    for f in ("arial.ttf", "DejaVuSans.ttf", "segoeui.ttf"):
+        try:
+            return ImageFont.truetype(f, tam)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def hoja(rutas, salida, columnas=8, celda=200, titulo=None):
+    """Hoja de contacto: cada sprite sobre fondo claro (arriba) y oscuro (abajo), con su nombre."""
+    filas = (len(rutas) + columnas - 1) // columnas
+    alto_titulo = 40 if titulo else 0
+    ancho = columnas * celda
+    img = Image.new("RGB", (ancho, alto_titulo + filas * celda * 2 + filas * 4), "#ffffff")
+    d = ImageDraw.Draw(img)
+    f = fuente(13)
+    if titulo:
+        d.text((12, 10), titulo, fill="#3b2f2a", font=fuente(20))
+    for k, ruta in enumerate(rutas):
+        c, r = k % columnas, k // columnas
+        x0, y0 = c * celda, alto_titulo + r * (celda * 2 + 4)
+        for j, fondo in enumerate(("#f3ede4", "#2e2a28")):
+            y = y0 + j * celda
+            d.rectangle([x0, y, x0 + celda - 1, y + celda - 1], fill=fondo, outline="#d0c4b4")
+            try:
+                s = Image.open(ruta).convert("RGBA")
+            except Exception:
+                d.text((x0 + 8, y + 8), "ERROR", fill="red", font=f)
+                continue
+            s.thumbnail((celda - 30, celda - 30))
+            img.paste(s, (x0 + (celda - s.width) // 2, y + (celda - 22 - s.height) // 2 + 4), s)
+            if j == 0:
+                nombre = os.path.relpath(ruta, ASSETS) if ruta.startswith(ASSETS) else os.path.basename(ruta)
+                d.text((x0 + 6, y + celda - 18), nombre.replace("\\", "/")[-30:], fill="#3b2f2a", font=f)
+    os.makedirs(os.path.dirname(os.path.abspath(salida)), exist_ok=True)
+    img.save(salida)
+    return salida
+
+
+def limpiar_sombra(ruta, umbral=32, ganancia=1.25):
+    """La sombra que recoge el suelo invisible (píxeles negros semitransparentes) trae también un
+    velo muy tenue en toda la imagen (lo que el objeto tapa del cielo). Se quita lo más tenue y se
+    deja la sombra de contacto. No toca el objeto (sus píxeles no son negros)."""
+    im = Image.open(ruta).convert("RGBA")
+    r, g, b, a = im.split()
+    oscuro = Image.eval(Image.merge("RGB", (r, g, b)).convert("L"), lambda v: 255 if v < 24 else 0)
+    nueva = a.point(lambda v: v if v >= 250 else max(0, min(255, int((v - umbral) * ganancia))))
+    a = Image.composite(nueva, a, oscuro)
+    Image.merge("RGBA", (r, g, b, a)).save(ruta, optimize=True)
+
+
+def limpiar_todo(carpeta=ASSETS):
+    n = 0
+    for base, _, fs in os.walk(carpeta):
+        for f in fs:
+            if f.endswith(".png"):
+                limpiar_sombra(os.path.join(base, f)); n += 1
+    print(f"sombras limpias en {n} sprites")
+
+
+def revisar_png(ruta):
+    """Problemas de un sprite (lista vacía si está bien)."""
+    p = []
+    try:
+        im = Image.open(ruta)
+        im.load()
+    except Exception as e:
+        return [f"no se puede abrir: {e}"]
+    if im.mode != "RGBA":
+        p.append(f"modo {im.mode} (debe ser RGBA)")
+        im = im.convert("RGBA")
+    a = im.getchannel("A")
+    lo, hi = a.getextrema()
+    if lo == 255:
+        p.append("sin transparencia")
+    if hi < 40:
+        p.append("vacío")
+    caja = a.point(lambda v: 255 if v > 24 else 0).getbbox()
+    if caja:
+        w, h = im.size
+        x0, y0, x1, y1 = caja
+        if "backgrounds" not in ruta and "furniture" not in ruta and (x0 <= 0 or y0 <= 0 or x1 >= w or y1 >= h):
+            # ¿lo que toca el borde es el objeto o solo una sombra tenue? (negro y poco opaco)
+            borde = [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
+            objeto = [q for q in borde if im.getpixel(q)[3] > 24 and (max(im.getpixel(q)[:3]) > 40 or im.getpixel(q)[3] > 110)]
+            if objeto:
+                p.append(f"lo visible toca el borde {caja} en {im.size} (¿recortado?)")
+        visible = sum(1 for v in a.getdata() if v > 24) / (w * h)
+        if visible < 0.02:
+            p.append(f"casi vacío ({visible:.1%})")
+    return p
+
+
+def revisar():
+    malos = 0
+    tamanos = {}
+    total = 0
+    for base, _, ficheros in os.walk(ASSETS):
+        for f in sorted(ficheros):
+            if not f.endswith(".png"):
+                continue
+            total += 1
+            ruta = os.path.join(base, f)
+            rel = os.path.relpath(ruta, ASSETS).replace("\\", "/")
+            for prob in revisar_png(ruta):
+                print(f"  ✗ {rel}: {prob}")
+                malos += 1
+            if rel.startswith("ingredients/"):
+                ing = f[:-4].split("-")[0]
+                tamanos.setdefault(ing, set()).add(Image.open(ruta).size)
+    for ing, ts in tamanos.items():
+        if len(ts) > 1:
+            print(f"  ✗ las variantes de {ing} tienen tamaños distintos: {sorted(ts)}")
+            malos += 1
+    print(f"revisados {total} sprites: {'todo bien' if not malos else str(malos) + ' problemas'}")
+    return malos
+
+
+if __name__ == "__main__":
+    orden = sys.argv[1] if len(sys.argv) > 1 else "revisar"
+    if orden == "hoja":
+        carpeta, salida = sys.argv[2], sys.argv[3]
+        columnas = int(sys.argv[4]) if len(sys.argv) > 4 else 8
+        rutas = []
+        for base, _, fs in os.walk(carpeta):
+            rutas += [os.path.join(base, f) for f in sorted(fs) if f.endswith(".png")]
+        print(hoja(sorted(rutas), salida, columnas, titulo=os.path.relpath(carpeta, RAIZ) if carpeta.startswith(RAIZ) else carpeta))
+    elif orden == "sombras":
+        # (una sola vez por imagen recién generada: limpiar otra vez debilitaría la sombra)
+        for r_ in [x.strip() for x in sys.argv[2:] if x.strip()]:
+            if os.path.isdir(r_):
+                limpiar_todo(r_)
+            else:
+                limpiar_sombra(r_)
+    else:
+        sys.exit(1 if revisar() else 0)

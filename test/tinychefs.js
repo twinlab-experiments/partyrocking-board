@@ -444,6 +444,13 @@ prueba("gestor de niveles compartido: progreso por juego (clave propia) y Cocina
   assert.strictEqual(new GestorNiveles(NIVELES, almacen, "otro.progreso").estrellas(0), 0);
 });
 
+// ---------------------------------------------------------------- sprites (assets/)
+
+prueba("sprites: manifest, tamaños, transparencia y licencias de cada imagen (tools/tinychefs-assets)", () => {
+  const { validar } = require("../tools/tinychefs-assets/validar-assets.js");
+  assert.deepStrictEqual(validar(), []);
+});
+
 // ---------------------------------------------------------------- editor de niveles
 
 const CLASES = { Cocina, Comensales, Partida, GestorNiveles };
