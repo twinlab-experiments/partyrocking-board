@@ -1,0 +1,434 @@
+[
+ {
+  "id": "personajes/tini-cuerpo",
+  "ruta": "characters/tini-cuerpo.png",
+  "tam": [
+   120,
+   120
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la bola del tini"
+ },
+ {
+  "id": "personajes/tini-oreja",
+  "ruta": "characters/tini-oreja.png",
+  "tam": [
+   48,
+   88
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "oreja de hoja (se tiñe)"
+ },
+ {
+  "id": "piezas/puente",
+  "ruta": "pieces/puente.png",
+  "tam": [
+   528,
+   164
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "puente de tablones con su arco"
+ },
+ {
+  "id": "piezas/trampolin",
+  "ruta": "pieces/trampolin.png",
+  "tam": [
+   224,
+   96
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "patas, muelles y aro (la lona va aparte)"
+ },
+ {
+  "id": "piezas/trampolin-lona",
+  "ruta": "pieces/trampolin-lona.png",
+  "tam": [
+   224,
+   96
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la lona (el juego la baja al botar y la inclina)"
+ },
+ {
+  "id": "piezas/rampa",
+  "ruta": "pieces/rampa.png",
+  "tam": [
+   344,
+   200
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cuña de césped con su tablón (sube a la derecha)"
+ },
+ {
+  "id": "piezas/rampa-izq",
+  "ruta": "pieces/rampa-izq.png",
+  "tam": [
+   344,
+   200
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la misma, subiendo a la izquierda"
+ },
+ {
+  "id": "piezas/escalera",
+  "ruta": "pieces/escalera.png",
+  "tam": [
+   104,
+   372
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "escalera de mano"
+ },
+ {
+  "id": "piezas/barrera",
+  "ruta": "pieces/barrera.png",
+  "tam": [
+   152,
+   204
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "barrera de rayas con postes amarillos"
+ },
+ {
+  "id": "piezas/ventilador",
+  "ruta": "pieces/ventilador.png",
+  "tam": [
+   168,
+   156
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "ventilador de lado (sopla a la derecha)"
+ },
+ {
+  "id": "piezas/ventilador-izq",
+  "ruta": "pieces/ventilador-izq.png",
+  "tam": [
+   168,
+   156
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el mismo, soplando a la izquierda"
+ },
+ {
+  "id": "piezas/ventilador-arriba",
+  "ruta": "pieces/ventilador-arriba.png",
+  "tam": [
+   264,
+   100
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "ventilador tumbado, soplando hacia arriba"
+ },
+ {
+  "id": "piezas/ventilador-aspas",
+  "ruta": "pieces/ventilador-aspas.png",
+  "tam": [
+   96,
+   96
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "las aspas, de frente (el juego las gira)"
+ },
+ {
+  "id": "piezas/flecha",
+  "ruta": "pieces/flecha.png",
+  "tam": [
+   144,
+   168
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cartel de flecha (a la derecha)"
+ },
+ {
+  "id": "piezas/flecha-izq",
+  "ruta": "pieces/flecha-izq.png",
+  "tam": [
+   144,
+   168
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el mismo, a la izquierda"
+ },
+ {
+  "id": "piezas/colchon",
+  "ruta": "pieces/colchon.png",
+  "tam": [
+   280,
+   100
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "colchón mullido con borlas"
+ },
+ {
+  "id": "piezas/globos",
+  "ruta": "pieces/globos.png",
+  "tam": [
+   88,
+   148
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el poste de los globos (los globos van aparte)"
+ },
+ {
+  "id": "piezas/globo",
+  "ruta": "pieces/globo.png",
+  "tam": [
+   64,
+   80
+  ],
+  "categoria": "piezas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "un globo en gris claro (se tiñe; el juego lo mece y lo ata)"
+ },
+ {
+  "id": "edificios/casa",
+  "ruta": "buildings/casa.png",
+  "tam": [
+   288,
+   320
+  ],
+  "categoria": "edificios",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la casa de los tinis (paredes y puerta)"
+ },
+ {
+  "id": "edificios/casa-tejado",
+  "ruta": "buildings/casa-tejado.png",
+  "tam": [
+   288,
+   320
+  ],
+  "categoria": "edificios",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "su tejado de tienda (se tiñe)"
+ },
+ {
+  "id": "edificios/meta",
+  "ruta": "buildings/meta.png",
+  "tam": [
+   304,
+   352
+  ],
+  "categoria": "edificios",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la casita de la estrella (paredes y puerta)"
+ },
+ {
+  "id": "edificios/meta-tejado",
+  "ruta": "buildings/meta-tejado.png",
+  "tam": [
+   304,
+   352
+  ],
+  "categoria": "edificios",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "su tejado a dos aguas (se tiñe)"
+ },
+ {
+  "id": "terreno/roca",
+  "ruta": "textures/roca.png",
+  "tam": [
+   512,
+   512
+  ],
+  "categoria": "terreno",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cara de roca facetada (se repite, se tiñe)"
+ },
+ {
+  "id": "terreno/cesped",
+  "ruta": "textures/cesped.png",
+  "tam": [
+   512,
+   128
+  ],
+  "categoria": "terreno",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "franja de césped con gotas (se repite a lo ancho, se tiñe)"
+ },
+ {
+  "id": "decoracion/arbol",
+  "ruta": "decor/arbol.png",
+  "tam": [
+   304,
+   336
+  ],
+  "categoria": "decoracion",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "árbol de copa redonda"
+ },
+ {
+  "id": "decoracion/flor",
+  "ruta": "decor/flor.png",
+  "tam": [
+   112,
+   72
+  ],
+  "categoria": "decoracion",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "tres florecitas"
+ },
+ {
+  "id": "decoracion/arbusto",
+  "ruta": "decor/arbusto.png",
+  "tam": [
+   232,
+   148
+  ],
+  "categoria": "decoracion",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "mata redonda en gris claro (se tiñe: verde o rosa)"
+ },
+ {
+  "id": "decoracion/seta",
+  "ruta": "decor/seta.png",
+  "tam": [
+   88,
+   84
+  ],
+  "categoria": "decoracion",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "seta roja con lunares"
+ },
+ {
+  "id": "decoracion/roca",
+  "ruta": "decor/roca.png",
+  "tam": [
+   264,
+   160
+  ],
+  "categoria": "decoracion",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "roca facetada"
+ },
+ {
+  "id": "decoracion/nube",
+  "ruta": "backdrop/nube.png",
+  "tam": [
+   416,
+   244
+  ],
+  "categoria": "decoracion",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "nube mullida (el juego le pone su transparencia)"
+ },
+ {
+  "id": "decoracion/isla",
+  "ruta": "backdrop/isla.png",
+  "tam": [
+   416,
+   428
+  ],
+  "categoria": "decoracion",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "isla flotante con su castillito (fondo)"
+ },
+ {
+  "id": "elementos/boton",
+  "ruta": "elements/boton.png",
+  "tam": [
+   144,
+   64
+  ],
+  "categoria": "elementos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la base del botón"
+ },
+ {
+  "id": "elementos/boton-tapa",
+  "ruta": "elements/boton-tapa.png",
+  "tam": [
+   144,
+   64
+  ],
+  "categoria": "elementos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la tapa (se tiñe: roja o verde; el juego la hunde al pisarla)"
+ },
+ {
+  "id": "elementos/puerta",
+  "ruta": "elements/puerta.png",
+  "tam": [
+   80,
+   500
+  ],
+  "categoria": "elementos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "puerta de madera con rayas (240 de alto; el juego la recorta al bajar)"
+ },
+ {
+  "id": "elementos/erizo",
+  "ruta": "elements/erizo.png",
+  "tam": [
+   232,
+   160
+  ],
+  "categoria": "elementos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "erizo dormido (la cara, la respiración y los «z», el juego)"
+ },
+ {
+  "id": "elementos/baya",
+  "ruta": "elements/baya.png",
+  "tam": [
+   80,
+   92
+  ],
+  "categoria": "elementos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "racimo de bayas con dos hojas"
+ }
+]

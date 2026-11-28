@@ -432,4 +432,9 @@ prueba("Mis niveles van detrás de la aventura: siempre abiertos y no cambian po
   assert.strictEqual(g.inicial(), NIVELES.length - 1);
 });
 
+prueba("sprites: manifest, tamaños según su caja en el mundo, transparencia y licencias (tools/fabrica-sprites)", () => {
+  const { validar } = require("../tools/fabrica-sprites/validar-assets.js");
+  assert.deepStrictEqual(validar("tinyrescue"), []);
+});
+
 console.log(`  ${pruebas} pruebas correctas`);

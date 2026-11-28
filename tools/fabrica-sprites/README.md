@@ -12,7 +12,7 @@ Los juegos **no** dependen de esto: solo usan las imágenes de su carpeta `asset
 | Juego | Módulo | Estado |
 |---|---|---|
 | 🍳 Tiny Chefs | [`juegos/tinychefs/`](juegos/tinychefs/README.md) | 153 sprites (comida, platos, utensilios, estaciones, muebles, comensales, efectos, fondos y lo de cada local) |
-| 🐣 Tiny Rescue | — | por hacer: tinis, piezas de madera, casas, paisajes y texturas del terreno |
+| 🐣 Tiny Rescue | [`juegos/tinyrescue/`](juegos/tinyrescue/README.md) | 36 sprites (tinis, piezas de madera, casas, elementos, decoración, nubes y texturas del terreno), en vista lateral |
 | ✏️ Paper Ball | — | por hacer: papel recortado (la bola, la papelera, las máquinas) y texturas de papel |
 
 ## Qué hace falta

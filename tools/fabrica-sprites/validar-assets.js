@@ -1,6 +1,7 @@
 // Fábrica de sprites: comprueba los sprites de un juego sin navegador (lo usa npm test).
 //   - manifest.json es un array de rutas, ordenado, sin repetidos, y coincide con lo que hay;
-//   - cada sprite es un WebP con alfa (o un PNG RGBA de 8 bits), sin estar dos veces;
+//   - cada sprite es un WebP con alfa (o un PNG RGBA de 8 bits; las carpetas «opacos» de su
+//     revisión, como las texturas, pueden no tener transparencia), sin estar dos veces;
 //   - mide lo que toca según su categoría (la primera carpeta: «tamanos» en su juego.json);
 //   - el catálogo de la fábrica (juegos/<juego>/catalogo.json) dice de dónde sale cada uno y con
 //     qué licencia, y todo lo del catálogo está generado;
@@ -19,7 +20,11 @@ function cabecera(ruta) {
   const b = fs.readFileSync(ruta);
   if (b.length >= 33 && b.readUInt32BE(0) === 0x89504e47) return { ancho: b.readUInt32BE(16), alto: b.readUInt32BE(20), rgba: b[24] === 8 && b[25] === 6 };
   if (b.length >= 30 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
-    if (b.toString("ascii", 12, 16) !== "VP8X") return { ancho: 0, alto: 0, rgba: false };
+    const tipo = b.toString("ascii", 12, 16);
+    // (sin alfa: VP8, con pérdida, o VP8L, sin pérdida; las texturas opacas)
+    if (tipo === "VP8 ") return { ancho: b.readUInt16LE(26) & 0x3fff, alto: b.readUInt16LE(28) & 0x3fff, rgba: false };
+    if (tipo === "VP8L") { const v = b.readUInt32LE(21); return { ancho: (v & 0x3fff) + 1, alto: ((v >> 14) & 0x3fff) + 1, rgba: !!((v >> 28) & 1) }; }
+    if (tipo !== "VP8X") return { ancho: 0, alto: 0, rgba: false };
     return { ancho: 1 + b.readUIntLE(24, 3), alto: 1 + b.readUIntLE(27, 3), rgba: !!(b[20] & 0x10) };
   }
   return null;
@@ -41,7 +46,8 @@ function validar(id) {
   for (const r of hay) {
     const c = (cabeceras[r] = cabecera(path.join(ASSETS, r)));
     if (!c) { mal.push(`${r}: no es un PNG ni un WebP`); continue; }
-    if (!c.rgba) mal.push(`${r}: debe tener transparencia (PNG RGBA de 8 bits o WebP con alfa)`);
+    const opaca = ((J.revision || {}).opacos || []).some((d) => r.startsWith(d + "/"));     // (texturas que lo cubren todo)
+    if (!c.rgba && !opaca) mal.push(`${r}: debe tener transparencia (PNG RGBA de 8 bits o WebP con alfa)`);
     if (r.endsWith(".png") && hay.includes(r.replace(/\.png$/, ".webp"))) mal.push(`${r}: está dos veces (PNG y WebP)`);
     const cat = r.split("/")[0];
     if (TAM[cat] && (c.ancho !== TAM[cat][0] || c.alto !== TAM[cat][1])) mal.push(`${r}: mide ${c.ancho}×${c.alto} y debe medir ${TAM[cat].join("×")}`);

@@ -9,6 +9,9 @@
   "use strict";
   const C = raiz.TRConfig;
   const modo = new URLSearchParams(location.search).get("modo");
+  // los sprites (si los hay), en todos los modos: cada escena repinta su fondo cuando llegan
+  const sprites = raiz.TRSprites ? TRSprites.cargar() : Promise.resolve();
+  sprites.then(() => { if (raiz.TRDibujoPiezas) TRDibujoPiezas.repintarIconos(); });
   if (modo === "carrera") { raiz.TRCarrera.arrancar(); return; }
   if (modo === "editor") { raiz.TREditor.arrancar(); return; }
 
@@ -152,6 +155,12 @@
   }
 
   partida.cargarNivel(niveles.inicial());
+  // los sprites (si los hay): al cargarse, se vuelven a pintar el fondo y el inventario con ellos
+  sprites.then(() => {      // (el inventario, con los dibujos de las piezas en 3D)
+    if (!raiz.TRSprites || !TRSprites.cuantas()) return;
+    for (const inv of [ui.el.inventario, ui.el.inventarioB]) if (inv) inv.dataset.nivel = "";
+    ui.inventario();
+  });
   try { if (localStorage.getItem("tinyrescue.coop") === "1") acciones.cooperativo(true); } catch {}
   requestAnimationFrame(bucle);
 

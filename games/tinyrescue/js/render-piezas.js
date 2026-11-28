@@ -37,9 +37,14 @@
     redondo(ctx, x, y, w, h, Math.min(5, h / 2)); ctx.stroke();
   }
 
+  // (con sprites: la pieza en 3D, y la de su orientación si la tiene: <pieza>-izq.png)
+  const S = () => raiz.TRSprites;
+  const conSprite = (ctx, ruta, p, op = {}) => !!(S() && S().en(ctx, ruta, p.x, p.y, op));
+
   const DIBUJOS = {
     puente(ctx, p) {
       const { x, y } = p;
+      if (raiz.TRSprites && raiz.TRSprites.en(ctx, "pieces/puente.png", x, y)) return;
       // arco de apoyo
       ctx.strokeStyle = MADERA_OSC; ctx.lineWidth = 9; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(x - 104, y + 6); ctx.quadraticCurveTo(x, y + 46, x + 104, y + 6); ctx.stroke();
@@ -55,6 +60,7 @@
     },
 
     rampa(ctx, p) {
+      if (conSprite(ctx, p.orient === "izq" ? "pieces/rampa-izq.png" : "pieces/rampa.png", p)) return;
       const { x, y } = p, s = p.orient === "izq" ? -1 : 1;
       ctx.save(); ctx.translate(x, y); ctx.scale(s, 1);
       // cuña de césped
@@ -74,12 +80,14 @@
     },
 
     escalera(ctx, p) {
+      if (conSprite(ctx, "pieces/escalera.png", p)) return;
       const { x, y } = p;
       for (let k = 1; k <= 7; k++) tabla(ctx, x - 17, y - k * 20 - 2, 34, 6);
       for (const dx of [-19, 13]) tabla(ctx, x + dx, y - 168, 7, 168);
     },
 
     barrera(ctx, p) {
+      if (conSprite(ctx, "pieces/barrera.png", p)) return;
       const { x, y } = p;
       // tablero de rayas
       ctx.save();
@@ -102,6 +110,17 @@
       const { x, y } = p;
       const ang = p.orient === "der" ? 0.3 : p.orient === "izq" ? -0.3 : 0;
       const golpe = p._golpe ? Math.max(0, 1 - (t - p._golpe) / 0.3) : 0;
+      const S = raiz.TRSprites, lona = S && S.imagen("pieces/trampolin-lona.png");
+      if (lona && S.en(ctx, "pieces/trampolin.png", x, y)) {     // (con sprites: la base, y la lona que bota y se inclina)
+        ctx.save(); ctx.translate(x, y - 18 + golpe * 5); ctx.rotate(ang);
+        ctx.drawImage(lona, -56, -40 + 18, 112, 48);
+        if (ang) {
+          ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(-14 * Math.sign(ang), -4); ctx.lineTo(16 * Math.sign(ang), -4); ctx.lineTo(10 * Math.sign(ang), -8); ctx.stroke();
+        }
+        ctx.restore();
+        return;
+      }
       // muelles
       ctx.strokeStyle = "#5f6f86"; ctx.lineWidth = 3;
       for (const dx of [-26, 0, 26]) {
@@ -124,6 +143,22 @@
 
     ventilador(ctx, p, t, op) {
       const { x, y } = p, giro = t * 14;
+      const aspasImg = S() && S().imagen("pieces/ventilador-aspas.png");
+      if (aspasImg && p.orient === "arriba" && conSprite(ctx, "pieces/ventilador-arriba.png", p)) {
+        if (!op.icono) viento(ctx, x, y - 14, 0, -1, 400, 110, t);
+        ctx.save(); ctx.translate(x, y - 15); ctx.scale(1, 0.28); ctx.rotate(giro);
+        ctx.drawImage(aspasImg, -48, -48, 96, 96);
+        ctx.restore();
+        return;
+      }
+      if (aspasImg && p.orient !== "arriba" && conSprite(ctx, p.orient === "izq" ? "pieces/ventilador-izq.png" : "pieces/ventilador.png", p)) {
+        const s = p.orient === "izq" ? -1 : 1;
+        if (!op.icono) viento(ctx, x + s * 32, y - 32, s, 0, 300, 70, t);
+        ctx.save(); ctx.translate(x + s * 6, y - 32); ctx.scale(0.86, 1); ctx.rotate(giro);
+        ctx.drawImage(aspasImg, -24, -24, 48, 48);
+        ctx.restore();
+        return;
+      }
       if (p.orient === "arriba") {
         // corriente de aire hacia arriba
         if (!op.icono) viento(ctx, x, y - 14, 0, -1, 400, 110, t);
@@ -145,6 +180,7 @@
     },
 
     flecha(ctx, p) {
+      if (conSprite(ctx, p.orient === "izq" ? "pieces/flecha-izq.png" : "pieces/flecha.png", p)) return;
       const { x, y } = p, s = p.orient === "izq" ? -1 : 1;
       tabla(ctx, x - 4, y - 62, 8, 62);
       ctx.save(); ctx.translate(x, y - 50); ctx.scale(s, 1);
@@ -156,6 +192,7 @@
     },
 
     colchon(ctx, p) {
+      if (conSprite(ctx, "pieces/colchon.png", p)) return;
       const { x, y } = p;
       ctx.fillStyle = "#9b59c9";
       ctx.beginPath();
@@ -173,8 +210,10 @@
     // Un poste con tres globos que se mecen (cada tini que pasa se lleva uno).
     globo(ctx, p, t) {
       const { x, y } = p;
-      ctx.fillStyle = "#8b99ad"; redondo(ctx, x - 16, y - 8, 32, 8, 3); ctx.fill();
-      tabla(ctx, x - 3, y - 60, 6, 54);
+      if (!conSprite(ctx, "pieces/globos.png", p)) {
+        ctx.fillStyle = "#8b99ad"; redondo(ctx, x - 16, y - 8, 32, 8, 3); ctx.fill();
+        tabla(ctx, x - 3, y - 60, 6, 54);
+      }
       const globos = [[-14, -96, "#ef7f9a"], [12, -104, "#ffd34d"], [0, -78, "#6fb6e8"]];
       for (const [dx, dy, color] of globos) {
         const bx = x + dx + Math.sin(t * 2 + dx) * 3, by = y + dy + Math.cos(t * 2.3 + dy) * 2;
@@ -202,6 +241,7 @@
   };
 
   function globoDibujo(ctx, x, y, r, color) {
+    if (S() && S().en(ctx, "pieces/globo.png", x, y, { color, escala: r / 15 })) return;   // (con sprite: el globo en 3D, teñido)
     ctx.fillStyle = color;
     ctx.beginPath(); ctx.ellipse(x, y, r * 0.85, r, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.moveTo(x - 3, y + r + 4); ctx.lineTo(x + 3, y + r + 4); ctx.lineTo(x, y + r - 1); ctx.closePath(); ctx.fill();
@@ -262,6 +302,10 @@
   }
 
   // Un <canvas> con la pieza (para el inventario), lo más grande que quepa en ancho × alto.
+  // (los iconos que se hacen antes de que lleguen los sprites se repintan con ellos: repintarIconos)
+  const iconos = [];
+  function repintarIconos() { for (const f of iconos.splice(0)) f(); }
+
   function icono(tipo, ancho = 150, alto = 96, orient) {
     const d = raiz.TRPiezas.tipo(tipo);
     const c = document.createElement("canvas");
@@ -277,8 +321,9 @@
     // el ventilador se ve mejor de lado en el icono
     if (tipo === "ventilador") p.orient = "der";
     dibujar(ctx, p, 0.3, { icono: true });
+    if (raiz.TRSprites && !raiz.TRSprites.cuantas()) iconos.push(() => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height); ctx.restore(); dibujar(ctx, p, 0.3, { icono: true }); });
     return c;
   }
 
-  raiz.TRDibujoPiezas = { dibujar, icono, estrella, redondo, globoDibujo };
+  raiz.TRDibujoPiezas = { dibujar, icono, repintarIconos, estrella, redondo, globoDibujo };
 })(typeof self !== "undefined" ? self : this);

@@ -116,7 +116,8 @@ Plataforma de la mesa: JavaScript sin compilar, sin frameworks ni dependencias (
 | Game Engine + Game State | `js/partida.js` | Salida de tinis, paso fijo, recuento, bayas, atascos, fin de ronda y estrellas. |
 | Previsualización | `js/prevision.js` | Simula un tini fantasma con las piezas puestas (o arrastradas) y devuelve su camino y dónde acaba. |
 | Level Manager | `js/niveles.js` + `js/gestor-niveles.js` | Los niveles como datos, el desbloqueo y las mejores estrellas (`localStorage`). El gestor es el común de la plataforma (`public/lib/gestor-niveles.js`) con la clave de Tiny Rescue. |
-| Renderer | `js/render.js` + `js/render-piezas.js` | El paisaje (pintado una vez por nivel), las piezas, los tinis y las partículas. |
+| Renderer | `js/render.js` + `js/render-piezas.js` | El paisaje (pintado una vez por nivel), las piezas, los tinis y las partículas: con sus sprites si los hay y, si no, dibujados por código. |
+| Sprites | `js/sprites.js` | Sobre el cargador común (`public/lib/sprites.js`): dónde va cada sprite respecto a su apoyo (`CAJAS`), las texturas que se repiten y las capas que se tiñen. Ver [Gráficos](#gráficos) y [`ASSETS.md`](ASSETS.md). |
 | Input Adapter + Drag and Drop | `js/arrastre.js` | Pointer Events → operaciones del gestor de piezas. Varios punteros a la vez. |
 | Piezas de la mesa | `js/entrada-mesa.js` | Los sucesos `pieza:*` de la plataforma → las mismas operaciones. |
 | Audio Manager | `js/audio.js` | Los efectos de Tiny Rescue sobre el sintetizador común (`public/lib/sonido.js`: tonos, ruido, un mínimo entre repeticiones y una musiquilla suave). |
@@ -200,7 +201,7 @@ piezas.sinContacto("mesa-12");  // la pantalla la ha dejado de ver: se queda don
    - `orientaciones`;
    - `forma(p)`, con sus superficies, paredes, zonas y puntos libres.
 2. Si usa una zona o una clase de superficie nueva, dale su comportamiento en `js/criaturas.js`.
-3. Dibújala en `js/render-piezas.js`: así sale también en el inventario.
+3. Dibújala en `js/render-piezas.js`: así sale también en el inventario. Si quieres su sprite, añádela a la fábrica (`tools/fabrica-sprites/juegos/tinyrescue/piezas.py`) y su caja a `CAJAS` en `js/sprites.js`, sin quitar el dibujo por código.
 4. Pruébala en `test/tinyrescue.js` y ponla en el inventario de algún nivel.
 
 ## Añadir un nivel
@@ -230,6 +231,17 @@ Consejos:
 - El trampolín en diagonal salta unas 350 de largo.
 - El ventilador sube 400 desde su base.
 
+## Gráficos
+
+Los tinis, las piezas, las casas, los elementos, la decoración, las nubes y el terreno son **sprites 3D low-poly**, con el mismo estilo de juguete que Tiny Chefs: 36 imágenes, 260 KB. Los genera la fábrica común (`tools/fabrica-sprites/fabricar.sh tinyrescue`). El inventario y cómo encajan están en [`ASSETS.md`](ASSETS.md).
+
+- **El dibujo por código sigue de respaldo.** Si falta un sprite, o con `?sprites=0`, todo se dibuja como antes. Las reglas y las colisiones no saben si hay sprites.
+- **Cada sprite tiene su caja en el mundo alrededor de su apoyo,** así que cae donde el dibujo y las colisiones. `npm test` comprueba que cada imagen mide lo que pide su caja.
+- **El terreno** se rellena con texturas que se repiten (roca y césped), teñidas con los colores del paisaje. Sirven para cualquier tamaño de roca, también en los niveles del editor.
+- **Lo animado sigue por código, con las piezas encima:** las orejas que aletean, la cara de los tinis, la lona que bota, las aspas que giran, los globos que se mecen, la puerta que baja.
+- **Rendimiento:** dibuja algo más deprisa que antes. En 1920 × 1080, de 0,23–0,32 ms a 0,20–0,28 ms por fotograma, siempre a 60 fps.
+- **Todos los modos los usan:** la aventura, el cooperativo, la carrera para dos y el editor. Cada escena se repinta sola cuando llegan los sprites, y también los iconos del inventario.
+
 ## Propuestas pendientes
 
 Lo que queda por hacer, por orden de prioridad. Lo que depende de probar en la mesa real va primero.
@@ -251,7 +263,8 @@ Lo que queda por hacer, por orden de prioridad. Lo que depende de probar en la m
 - Más niveles de la aventura y de la carrera (el editor sirve para hacerlos).
 
 **Arte**
-- Gráficos generados (tinis, casas, piezas, paisajes) con el dibujo por código como respaldo.
+- Sprites de lo que sigue por código si hace falta: el portal, la cinta, los charcos, las montañas y las colinas (ver `ASSETS.md`).
+- Exportar los modelos de las piezas a STL para imprimir las piezas físicas de la fase 2.
 
 **Más adelante**
 - Versión en Unity reutilizando `piezas.js`, `niveles.js`, `config.js` y las reglas de `criaturas.js`.

@@ -1,0 +1,34 @@
+{
+ "nombre": "Tiny Rescue",
+ "assets": "games/tinyrescue/assets",
+ "modulos": [
+  "personajes",
+  "piezas",
+  "edificios",
+  "terreno",
+  "decoracion",
+  "elementos"
+ ],
+ "camara": {
+  "elevacion": 12.0,
+  "personajes": 10.0,
+  "piezas": 14.0,
+  "texturas": 0.0,
+  "cesped": 22.0
+ },
+ "tamanos": {},
+ "revision": {
+  "borde_libre": [
+   "textures"
+  ],
+  "poco_visible": {
+   "characters": 0.005,
+   "pieces": 0.01,
+   "elements": 0.01
+  },
+  "variantes_iguales": "",
+  "opacos": [
+   "textures"
+  ]
+ }
+}

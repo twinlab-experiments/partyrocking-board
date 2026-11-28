@@ -170,6 +170,8 @@
     }
 
     _nube(g, x, y, s, alfa) {
+      const S = raiz.TRSprites;
+      if (S && S.imagen("backdrop/nube.png")) { g.save(); g.globalAlpha = alfa; S.en(g, "backdrop/nube.png", x, y, { escala: s }); g.restore(); return; }
       g.save(); g.globalAlpha = alfa;
       g.fillStyle = "rgba(170,160,220,0.35)";
       for (const [dx, dy, rr] of [[-50, 14, 30], [0, 8, 40], [50, 14, 30]]) { g.beginPath(); g.arc(x + dx * s, y + (dy + 8) * s, rr * s, 0, Math.PI * 2); g.fill(); }
@@ -179,6 +181,8 @@
     }
 
     _isla(g, x, y, r) {
+      const S = raiz.TRSprites;
+      if (S && S.en(g, "backdrop/isla.png", x, y)) return;
       g.fillStyle = "#b39ac8";
       g.beginPath(); g.moveTo(x - 90, y); g.lineTo(x + 90, y); g.lineTo(x + 40, y + 50); g.lineTo(x, y + 80); g.lineTo(x - 50, y + 45); g.closePath(); g.fill();
       g.fillStyle = "#a7d873"; g.beginPath(); g.ellipse(x, y, 92, 14, 0, 0, Math.PI * 2); g.fill();
@@ -193,11 +197,30 @@
     // Roca facetada con césped arriba.
     _roca(g, t, P, r) {
       const { x, y, w, h } = t;
+      const S = raiz.TRSprites;
+      const roca = S && S.patron(g, "textures/roca.png", P.roca[0]), cesped = S && S.patron(g, "textures/cesped.png", P.cesped[1]);
       g.save();
       // sombra
       g.fillStyle = "rgba(60,30,70,0.18)"; g.beginPath(); g.roundRect(x + 8, y + 12, w, h, 18); g.fill();
       g.beginPath(); g.roundRect(x, y, w, h, [18, 18, 6, 6]); g.clip();
       g.fillStyle = P.roca[0]; g.fillRect(x, y, w, h);
+      if (roca && cesped) {          // (con sprites: la cara de piedras y la franja de césped, teñidas del paisaje)
+        g.fillStyle = roca; g.fillRect(x, y, w, h);
+        const luz = g.createLinearGradient(x, 0, x + w, 0);
+        luz.addColorStop(0, "rgba(255,255,255,0.12)"); luz.addColorStop(0.15, "rgba(255,255,255,0)"); luz.addColorStop(0.9, "rgba(60,20,60,0)"); luz.addColorStop(1, "rgba(60,20,60,0.14)");
+        g.fillStyle = luz; g.fillRect(x, y, w, h);
+        const abajo = g.createLinearGradient(0, y, 0, y + h);
+        abajo.addColorStop(0, "rgba(60,20,60,0)"); abajo.addColorStop(1, "rgba(60,20,60,0.3)");
+        g.fillStyle = abajo; g.fillRect(x, y, w, h);
+        g.restore();
+        // la franja de césped: 64 de alto, desde 14 por encima del borde (se repite a lo ancho)
+        g.save();
+        g.translate(0, y - 14);
+        g.beginPath(); g.roundRect(x - 8, 0, w + 16, 64, [12, 12, 4, 4]); g.clip();
+        g.fillStyle = cesped; g.fillRect(x - 8, 0, w + 16, 64);
+        g.restore();
+        return;
+      }
       // facetas: rejilla de triángulos con tonos un poco distintos
       const paso = 70;
       for (let fy = y; fy < y + h; fy += paso) {
@@ -236,6 +259,8 @@
 
     _decor(g, d, r) {
       const { x, y } = d, s = d.s || 1;
+      const S = raiz.TRSprites;
+      if (S && ["arbol", "flor", "seta", "roca"].includes(d.tipo) && S.en(g, `decor/${d.tipo}.png`, x, y, { escala: s })) return;
       if (d.tipo === "flor") {
         for (let i = 0; i < 3; i++) {
           const fx = x + (i - 1) * 14 * s, fy = y - 8 - (i % 2) * 6;
@@ -263,6 +288,8 @@
     }
 
     _matorral(g, x, y, r, color) {
+      const S = raiz.TRSprites;
+      if (S && S.en(g, "decor/arbusto.png", x, y + 0.6 * r, { color, escala: r / 34 })) return;
       g.fillStyle = color;
       for (const [dx, dy, k] of [[-0.8, -0.3, 0.7], [0.8, -0.3, 0.7], [0, -0.7, 0.85], [-0.3, -0.2, 0.8], [0.4, -0.1, 0.75]]) {
         g.beginPath(); g.arc(x + dx * r, y + dy * r, k * r, 0, Math.PI * 2); g.fill();
@@ -285,6 +312,21 @@
     _casa(g, c, P) {
       const { x, y } = c;
       const tejado = c.color ? raiz.TRCriaturas.GRUPOS[c.color] : "#b783d8";
+      const S = raiz.TRSprites;
+      if (S && S.imagen("buildings/casa.png")) {     // (con sprites: la casa, su tejado teñido, y la banderita)
+        g.save();
+        const brillo = g.createRadialGradient(x, y - 40, 4, x, y - 40, 60);
+        brillo.addColorStop(0, "rgba(255,240,170,0.6)"); brillo.addColorStop(1, "rgba(255,240,170,0)");
+        g.fillStyle = brillo; g.fillRect(x - 70, y - 110, 140, 110);
+        S.en(g, "buildings/casa.png", x, y);
+        S.en(g, "buildings/casa-tejado.png", x, y, { color: tejado });
+        const s = c.dir < 0 ? -1 : 1, px = x - s * 58;
+        g.strokeStyle = "#8b5a2b"; g.lineWidth = 3; g.beginPath(); g.moveTo(px, y); g.lineTo(px, y - 120); g.stroke();
+        g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(px, y - 120); g.lineTo(px - s * 39, y - 110); g.lineTo(px, y - 98); g.closePath(); g.fill();
+        g.fillStyle = tejado; g.beginPath(); g.arc(px - s * 15, y - 109, 6, 0, Math.PI * 2); g.fill();
+        g.restore();
+        return;
+      }
       g.save();
       const brillo = g.createRadialGradient(x, y - 40, 4, x, y - 40, 60);
       brillo.addColorStop(0, "rgba(255,240,170,0.6)"); brillo.addColorStop(1, "rgba(255,240,170,0)");
@@ -310,6 +352,14 @@
     _meta(g, m) {
       const { x, y } = m;
       const tejado = m.color ? raiz.TRCriaturas.GRUPOS[m.color] : "#ef7f9a";
+      const S = raiz.TRSprites;
+      if (S && S.imagen("buildings/meta.png")) {     // (con sprites: la casita, su tejado teñido y la estrella de la puerta)
+        S.en(g, "buildings/meta.png", x, y);
+        S.en(g, "buildings/meta-tejado.png", x, y, { color: tejado });
+        DP.estrella(g, x, y - 38, 14, "#ffffff");
+        DP.estrella(g, x, y - 150, 13, "#ffd34d");
+        return;
+      }
       g.save();
       g.fillStyle = "#fde2cf"; g.beginPath(); g.roundRect(x - 50, y - 84, 100, 84, 8); g.fill();
       g.fillStyle = "#c98a4b"; g.fillRect(x - 54, y - 8, 108, 8);
@@ -347,22 +397,31 @@
       // orejas de hoja (hacia atrás; arriba al caer o volar)
       const arriba = e === "caer" || e === "volar" || e === "celebrar";
       const aleteo = e === "volar" ? Math.sin(t * 25) * 0.3 : Math.sin(k.anim * 5) * 0.08;
+      // (con sprites: la oreja de hoja teñida y el cuerpo en 3D; están en unidades del mundo, y aquí
+      // se dibuja a escala 1,3)
+      const S = raiz.TRSprites, oreja = S && S.tenida("characters/tini-oreja.png", k.color), bola = S && S.imagen("characters/tini-cuerpo.png");
       for (const lado of [-1, 1]) {
         ctx.save();
         ctx.translate(lado * 5 - frente * 3, -32);
         const base = frente ? -frente * (arriba ? 0.3 : 1.0) : lado * 0.5;
         ctx.rotate(base + lado * (arriba ? 0.35 : 0.15) + aleteo * lado - (frente ? 0 : 0));
-        ctx.fillStyle = k.color;
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-9, -12, 0, -26); ctx.quadraticCurveTo(9, -12, 0, 0); ctx.fill();
-        ctx.strokeStyle = "rgba(0,0,0,0.15)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -22); ctx.stroke();
+        if (oreja) ctx.drawImage(oreja, -12 / 1.3, -40 / 1.3, 24 / 1.3, 44 / 1.3);
+        else {
+          ctx.fillStyle = k.color;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-9, -12, 0, -26); ctx.quadraticCurveTo(9, -12, 0, 0); ctx.fill();
+          ctx.strokeStyle = "rgba(0,0,0,0.15)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, -2); ctx.lineTo(0, -22); ctx.stroke();
+        }
         ctx.restore();
       }
       // cuerpo
-      const cuerpo = ctx.createRadialGradient(-5 * (frente || 1), -26, 3, 0, -18, 20);
-      cuerpo.addColorStop(0, "#fff1e6"); cuerpo.addColorStop(1, "#f1c9b1");
-      ctx.fillStyle = cuerpo;
-      ctx.beginPath(); ctx.ellipse(0, -18, 16, 17, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "rgba(160,100,90,0.35)"; ctx.lineWidth = 1.5; ctx.stroke();
+      if (bola) ctx.drawImage(bola, -30 / 1.3, -54 / 1.3, 60 / 1.3, 60 / 1.3);
+      else {
+        const cuerpo = ctx.createRadialGradient(-5 * (frente || 1), -26, 3, 0, -18, 20);
+        cuerpo.addColorStop(0, "#fff1e6"); cuerpo.addColorStop(1, "#f1c9b1");
+        ctx.fillStyle = cuerpo;
+        ctx.beginPath(); ctx.ellipse(0, -18, 16, 17, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(160,100,90,0.35)"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
       // cara
       const fx = frente * 5;
       if (e === "mareado") {
@@ -408,6 +467,8 @@
       const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, 30);
       halo.addColorStop(0, "rgba(255,240,180,0.55)"); halo.addColorStop(1, "rgba(255,240,180,0)");
       ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+      const S = raiz.TRSprites;
+      if (S && S.en(ctx, "elements/baya.png", 0, 0)) { ctx.restore(); return; }
       for (const [dx, dy] of [[-6, -3], [6, -3], [0, 6], [-7, 8], [7, 8], [0, -9]]) {
         ctx.fillStyle = "#8a3fd1"; ctx.beginPath(); ctx.arc(dx, dy + 2, 7, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#b46ef0"; ctx.beginPath(); ctx.arc(dx - 2, dy, 3, 0, Math.PI * 2); ctx.fill();
@@ -476,10 +537,16 @@
         if (delante && e.tipo !== "erizo") continue;
         if (e.tipo === "boton") {
           const pulsado = mundo.abiertas.has(e.abre);
-          ctx.fillStyle = "#8b99ad"; DP.redondo(ctx, e.x - 32, e.y - 7, 64, 7, 3); ctx.fill();
-          ctx.fillStyle = pulsado ? "#4cc35a" : "#e5534b";
-          DP.redondo(ctx, e.x - 24, e.y - (pulsado ? 11 : 19), 48, pulsado ? 5 : 13, 6); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255,0.45)"; DP.redondo(ctx, e.x - 18, e.y - (pulsado ? 10 : 17), 24, 3, 2); ctx.fill();
+          const S = raiz.TRSprites;
+          if (S && S.imagen("elements/boton-tapa.png")) {     // (con sprites: la tapa, roja o verde, se hunde al pisarla)
+            S.en(ctx, "elements/boton-tapa.png", e.x, e.y + (pulsado ? 8 : 0), { color: pulsado ? "#4cc35a" : "#e5534b" });
+            S.en(ctx, "elements/boton.png", e.x, e.y);
+          } else {
+            ctx.fillStyle = "#8b99ad"; DP.redondo(ctx, e.x - 32, e.y - 7, 64, 7, 3); ctx.fill();
+            ctx.fillStyle = pulsado ? "#4cc35a" : "#e5534b";
+            DP.redondo(ctx, e.x - 24, e.y - (pulsado ? 11 : 19), 48, pulsado ? 5 : 13, 6); ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.45)"; DP.redondo(ctx, e.x - 18, e.y - (pulsado ? 10 : 17), 24, 3, 2); ctx.fill();
+          }
           // un cable de puntitos hasta su puerta, para que se entienda qué abre
           const p = els.find((o) => o.id === e.abre);
           if (p) {
@@ -523,6 +590,16 @@
         } else if (e.tipo === "erizo" && delante) {
           // Erizo dormido: bolita marrón con púas, ojitos cerrados y "Zzz".
           const { x, y } = e, resp = Math.sin(t * 2) * 1.5;
+          const S = raiz.TRSprites;
+          if (S && S.imagen("elements/erizo.png")) {      // (con sprites: el erizo en 3D que respira; los ojos y los «z», encima)
+            ctx.save(); ctx.translate(x, y); ctx.scale(1, 1 + resp * 0.012); S.en(ctx, "elements/erizo.png", 0, 0); ctx.restore();
+            ctx.strokeStyle = "#3b2a2a"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x - 24, y - 20, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+            ctx.fillStyle = "rgba(240,120,140,0.45)"; ctx.beginPath(); ctx.arc(x - 18, y - 11, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#4b3a5a"; ctx.font = "bold 18px 'Trebuchet MS', sans-serif"; ctx.textAlign = "center";
+            for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i / 3) % 1; ctx.globalAlpha = Math.sin(u * Math.PI); ctx.fillText("z", x + 14 + u * 22, y - 56 - u * 40); }
+            ctx.globalAlpha = 1;
+            continue;
+          }
           ctx.fillStyle = "#7a5238";
           ctx.beginPath();
           for (let i = 0; i <= 12; i++) {
@@ -551,6 +628,8 @@
           ctx.save();
           ctx.beginPath(); ctx.rect(e.x - 30, e.y - e.alto - 30, 60, e.alto + 30); ctx.clip();
           const y0 = e.y - h;
+          const S = raiz.TRSprites;
+          if (S && S.en(ctx, "elements/puerta.png", e.x, y0 + 240)) { ctx.restore(); continue; }   // (con sprite: la puerta, recortada al bajar)
           ctx.fillStyle = "#c98a4b"; DP.redondo(ctx, e.x - 15, y0, 30, h, 6); ctx.fill();
           ctx.save(); DP.redondo(ctx, e.x - 15, y0, 30, h, 6); ctx.clip();
           ctx.strokeStyle = "rgba(255,214,90,0.9)"; ctx.lineWidth = 7;
@@ -612,6 +691,9 @@
     frame(t, dt) {
       const ctx = this.ctx;
       const { partida, piezas } = this.juego;
+      // (si han llegado sprites desde la última vez, el fondo se vuelve a pintar con ellos)
+      const nSprites = raiz.TRSprites ? raiz.TRSprites.cuantas() : 0;
+      if (nSprites !== this._nSprites) { this._nSprites = nSprites; this.fondo = null; }
       if (!this.fondo) this._pintarFondo();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(this.fondo, 0, 0);

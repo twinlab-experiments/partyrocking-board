@@ -97,12 +97,13 @@ def revisar_png(ruta):
         im.load()
     except Exception as e:
         return [f"no se puede abrir: {e}"]
-    if im.mode != "RGBA":
+    opaca = any(f"/{c}/" in ruta.replace("\\", "/") for c in REV.get("opacos", []))
+    if im.mode != "RGBA" and not opaca:
         p.append(f"modo {im.mode} (debe ser RGBA)")
-        im = im.convert("RGBA")
+    im = im.convert("RGBA")
     a = im.getchannel("A")
     lo, hi = a.getextrema()
-    if lo == 255:
+    if lo == 255 and not opaca:
         p.append("sin transparencia")
     if hi < 40:
         p.append("vacío")
