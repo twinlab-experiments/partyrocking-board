@@ -2,8 +2,8 @@
 #
 #   backgrounds/<local>/pared.png    la pared del fondo con su toldo (o vigas), como la del restaurante
 #   furniture/<local>/mesa.png       las mesas del comedor con sus sillas (o banquetas)
-#   furniture/<decoración>.png       lo que hay en las casillas sin estación: alacena, leñera,
-#                                    máquina de refrescos y barra con salsas
+#   furniture/<decoración>.png       lo que hay en las casillas sin estación: la alacena (casera)
+#                                    y la leñera (braserí)
 #
 # Mismo encuadre que el original de cada cosa (fondos.py, mobiliario.py) o que su casilla de la
 # cocina (config.js), así el juego los dibuja en el mismo sitio.
@@ -160,49 +160,17 @@ def alacena():
     enc.camara()
 
 
-@recurso("temas/lenera", "furniture/lenera.png", ES.tam("tostadora"), "procedural", notas="braserí: leña apilada")
+@recurso("temas/lenera", "furniture/lenera.png", ES.tam("batidora"), "procedural", notas="braserí: leña apilada (casilla normal)")
 def lenera():
-    enc = E.Encuadre(G)
-    x, y, w, h = G
+    enc = E.Encuadre(N)
+    x, y, w, h = N
     M = ES.materiales()
-    _, tapa = enc.bloque("base", x + 10, y + 80, x + w - 10, y + h, 20, M["piedra"], 0.04)
+    _, tapa = enc.bloque("base", x + 6, y + 40, x + w - 6, y + h, 18, M["piedra"], 0.04)
     corteza = E.material_nodos("corteza", "#7a4a26", vetas=("#5e381c", 0.5, 0.7), escala_vetas=6.0, rugosidad=0.9)
-    for fila in range(4):
-        for c in range(5 - fila % 2):
-            px, py, pz = enc.en_tapa(x + 52 + c * 44 + (fila % 2) * 22, y + h - 60, tapa)
-            t = E.cilindro("tronco", 0.17, 0.9, pos=(0, 0, 0), mat=corteza, lados=12, biselado=0.03)
+    for fila in range(3):
+        for c in range(5 - fila):
+            px, py, pz = enc.en_tapa(x + 70 + c * 38 + fila * 19, y + h - 50, tapa)
+            t = E.cilindro("tronco", 0.16, 0.8, pos=(0, 0, 0), mat=corteza, lados=12, biselado=0.03)
             t.rotation_euler[0] = math.radians(90)
-            t.location = (px, py + 0.4, pz + 0.17 + fila * 0.3)
-    enc.camara()
-
-
-@recurso("temas/refrescos", "furniture/refrescos.png", ES.tam("batidora"), "procedural", notas="hamburguesería: máquina de refrescos")
-def refrescos():
-    enc = E.Encuadre(N)
-    x, y, w, h = N
-    M = ES.materiales()
-    tapa = ES.acero(enc, M)
-    bx, by, bz = enc.en_tapa(x + w / 2, y + 60, tapa)
-    E.caja("maquina", (2.1, 0.6, 0.9), (bx, by, tapa + 0.45), E.material("maquina", "#d93a3a", 0.4), biselado=0.1)
-    for k in range(3):
-        c = ["#f2b632", "#8a4a2a", "#76c043"][k]
-        E.caja("caño", (0.32, 0.12, 0.3), (bx - 0.56 + k * 0.56, by - 0.36, tapa + 0.5), E.material("cano_" + str(k), c, 0.4), biselado=0.04)
-        vx, vy, vz = enc.en_tapa(x + w / 2 - 56 + k * 56, y + 140, tapa)
-        E.cilindro("vaso", 0.12, 0.3, pos=(vx, vy, vz), mat=E.material("vaso_r", "#f4f6f8", 0.4), lados=20, biselado=0.02)
-    enc.camara()
-
-
-@recurso("temas/barra", "furniture/barra.png", ES.tam("batidora"), "procedural", notas="hamburguesería: barra con salsas y servilletas")
-def barra():
-    enc = E.Encuadre(N)
-    x, y, w, h = N
-    M = ES.materiales()
-    tapa = ES.mueble_madera(enc, M)
-    for dx, c in [(60, "#e0322a"), (100, "#ffcf2e")]:
-        px, py, pz = enc.en_tapa(x + dx, y + 100, tapa)
-        E.cilindro("bote", 0.13, 0.5, pos=(px, py, pz), mat=E.material("bote_" + c, c, 0.35), lados=20, biselado=0.05)
-        E.cilindro("tapon", 0.05, 0.16, pos=(px, py, pz + 0.5), mat=E.material("tapon", "#ffffff", 0.4), lados=12, biselado=0.01)
-    px, py, pz = enc.en_tapa(x + 200, y + 110, tapa)
-    E.caja("servilletero", (0.8, 0.4, 0.3), (px, py, pz + 0.15), E.material("servilletero", "#c9d0d6", 0.3, 0.6), biselado=0.04)
-    E.caja("servilletas", (0.7, 0.3, 0.12), (px, py, pz + 0.34), E.material("servilleta", "#ffffff", 0.9), biselado=0.02)
+            t.location = (px, py + 0.35, pz + 0.16 + fila * 0.29)
     enc.camara()

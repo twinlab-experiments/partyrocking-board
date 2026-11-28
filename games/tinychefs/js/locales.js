@@ -5,6 +5,11 @@
 // normales; null = una decoración del local) y cómo se ve (`tema`: colores del suelo, la pared, el
 // comedor y la despensa; el dibujo por código y los sprites de assets/ los usan).
 //
+// Desde la V2.3 un local puede tener su propia forma de cocina: `casillas` propias (rectángulos de
+// cualquier tamaño en la zona de las seis de siempre), `formas` (dónde van los huecos de las
+// estaciones que no van en una casilla de su clase) y `huecos` (cuántos tiene cada estación). El
+// fregadero, la encimera, el emplatado y la papelera no se mueven nunca.
+//
 //   TCLocales.LOCALES[id]
 //   TCLocales.de(nivel)                  → el local de un nivel (el restaurante si no dice nada)
 //   TCLocales.zonas(C, id)               → las zonas del escenario con las estaciones de ese local
@@ -31,8 +36,12 @@
     },
     hamburgueseria: {
       nombre: "Hamburguesería", icono: "🍔",
-      distribucion: { G1: "freidora", G2: "parrilla", N1: "tabla", N2: "batidora", N3: null, N4: null },
-      decor: { N3: "refrescos", N4: "barra" },
+      // línea de plancha: la parrilla larga al fondo, la freidora alta a un lado
+      casillas: { PL: { x: 344, y: 96, w: 628, h: 262, clase: "propia" }, FR: { x: 350, y: 406, w: 292, h: 452, clase: "propia" } },
+      distribucion: { PL: "parrilla", FR: "freidora", N2: "tabla", N4: "batidora" },
+      formas: { parrilla: { huecos: [[134, 150], [314, 150], [494, 150]] }, freidora: { huecos: [[146, 176], [146, 336]] } },
+      huecos: { parrilla: 3 },
+      decor: {},
       tema: {
         suelo: ["#f6f6f6", "#c9ced6"], pared: ["#fbe9e4", "#f2d2ca"], liston: "#d93a3a", toldo: ["#d93a3a", "#ffffff"],
         comedor: ["#f4f1ee", "#d9d2cc"], mesa: ["#e04848", "#b52f2f"], despensa: ["#c7ccd2", "#8f979f"], acento: "#d93a3a",
@@ -40,7 +49,10 @@
     },
     pizzeria: {
       nombre: "Pizzería", icono: "🍕",
-      distribucion: { G1: "horno", G2: "amasar", N1: "tabla", N2: "bol", N3: "sarten", N4: "olla" },
+      // el horno grande al fondo, a lo ancho; debajo, tabla, bol, mesa de amasar y olla
+      casillas: { HG: { x: 344, y: 96, w: 628, h: 262, clase: "propia" } },
+      distribucion: { HG: "horno", N1: "tabla", N2: "bol", N3: "amasar", N4: "olla" },
+      formas: { horno: { huecos: [[314, 202]] }, amasar: { huecos: [[146, 108]] } },
       decor: {},
       tema: {
         suelo: ["#e7b48c", "#d79e74"], pared: ["#e9cfb4", "#d9b48f"], liston: "#9c5a32", toldo: ["#3f9a4a", "#ffffff", "#d9443a"],
@@ -49,8 +61,16 @@
     },
     braseria: {
       nombre: "Braserí", icono: "🔥",
-      distribucion: { G1: "brasa", G2: null, N1: "tabla", N2: "bol", N3: "sarten", N4: "olla" },
-      decor: { G2: "lenera" },
+      // la brasa en el centro, a lo ancho; delante, tabla y olla; detrás, bol y la bodega
+      casillas: {
+        A: { x: 350, y: 96, w: 292, h: 206, clase: "normal" }, B: { x: 680, y: 96, w: 292, h: 206, clase: "normal" },
+        BR: { x: 344, y: 336, w: 628, h: 290, clase: "propia" },
+        C: { x: 350, y: 652, w: 292, h: 206, clase: "normal" }, D: { x: 680, y: 652, w: 292, h: 206, clase: "normal" },
+      },
+      distribucion: { A: "tabla", B: "olla", BR: "brasa", C: "bol", D: null },
+      formas: { brasa: { huecos: [[134, 176], [314, 176], [494, 176]] } },
+      huecos: { brasa: 3 },
+      decor: { D: "lenera" },
       tema: {
         suelo: ["#8d8a86", "#7a7773"], pared: ["#b9a58e", "#a08b74"], liston: "#5a3a24", toldo: ["#6b3a22", "#c99a5a"],
         comedor: ["#8a5a36", "#7a4c2c"], mesa: ["#9a6a40", "#6e4526"], despensa: ["#8a5a36", "#5a3a24"], acento: "#c9662f",
@@ -72,10 +92,16 @@
   }
 
   function zonas(C, id) {
-    const L = LOCALES[id] || LOCALES.restaurante;
-    const decor = Object.entries(L.decor || {}).map(([c, d]) => ({ id: d, casilla: c, ...C.zonas.casillas[c] }));
-    return { ...C.zonas, estaciones: C.colocar(L.distribucion), decor, local: id in LOCALES ? id : "restaurante" };
+    const local = id in LOCALES ? id : "restaurante", L = LOCALES[local];
+    const casillas = { ...C.zonas.casillas, ...(L.casillas || {}) };
+    const est = C.colocar(L.distribucion, L.casillas, L.formas);
+    // las que no van en una casilla de su clase tienen su sprite a su medida
+    for (const z of Object.values(est)) if (z.propia) z.sprite = `stations/${local}/${z.id}.png`;
+    const decor = Object.entries(L.decor || {}).map(([c, d]) => ({ id: d, casilla: c, ...casillas[c] }));
+    return { ...C.zonas, estaciones: est, decor, local };
   }
+
+  const huecos = (id) => ({ ...((LOCALES[id] || {}).huecos || {}) });
 
   // (en el orden de LOCALES, con el restaurante, que lo tiene casi todo, el primero)
   function para(lista) {
@@ -83,19 +109,40 @@
     return orden.find((id) => lista.every((e) => estaciones(id).includes(e))) || null;
   }
 
+  // La zona de las casillas: entre la despensa y el fregadero, la encimera y el emplatado, y por
+  // encima de la barra de utensilios.
+  const AREA = { x: 330, y: 80, w: 652, h: 800 };
+  const solapan = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const dentro = (r, x, y) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+
   function validar(C) {
     const errores = [];
     for (const [id, L] of Object.entries(LOCALES)) {
+      const casillas = { ...C.casillas, ...(L.casillas || {}) };
       for (const [c, est] of Object.entries(L.distribucion)) {
-        if (!C.casillas[c]) { errores.push(`${id}: no hay casilla ${c}`); continue; }
+        const k = casillas[c];
+        if (!k) { errores.push(`${id}: no hay casilla ${c}`); continue; }
         if (!est) { if (!(L.decor || {})[c]) errores.push(`${id}: la casilla ${c} no tiene ni estación ni decoración`); continue; }
-        if (!C.estaciones[est] || !C.formas[est]) errores.push(`${id}: no existe la estación ${est}`);
-        else if (C.formas[est].clase !== C.casillas[c].clase) errores.push(`${id}: ${est} (${C.formas[est].clase}) no cabe en ${c} (${C.casillas[c].clase})`);
+        if (!C.estaciones[est] || !C.formas[est]) { errores.push(`${id}: no existe la estación ${est}`); continue; }
+        if (C.formas[est].clase !== k.clase && !(L.formas || {})[est]) errores.push(`${id}: ${est} (${C.formas[est].clase}) no cabe en ${c} (${k.clase}) sin una forma propia`);
       }
-      if (Object.keys(L.distribucion).length !== Object.keys(C.casillas).length) errores.push(`${id}: faltan casillas`);
+      // cada casilla usada, dentro de la zona de la cocina y sin pisarse con otra ni con las fijas
+      const usadas = Object.keys(L.distribucion).map((c) => ({ c, ...casillas[c] })).filter((k) => k.w);
+      for (const k of usadas) {
+        if (k.x < AREA.x || k.y < AREA.y || k.x + k.w > AREA.x + AREA.w || k.y + k.h > AREA.y + AREA.h) errores.push(`${id}: la casilla ${k.c} se sale de la cocina`);
+        for (const o of usadas) if (o.c > k.c && solapan(k, o)) errores.push(`${id}: las casillas ${k.c} y ${o.c} se pisan`);
+      }
+      // los huecos, dentro de su estación, y tantos como la estación tiene
+      const z = zonas(C, id).estaciones;
+      for (const e of Object.values(L.distribucion).filter(Boolean)) {
+        if (!z[e]) continue;
+        for (const [x, y] of z[e].huecos) if (!dentro(z[e], x, y)) errores.push(`${id}: un hueco de ${e} cae fuera`);
+        const n = (L.huecos || {})[e] ?? C.estaciones[e].huecos;
+        if (n && z[e].huecos.length < n) errores.push(`${id}: ${e} tiene ${n} huecos y su forma, ${z[e].huecos.length}`);
+      }
     }
     return errores;
   }
 
-  return { LOCALES, FIJAS, de, estaciones, zonas, para, validar };
+  return { LOCALES, FIJAS, AREA, de, estaciones, zonas, huecos, para, validar };
 });

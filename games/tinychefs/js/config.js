@@ -89,16 +89,21 @@
     papelera:  { x: 1206, y: 902, w: 122, h: 150, huecos: [[1267, 977]] },
   };
   // Las zonas de las estaciones con una distribución {casilla: estación} (null: sin estación).
-  function colocar(dist = distribucion) {
-    const est = {};
+  // Un local puede traer sus propias casillas (de cualquier tamaño) y, para las estaciones que no
+  // van en una casilla de su clase, su propia forma (`formasPropias`: dónde van sus huecos). Esas
+  // zonas llevan `propia: true` (su sprite se hace a su medida: stations/<local>/<estación>.png).
+  function colocar(dist = distribucion, casillasPropias = {}, formasPropias = {}) {
+    const est = {}, todas = { ...casillas, ...casillasPropias };
     for (const [c, id] of Object.entries(dist)) {
       if (!id) continue;
-      const k = casillas[c], f = formas[id];
+      const k = todas[c], normal = formas[id] && formas[id].clase === k.clase;
+      const f = normal ? formas[id] : formasPropias[id] || formas[id];
       const mover = (hs) => hs.map(([dx, dy]) => [k.x + dx, k.y + dy]);
-      est[id] = { x: k.x, y: k.y, w: k.w, h: k.h, casilla: c, huecos: mover(f.huecos) };
+      est[id] = { id, x: k.x, y: k.y, w: k.w, h: k.h, casilla: c, huecos: mover(f.huecos), propia: !normal };
       if (f.variantes) est[id].variantes = Object.fromEntries(Object.entries(f.variantes).map(([n, hs]) => [n, mover(hs)]));
     }
-    return { ...est, ...fijas };
+    for (const [id, z] of Object.entries(fijas)) est[id] = { id, ...z };
+    return est;
   }
 
   const zonas = {

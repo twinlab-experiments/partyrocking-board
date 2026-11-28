@@ -58,7 +58,8 @@
       this.recetas = nivel.recetas || Object.keys(R.RECETAS);
       this.quemar = !!nivel.quemar;
       this.huecos = {};
-      const huecos = nivel.huecos || {};
+      // (los huecos de cada estación: los del nivel, los de su local y, si no, los de siempre)
+      const huecos = { ...(L && L.huecos ? L.huecos(L.de(nivel)) : {}), ...(nivel.huecos || {}) };
       for (const [id, def] of Object.entries(C.estaciones)) this.huecos[id] = Array.from({ length: huecos[id] ?? def.huecos ?? 0 }, () => null);
       this.montaje = [];                       // lo que se está juntando en el horno
       this.montajeAgarrado = null;             // quien lleva lo montado (para tirarlo)

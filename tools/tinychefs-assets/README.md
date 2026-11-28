@@ -15,7 +15,7 @@ El juego **no** depende de nada de esto: solo usa los PNG y `manifest.json`. Ble
 
 ```bash
 cd tools/tinychefs-assets
-BLENDER=/ruta/a/blender ./fabricar.sh                          # los 150 (unos 5 min con una RTX 3050)
+BLENDER=/ruta/a/blender ./fabricar.sh                          # los 153 (unos 5 min con una RTX 3050)
 BLENDER=/ruta/a/blender ./fabricar.sh --categoria estaciones   # una categoría
 BLENDER=/ruta/a/blender ./fabricar.sh --solo ingredientes/pan estaciones/horno
 "$BLENDER" --background --factory-startup --python generar.py -- --lista   # solo catalogo.json
@@ -46,7 +46,7 @@ node validar-assets.js                                         # lo mismo que co
 | `comensales.py` | 20 capas en gris claro que el juego tiñe y superpone: cuerpo, brazo, mano, cabeza, cinco peinados y gorra, y las mismas mirando a la izquierda (el modelo reflejado, para que la luz venga del mismo lado). Comparten cámara (45°, más de lado) y encuadre con el dibujo por código del comensal. |
 | `efectos.py` | 7 piezas que el juego anima: tres nubes (vapor y humo), la llama del fogón, la del horno, un corazón y un destello. |
 | `fondos.py` | 3 sprites: la pared con el toldo, la mata de hojas de las esquinas y la pizarra. |
-| `temas.py` | 12 sprites de los locales: la pared y las mesas de cada uno (casera, hamburguesería, pizzería, braserí) y las decoraciones de las casillas sin estación. |
+| `temas.py` | 10 sprites de los locales: la pared y las mesas de cada uno (casera, hamburguesería, pizzería, braserí) y las decoraciones de las casillas sin estación (alacena y leñera). |
 | `procesar.py` | Posprocesado con Pillow: `sombras`, `revisar` y `hoja` (hoja de contacto sobre fondo claro y oscuro). |
 | `generar-manifest.js`, `validar-assets.js` | Manifest y validación (la usa `test/tinychefs.js`). |
 | `explorar.py` | Renderiza modelos de Kenney con el estilo común para elegir cuáles usar (a `salida/explorar/`). |
@@ -61,6 +61,7 @@ node validar-assets.js                                         # lo mismo que co
   - utensilios: 220 × 220.
   - Centrados en el lienzo; el juego los escala a su hueco (`dibujo-comida.js`, `LADO`).
 - **Cámara por familia:** ingredientes a 42°, platos a 55°, utensilios a 50° (en diagonal, como el ángulo −0,6 del juego) y estaciones y muebles a 70°. Así cada cosa se lee bien a su tamaño, y la luz y los materiales son los mismos para todo.
+- **Estaciones a medida (V2.3):** si un local pone una estación en una casilla propia (`locales.js`: la parrilla larga, el horno grande, la brasa ancha…), `estaciones.py` registra solo una variante `estaciones/<local>/<estación>` con su rectángulo, montada con la misma función, y la guarda en `stations/<local>/<estación>.png`.
 - **La geometría sale de `config.js`:** `estaciones.py` la lee con Node (casillas, formas y estaciones fijas), así que hace falta `node` en el PATH. Las estaciones de las casillas se renderizan a la medida de su clase (grande o normal): valen para cualquier casilla de esa clase, en cualquier local.
 - **Estaciones y muebles** se montan con el `Encuadre` de su rectángulo de `config.js`:
   - 1 px lógico = 0,01 unidades de Blender, con una cámara ortográfica a 70°;

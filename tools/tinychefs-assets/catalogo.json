@@ -972,6 +972,66 @@
   "notas": "mueble con la base de la batidora (el vaso lo pinta el juego)"
  },
  {
+  "id": "estaciones/hamburgueseria/parrilla",
+  "ruta": "stations/hamburgueseria/parrilla.png",
+  "tam": [
+   1400,
+   896
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "parrilla a la medida de su casilla en el local hamburgueseria"
+ },
+ {
+  "id": "estaciones/hamburgueseria/freidora",
+  "ruta": "stations/hamburgueseria/freidora.png",
+  "tam": [
+   728,
+   1048
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "freidora a la medida de su casilla en el local hamburgueseria"
+ },
+ {
+  "id": "estaciones/pizzeria/horno",
+  "ruta": "stations/pizzeria/horno.png",
+  "tam": [
+   1400,
+   716
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "horno a la medida de su casilla en el local pizzeria"
+ },
+ {
+  "id": "estaciones/pizzeria/amasar",
+  "ruta": "stations/pizzeria/amasar.png",
+  "tam": [
+   728,
+   556
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "amasar a la medida de su casilla en el local pizzeria"
+ },
+ {
+  "id": "estaciones/braseria/brasa",
+  "ruta": "stations/braseria/brasa.png",
+  "tam": [
+   1400,
+   812
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "brasa a la medida de su casilla en el local braseria"
+ },
+ {
   "id": "platos/plato-vacio",
   "ruta": "dishes/plato-vacio.png",
   "tam": [
@@ -1767,36 +1827,12 @@
   "id": "temas/lenera",
   "ruta": "furniture/lenera.png",
   "tam": [
-   698,
-   668
-  ],
-  "categoria": "temas",
-  "fuente": "procedural",
-  "licencia": "propio (scripts de tools/tinychefs-assets)",
-  "notas": "braserí: leña apilada"
- },
- {
-  "id": "temas/refrescos",
-  "ruta": "furniture/refrescos.png",
-  "tam": [
    728,
    556
   ],
   "categoria": "temas",
   "fuente": "procedural",
   "licencia": "propio (scripts de tools/tinychefs-assets)",
-  "notas": "hamburguesería: máquina de refrescos"
- },
- {
-  "id": "temas/barra",
-  "ruta": "furniture/barra.png",
-  "tam": [
-   728,
-   556
-  ],
-  "categoria": "temas",
-  "fuente": "procedural",
-  "licencia": "propio (scripts de tools/tinychefs-assets)",
-  "notas": "hamburguesería: barra con salsas y servilletas"
+  "notas": "braserí: leña apilada (casilla normal)"
  }
 ]

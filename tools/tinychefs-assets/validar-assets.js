@@ -41,6 +41,7 @@ function pngs(dir, base = "") {
 function validar() {
   const mal = [];
   const C = require(path.join(RAIZ, "games", "tinychefs", "js", "config.js"));
+  const Locales = require(path.join(RAIZ, "games", "tinychefs", "js", "locales.js"));
   let manifest;
   try { manifest = JSON.parse(fs.readFileSync(path.join(ASSETS, "manifest.json"), "utf8")); } catch (e) { return ["manifest.json no se puede leer: " + e.message]; }
   if (!Array.isArray(manifest)) return ["manifest.json no es un array"];
@@ -57,13 +58,17 @@ function validar() {
     if (TAM[cat] && (c.ancho !== TAM[cat][0] || c.alto !== TAM[cat][1])) mal.push(`${r}: mide ${c.ancho}×${c.alto} y debe medir ${TAM[cat].join("×")}`);
     if (cat === "stations") {
       const id = path.basename(logico(r), ".png").split("-")[0];
-      // (las de las casillas miden lo que su clase de casilla, estén en el local que estén)
-      const f = C.formas[id], z = f ? Object.values(C.casillas).find((k) => k.clase === f.clase) : C.zonas.estaciones[id];
+      // (las de las casillas miden lo que su clase de casilla, estén en el local que estén; las de
+      // stations/<local>/ miden lo que su casilla propia en ese local)
+      const partes = r.split("/"), local = partes.length === 3 ? partes[1] : null;
+      const f = C.formas[id];
+      const z = local ? (Locales.zonas(C, local).estaciones[id] || {}) : f ? Object.values(C.casillas).find((k) => k.clase === f.clase) : C.zonas.estaciones[id];
+      if (local && !z.propia) { mal.push(`${r}: en el local ${local}, ${id} no tiene casilla propia`); continue; }
       if (!z) { mal.push(`${r}: no hay estación «${id}»`); continue; }
       if (c.ancho !== (z.w + 2 * MARGEN) * 2) mal.push(`${r}: ancho ${c.ancho}, debe ser ${(z.w + 2 * MARGEN) * 2}`);
       if (c.alto < (z.h + 2 * MARGEN) * 2 || c.alto % 2) mal.push(`${r}: alto ${c.alto}, debe ser par y al menos ${(z.h + 2 * MARGEN) * 2}`);
       const base = [".webp", ".png"].map((e) => path.join(ASSETS, "stations", id + e)).find((f) => fs.existsSync(f));
-      if (logico(r) !== `stations/${id}.png` && base) {
+      if (!local && logico(r) !== `stations/${id}.png` && base) {
         const b = cabeceraPNG(base);
         if (b.ancho !== c.ancho || b.alto !== c.alto) mal.push(`${r}: la capa no mide lo mismo que stations/${id}.png`);
       }

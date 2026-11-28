@@ -323,9 +323,17 @@ prueba("locales: cada uno pone sus estaciones en las casillas; el nivel solo abr
   // las zonas: el restaurante, como siempre; la hamburguesería, con la freidora donde estaba el horno
   const r = Locales.zonas(C, "restaurante").estaciones, h = Locales.zonas(C, "hamburgueseria").estaciones;
   assert.deepStrictEqual([r.horno.x, r.horno.y], [C.casillas.G1.x, C.casillas.G1.y]);
-  assert.ok(!h.horno && h.freidora && h.freidora.casilla === "G1");
-  assert.strictEqual(h.fregadero, r.fregadero, "las fijas, en el mismo sitio");
-  assert.deepStrictEqual(Locales.zonas(C, "hamburgueseria").decor.map((d) => d.id).sort(), ["barra", "refrescos"]);
+  assert.ok(!h.horno && h.freidora && h.freidora.casilla === "FR");
+  assert.deepStrictEqual([h.fregadero.x, h.fregadero.y, h.emplatado.huecos], [r.fregadero.x, r.fregadero.y, r.emplatado.huecos], "las fijas, en el mismo sitio");
+  assert.deepStrictEqual(Locales.zonas(C, "braseria").decor.map((d) => d.id), ["lenera"]);
+  // V2.3: cada local con su forma de cocina; las estaciones en casillas propias, con su sprite a medida
+  assert.deepStrictEqual([h.parrilla.w, h.parrilla.huecos.length, h.parrilla.sprite], [628, 3, "stations/hamburgueseria/parrilla.png"]);
+  assert.strictEqual(h.tabla.sprite, undefined, "la tabla va en una casilla normal: su sprite de siempre");
+  const b = Locales.zonas(C, "braseria").estaciones;
+  assert.ok(b.brasa.y > b.tabla.y && b.brasa.y < b.bol.y, "la brasa, en el centro");
+  assert.strictEqual(new Cocina(C).cargar({ local: "braseria", estaciones: ["brasa", "emplatado"] }) || true, true);
+  const kb = new Cocina(C); kb.cargar({ local: "braseria", estaciones: ["brasa", "emplatado"], ingredientes: ["chuleta"] });
+  assert.strictEqual(kb.huecos.brasa.length, 3, "la brasa del braserí tiene tres huecos");
   // sin sitio en su local, una estación no se abre (p. ej. un nivel del editor que mezcla locales)
   const k = new Cocina(C);
   k.cargar({ local: "casera", estaciones: ["tabla", "parrilla", "tostadora", "emplatado"], ingredientes: ["pan"] });

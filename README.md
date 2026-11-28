@@ -442,9 +442,10 @@ test/
   - [x] Tercer juego: 🍳 Tiny Chefs (cocina cooperativa multitáctil, 5 recetas, 6 niveles, cocina libre, utensilios, preparado para utensilios físicos) y piezas comunes en `public/lib/` (gestor de niveles y sintetizador).
   - [x] Tiny Chefs V2.1: sprites low-poly 2.5D de comida, platos, utensilios, estaciones, muebles, comensales (capas teñidas), efectos y fondos con una fábrica reproducible (`tools/tinychefs-assets/`).
   - [x] Tiny Chefs: tres recetas más (bocadillo, crep y crema de zanahoria) y el nivel 7, Merendero.
+  - [x] Tiny Chefs V2.3: una forma de cocina por local (línea de plancha en la hamburguesería, horno grande al fondo en la pizzería, la brasa en el centro del braserí), con sprites a medida que genera la fábrica.
   - [x] Tiny Chefs V2.2 (lo que no necesita la mesa): sprites en WebP (de 13 a 1,8 MB), 60 fps en 4K con gráfica, música con el carácter de cada local, comensales del lado derecho con su luz y un diario de partidas (`games/tinychefs/diario.html`) para ajustar los niveles tras la prueba en la mesa.
   - [x] Tiny Chefs: cuatro locales que cambian al subir de nivel (cocina casera, hamburguesería, pizzería, braserí) con su cocina, su aspecto y sus estaciones nuevas (tostadora, freidora, batidora, mesa de amasar, brasa), 16 recetas y 13 niveles.
-  - [ ] Tiny Chefs: probarlo en la pantalla de 24" con varios jugadores, utensilios físicos y más estaciones (detalle en «Propuestas pendientes» de su README).
+  - [ ] Tiny Chefs: probarlo en la pantalla de 24" con varios jugadores y ajustar con el diario (V2.2), más locales y retos (V2.4) y utensilios físicos (V3.0); ver «Hoja de ruta» en su README (detalle en «Propuestas pendientes» de su README).
   - [ ] Paper Ball: gráficos generados (bola, papelera, texturas, decoración, personajes-cera).
   - [ ] Probar Paper Ball Physics en la pantalla táctil de 24" y ajustar trazos y botones.
   - [ ] Girar fichas con el dedo (ahora solo con la rueda del ratón).

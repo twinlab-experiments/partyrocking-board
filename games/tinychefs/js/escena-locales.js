@@ -38,11 +38,12 @@
     },
 
     _e_amasar(ctx, z) {
-      this._bloque(ctx, z.x + 4, z.y + 70, z.w - 8, z.h - 70, 24, "#f1ece4", "#c9bfb2", 16);
+      const arriba = z.h > 230 ? 70 : 0;        // (en una casilla normal, la mesa ocupa toda la casilla)
+      this._bloque(ctx, z.x + 4, z.y + arriba, z.w - 8, z.h - arriba, 24, "#f1ece4", "#c9bfb2", 16);
       // harina espolvoreada y el rodillo apoyado arriba
       ctx.fillStyle = "rgba(255,255,255,0.75)";
-      for (let i = 0; i < 18; i++) { circulo(ctx, z.x + 40 + hash(i) * (z.w - 80), z.y + 100 + hash(i + 7) * (z.h - 150), 2 + hash(i + 3) * 4); ctx.fill(); }
-      this._rodillo(ctx, z.x + z.w / 2, z.y + 98, 0);
+      for (let i = 0; i < 18; i++) { circulo(ctx, z.x + 40 + hash(i) * (z.w - 80), z.y + arriba + 30 + hash(i + 7) * (z.h - arriba - 80), 2 + hash(i + 3) * 4); ctx.fill(); }
+      this._rodillo(ctx, z.x + z.w / 2, z.y + arriba + 28, 0);
     },
 
     _rodillo(ctx, x, y, giro) {
@@ -96,35 +97,13 @@
     },
 
     _d_lenera(ctx, z) {            // braserí: leña apilada
-      this._bloque(ctx, z.x + 10, z.y + 80, z.w - 20, z.h - 80, 20, "#8a817a", "#5f5852", 14);
-      for (let f = 0; f < 4; f++) for (let c = 0; c < 6 - (f % 2); c++) {
+      this._bloque(ctx, z.x + 6, z.y + 40, z.w - 12, z.h - 40, 18, "#8a817a", "#5f5852", 14);
+      for (let f = 0; f < 3; f++) for (let c = 0; c < 6 - (f % 2); c++) {
         const x = z.x + 50 + c * 36 + (f % 2) * 18, y = z.y + z.h - 70 - f * 30;
         ctx.fillStyle = "#7a4a26"; circulo(ctx, x, y, 16); ctx.fill();
         ctx.fillStyle = "#d9a66a"; circulo(ctx, x, y, 11); ctx.fill();
         ctx.strokeStyle = "rgba(122,74,38,0.6)"; ctx.lineWidth = 1.5; circulo(ctx, x, y, 6); ctx.stroke();
       }
-    },
-
-    _d_refrescos(ctx, z) {         // hamburguesería: máquina de refrescos
-      this._acero(ctx, z.x, z.y, z.w, z.h);
-      ctx.fillStyle = "#d93a3a"; rr(ctx, z.x + 40, z.y + 20, z.w - 80, 90, 14); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.3)"; rr(ctx, z.x + 52, z.y + 28, z.w - 104, 14, 7); ctx.fill();
-      for (let k = 0; k < 3; k++) {
-        const x = z.x + 90 + k * 56;
-        ctx.fillStyle = ["#f2b632", "#8a4a2a", "#76c043"][k]; rr(ctx, x - 16, z.y + 60, 32, 36, 6); ctx.fill();
-        ctx.fillStyle = "#e9eef2"; rr(ctx, x - 14, z.y + 120, 28, 36, 5); ctx.fill();
-      }
-    },
-
-    _d_barra(ctx, z) {             // hamburguesería: barra con salsas y servilletas
-      this._madera(ctx, z.x, z.y, z.w, z.h);
-      const y = z.y + 80;
-      for (const [dx, c] of [[60, "#e0322a"], [100, "#ffcf2e"]]) {
-        ctx.fillStyle = c; rr(ctx, z.x + dx - 13, y - 10, 26, 54, 9); ctx.fill();
-        ctx.fillStyle = "#fff"; rr(ctx, z.x + dx - 5, y - 24, 10, 16, 3); ctx.fill();
-      }
-      ctx.fillStyle = "#c9d0d6"; rr(ctx, z.x + 160, y, 80, 46, 8); ctx.fill();
-      ctx.fillStyle = "#fff"; for (let k = 0; k < 5; k++) { rr(ctx, z.x + 168 + k * 13, y - 14, 10, 30, 2); ctx.fill(); }
     },
 
     // ---------------------------------------------------------------- lo que se mueve en cada fotograma

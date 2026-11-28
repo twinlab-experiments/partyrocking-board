@@ -113,7 +113,8 @@
         const gb = ctx.createLinearGradient(0, z.y + 80, 0, z.y + z.h - 44);
         gb.addColorStop(0, algo ? "#7a2a12" : "#3a2e2a"); gb.addColorStop(1, algo ? "#c2471a" : "#2a2420");
         ctx.fillStyle = gb; rr(ctx, z.x + 30, z.y + 82, z.w - 60, z.h - 132, 10); ctx.fill();
-        if (algo) for (let i = 0; i < 12; i++) { ctx.fillStyle = `rgba(255,${120 + ((t * 3 + i) % 1) * 100 | 0},40,${0.35 + 0.3 * Math.sin(t * 5 + i)})`; circulo(ctx, z.x + 50 + (i % 6) * 44, z.y + 110 + Math.floor(i / 6) * 60, 9); ctx.fill(); }
+        const cols = Math.floor((z.w - 80) / 44) + 1;      // (las brasas llenan la parrilla, sea del ancho que sea)
+        if (algo) for (let i = 0; i < cols * 2; i++) { ctx.fillStyle = `rgba(255,${120 + ((t * 3 + i) % 1) * 100 | 0},40,${0.35 + 0.3 * Math.sin(t * 5 + i)})`; circulo(ctx, z.x + 50 + (i % cols) * 44, z.y + 110 + Math.floor(i / cols) * 60, 9); ctx.fill(); }
         ctx.strokeStyle = "#1a1c20"; ctx.lineWidth = 7; ctx.lineCap = "round";
         for (let x = z.x + 44; x < z.x + z.w - 36; x += 26) { ctx.beginPath(); ctx.moveTo(x, z.y + 86); ctx.lineTo(x, z.y + z.h - 52); ctx.stroke(); }
         ctx.strokeStyle = "#4a4e56"; ctx.lineWidth = 3;

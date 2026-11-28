@@ -1,6 +1,6 @@
 # Tiny Chefs: inventario de gráficos
 
-Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites 3D low-poly renderizados** (150 imágenes en `assets/`, con lo propio de cada local). Los genera la fábrica de [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md): modelos de Kenney (CC0) y modelos propios hechos por código en Blender, con el mismo estilo de luz, cámara y materiales. Se siguen dibujando por código la interfaz, los suelos (mosaicos planos) y las caras de los comensales (para que conserven sus gestos).
+Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites 3D low-poly renderizados** (153 imágenes en `assets/`, con lo propio de cada local). Los genera la fábrica de [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md): modelos de Kenney (CC0) y modelos propios hechos por código en Blender, con el mismo estilo de luz, cámara y materiales. Se siguen dibujando por código la interfaz, los suelos (mosaicos planos) y las caras de los comensales (para que conserven sus gestos).
 
 **Siempre queda el dibujo por código.** `js/sprites.js` solo pide las imágenes que están en `assets/manifest.json`. Si una falta, no carga o se abre el juego con `?sprites=0`, cada cosa se dibuja como antes, con la misma lógica y las mismas zonas.
 
@@ -32,8 +32,9 @@ Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los mueble
 | Efectos | `effects/` | nube-1…3 (vapor y humo, teñidas), llama (fogón), fuego (horno), corazon, destello (chispas, teñido) | Piezas sueltas: el juego las anima como antes (posición, tamaño, giro, parpadeo y opacidad), sin hojas de fotogramas. El confeti y los trocitos siguen siendo dibujo. |
 | Fondos y detalles | `backgrounds/` | pared (tablas, listón y toldo de rayas), planta, pizarra | Fondo en caché. La tiza de la pizarra la pinta el juego. |
 | Locales | `backgrounds/<local>/pared.png`, `furniture/<local>/mesa.png` | casera, hamburgueseria, pizzeria, braseria (el restaurante usa los de arriba) | La pared con su toldo (o vigas) y las mesas de cada local (`TCEscena._rutaLocal`). Si falta alguno, se dibuja por código con los colores del `tema` de `locales.js`. |
-| Decoraciones | `furniture/` | alacena, lenera, refrescos, barra | Las casillas de la cocina que un local no usa (mismo tamaño que su casilla). |
+| Decoraciones | `furniture/` | alacena (casilla grande, casera), lenera (casilla normal, braserí) | Las casillas de la cocina que un local no usa (mismo tamaño que su casilla). |
 | Estaciones de los locales | `stations/`, a la medida de su casilla | tostadora, freidora, batidora, amasar, brasa | Lo que se mueve (el pan, las cestas, el vaso, el rodillo, las brasas y la rejilla) lo pinta el juego encima. |
+| Estaciones a medida (V2.3) | `stations/<local>/<estación>.png`, a la medida de su casilla propia | hamburgueseria/parrilla (larga) y freidora (alta), pizzeria/horno (grande) y amasar, braseria/brasa (ancha) | Las de una casilla propia de un local (`locales.js`). La fábrica las genera sola a partir de las casillas del local. |
 
 ## Licencias
 

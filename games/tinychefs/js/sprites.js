@@ -45,7 +45,11 @@
 
   // Dibuja el sprite de una estación sobre su rectángulo `z` (si lo hay). `huecos`: los que tiene
   // ahora (con la cocina ampliada puede haber un sprite propio, <estación>-<huecos>.png).
+  // Si la estación tiene una forma propia en su local (z.sprite), solo vale su sprite a medida: si
+  // no lo hay, se dibuja por código (el de siempre mediría otra cosa).
   function estacion(ctx, id, z, huecos) {
+    if (z.sprite && z.id === id) return enRect(ctx, z.sprite, z);
+    if (z.propia && z.id === id) return false;
     return enRect(ctx, (huecos && imagen(`stations/${id}-${huecos}.png`)) ? `stations/${id}-${huecos}.png` : `stations/${id}.png`, z);
   }
 

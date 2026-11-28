@@ -220,8 +220,8 @@
     _e_parrilla(ctx, z) {
       // campana
       ctx.fillStyle = "#b9c1c8"; ctx.beginPath(); ctx.moveTo(z.x + 60, z.y - 16); ctx.lineTo(z.x + z.w - 60, z.y - 16); ctx.lineTo(z.x + z.w - 20, z.y + 44); ctx.lineTo(z.x + 20, z.y + 44); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = "#d5dbe0"; rr(ctx, z.x + 104, z.y - 112, 96, 100, 6); ctx.fill();
-      ctx.fillStyle = "#9aa3ab"; for (let k = 0; k < 4; k++) rr(ctx, z.x + 80 + k * 40, z.y + 10, 24, 6, 3), ctx.fill();
+      ctx.fillStyle = "#d5dbe0"; rr(ctx, z.x + z.w / 2 - 48, z.y - 112, 96, 100, 6); ctx.fill();
+      ctx.fillStyle = "#9aa3ab"; for (let k = 0, n = Math.floor((z.w - 120) / 40); k < n; k++) rr(ctx, z.x + 70 + k * 40, z.y + 10, 24, 6, 3), ctx.fill();
       this._acero(ctx, z.x + 4, z.y + 56, z.w - 8, z.h - 56, 26);
       ctx.fillStyle = "#2a2d33"; rr(ctx, z.x + 24, z.y + 76, z.w - 48, z.h - 120, 12); ctx.fill();
     },

@@ -24,6 +24,8 @@ def _geometria():
           "for(const[id,f]of Object.entries(C.formas)){const c=Object.values(C.casillas).find(k=>k.clase===f.clase);"
           "o[id]=[[c.x,c.y,c.w,c.h],f.huecos.map(([dx,dy])=>[c.x+dx,c.y+dy])]}"
           "for(const id of['fregadero','encimera','emplatado','papelera']){const z=C.zonas.estaciones[id];o[id]=[[z.x,z.y,z.w,z.h],z.huecos]}"
+          "const L=require(process.argv[1].replace('config.js','locales.js'));"
+          "for(const l of Object.keys(L.LOCALES))for(const z of Object.values(L.zonas(C,l).estaciones))if(z.propia)o[l+'/'+z.id]=[[z.x,z.y,z.w,z.h],z.huecos];"
           "console.log(JSON.stringify(o))")
     r = subprocess.run(["node", "-e", js, os.path.abspath(cfg)], capture_output=True, text=True, check=True)
     return {k: (tuple(v[0]), [tuple(h) for h in v[1]]) for k, v in json.loads(r.stdout).items()}
@@ -304,7 +306,16 @@ def horno():
     # la cúpula de ladrillo, detrás de la repisa
     cx = x + w / 2
     yb = enc.Y(y + 158, tapa)
-    r = (w - 40) * E.K / 2
+    r = min((w - 40) * E.K / 2, 1.5)
+    if w > 400:          # el horno grande (pizzería): leña apilada a los dos lados de la cúpula
+        corteza = E.material_nodos("corteza_h", "#7a4a26", vetas=("#5e381c", 0.5, 0.7), escala_vetas=6.0, rugosidad=0.9)
+        for lado in (-1, 1):
+            for fila in range(3):
+                for c in range(3 - fila):
+                    px, py, pz = enc.en_tapa(cx + lado * (w / 2 - 70 - c * 34 - fila * 17), y + 200, tapa)
+                    t = E.cilindro("tronco", 0.15, 0.7, pos=(0, 0, 0), mat=corteza, lados=12, biselado=0.03)
+                    t.rotation_euler[0] = math.radians(90)
+                    t.location = (px, py + 0.3, pz + 0.15 + fila * 0.27)
     E.bpy.ops.mesh.primitive_uv_sphere_add(segments=64, ring_count=32, radius=1.0, location=(enc.X(cx), yb + r * 0.35, tapa))
     cupula = E.bpy.context.active_object
     cupula.scale = (r, r * 0.75, r * 0.95)
@@ -408,14 +419,15 @@ def amasar():
     enc = E.Encuadre(rect)
     M = materiales()
     x, y, w, h = rect
-    _, tapa = enc.bloque("mesa", x + 4, y + 70, x + w - 4, y + h, 24, M["marmol"], 0.05)
+    arriba_mesa = 70 if h > 230 else 0
+    _, tapa = enc.bloque("mesa", x + 4, y + arriba_mesa, x + w - 4, y + h, 24, M["marmol"], 0.05)
     random.seed(4)
     harina = E.material("harina_m", "#ffffff", 0.9)
     for _ in range(26):
-        px, py, pz = enc.en_tapa(x + 40 + random.random() * (w - 80), y + 100 + random.random() * (h - 150), tapa)
+        px, py, pz = enc.en_tapa(x + 40 + random.random() * (w - 80), y + arriba_mesa + 30 + random.random() * (h - arriba_mesa - 80), tapa)
         E.esfera("harina", random.uniform(0.02, 0.05), (px, py, pz), harina, escala=(1, 1, 0.25), sub=1)
     # el rodillo, apoyado al fondo
-    rx, ry, rz = enc.en_tapa(x + w / 2, y + 98, tapa)
+    rx, ry, rz = enc.en_tapa(x + w / 2, y + arriba_mesa + 28, tapa)
     madera = E.material_nodos("rodillo", "#f0c890", vetas=("#d9a466", 0.5, 0.75), escala_vetas=5.0, rugosidad=0.5)
     r = E.cilindro("rodillo", 0.12, 1.32, pos=(0, 0, 0), mat=madera, lados=24, biselado=0.03)
     r.rotation_euler[1] = math.radians(90)
@@ -433,7 +445,8 @@ def brasa():
     enc = E.Encuadre(rect, arriba=80)
     M = materiales()
     x, y, w, h = rect
-    enc.bloque("chimenea", x + 70, y - 40, x + w - 70, y + 50, 70, M["ladrillo"], 0.03)
+    ch = min(w - 140, 150)
+    enc.bloque("chimenea", x + w / 2 - ch / 2, y - 40, x + w / 2 + ch / 2, y + 50, 70, M["ladrillo"], 0.03)
     _, tapa = enc.bloque("base", x + 4, y + 60, x + w - 4, y + h, 28, M["piedra"], 0.05)
     enc.bloque("hoyo", x + 20, y + 86, x + w - 20, y + h - 54, 2, M["negro"], 0.03, base=tapa - 0.01)
     enc.camara()
@@ -450,3 +463,34 @@ def batidora():
     E.caja("base", (92 * E.K, 0.5, 0.32), (bx, by, tapa + 0.16), E.material("base_b", "#3c4148", 0.45), biselado=0.08)
     E.cilindro("boton", 0.07, 0.03, pos=(bx, by - 0.26, tapa + 0.14), mat=E.material("boton_b", "#e04848", 0.4), lados=16, biselado=0.01).rotation_euler[0] = math.radians(90)
     enc.camara()
+
+
+# ---------------------------------------------------------------- a medida de cada local (V2.3)
+#
+# Las estaciones que un local pone en una casilla propia (locales.js: la parrilla larga de la
+# hamburguesería, el horno grande de la pizzería, la brasa del centro del braserí…) tienen su
+# sprite a su medida: stations/<local>/<estación>.png. Se montan con la misma función que la de
+# siempre, con su rectángulo y sus huecos (y el mismo margen de arriba).
+
+def _a_medida():
+    import registro as REG
+    for clave, (rect, huecos) in list(ZONAS.items()):
+        if "/" not in clave:
+            continue
+        local, id_ = clave.split("/")
+        base = next(r for r in REG.RECURSOS if r["id"] == f"estaciones/{id_}")
+        arriba = base["tam"][1] // 2 - ZONAS[id_][0][3] - E.MARGEN
+        _, _, w, h = rect
+
+        def montar(id_=id_, clave=clave, fn=base["montar"]):
+            viejo = ZONAS[id_]
+            ZONAS[id_] = ZONAS[clave]
+            try:
+                fn()
+            finally:
+                ZONAS[id_] = viejo
+        recurso(f"estaciones/{clave}", f"stations/{clave}.png", ((w + 2 * E.MARGEN) * 2, (h + arriba + E.MARGEN) * 2), "procedural",
+                notas=f"{id_} a la medida de su casilla en el local {local}")(montar)
+
+
+_a_medida()

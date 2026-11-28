@@ -58,17 +58,19 @@ Puntos al servir: los de la receta (20 a 45), +5 por extra, +5 si está sazonado
 
 ### Locales
 
-El escenario cambia al subir de nivel: cada local tiene su cocina (qué estación va en cada casilla), su aspecto (suelo, pared y toldo, comedor, mesas y despensa) y sus estaciones nuevas. Al entrar en otro local sale su cartel («🍔 Hamburguesería»). Todo está en `js/locales.js` (datos).
+El escenario cambia al subir de nivel: cada local tiene **su forma de cocina** (V2.3), su aspecto (suelo, pared y toldo, comedor, mesas y despensa) y sus estaciones nuevas. Al entrar en otro local sale su cartel («🍔 Hamburguesería»). Todo está en `js/locales.js` (datos).
 
-| Local | Aspecto | Casillas G1 · G2 · N1 · N2 · N3 · N4 | Estaciones nuevas |
+| Local | Forma de la cocina | Aspecto | Estaciones nuevas |
 |---|---|---|---|
-| 🏠 Cocina casera | azulejos con cenefa azul, mantel de cuadros azules | tostadora · *alacena* · tabla · bol · sartén · olla | **tostadora** (cuece sola; el pan salta al tostarse) |
-| 🍔 Hamburguesería | diner: azulejos rojos, suelo a cuadros, mesas rojas con banquetas | freidora · parrilla · tabla · batidora · *refrescos* · *barra* | **freidora** (cuece sola; un toque sacude la cesta) y **batidora** (mantener) |
-| 🍕 Pizzería | ladrillo, toldo tricolor, manteles de cuadros rojos | horno · mesa de amasar · tabla · bol · sartén · olla | **mesa de amasar** (toques: estira la masa con el rodillo) |
-| 🔥 Braserí | piedra, vigas con ristras de ajos, madera oscura y velas | brasa · *leñera* · tabla · bol · sartén · olla | **brasa** (dos huecos, vuelta a mitad y «al punto») |
-| 🍽️ Restaurante | el de siempre | horno · parrilla · tabla · bol · sartén · olla | — |
+| 🏠 Cocina casera | la de casa: tostadora y *alacena* arriba; tabla y bol; sartén y olla | azulejos con cenefa azul, mantel de cuadros azules | **tostadora** (cuece sola; el pan salta al tostarse) |
+| 🍔 Hamburguesería | **línea de plancha**: la parrilla a lo ancho del fondo (3 huecos); la freidora alta (dos cestas) a un lado; tabla y batidora al otro | diner: azulejos rojos, suelo a cuadros, mesas rojas con banquetas | **freidora** (cuece sola; un toque sacude la cesta) y **batidora** (mantener) |
+| 🍕 Pizzería | **horno grande al fondo**, a lo ancho y con leña a los lados; debajo, tabla, bol, mesa de amasar y olla | ladrillo, toldo tricolor, manteles de cuadros rojos | **mesa de amasar** (toques: estira la masa con el rodillo) |
+| 🔥 Braserí | **la brasa en el centro**, a lo ancho (3 huecos); delante, tabla y olla; detrás, bol y la *leñera* | piedra, vigas con ristras de ajos, madera oscura y velas | **brasa** (vuelta a mitad y «al punto») |
+| 🍽️ Restaurante | la de siempre: horno y parrilla; tabla y bol; sartén y olla | el original | — |
 
-(*en cursiva*: decoraciones de las casillas que el local no usa.)
+(*en cursiva*: decoraciones.) El fregadero, la encimera, el emplatado, la papelera, la despensa y el comedor están siempre en el mismo sitio, así que la cocina ampliada (3 y 4 jugadores) y el modo de dos lados funcionan igual en todos los locales.
+
+**Cómo se define una forma de cocina:** un local puede traer sus `casillas` (rectángulos de cualquier tamaño dentro de la zona de la cocina), las `formas` de las estaciones que no van en una casilla de su clase (dónde van sus huecos) y cuántos `huecos` tiene cada una. `TCLocales.validar` comprueba que nada se pisa ni se sale y que los huecos caen dentro, y `npm test` lo ejecuta. Las estaciones en una casilla propia tienen su sprite a medida (`stations/<local>/<estación>.png`), que la fábrica genera sola; si falta, se dibujan por código, nunca con el sprite de otro tamaño.
 
 ### Niveles
 
@@ -254,12 +256,22 @@ Lo que no se puede comprobar sin la mesa: si los tamaños se leen bien desde cad
    - si se queman mucho las cosas en una estación, su `quemar`; si se tiran o se equivocan mucho de plato, mirar si los dibujos de los pedidos se reconocen.
 5. **Observar** (esto no lo apunta el diario): si alguien no llega a la despensa o al comedor desde su lado, si el modo de dos lados basta, si se pisan las manos en alguna estación (entonces, la cocina ampliada o más huecos con `huecos` en el nivel), los fps (la calidad adaptativa se nota si se ve algo borroso) y el volumen.
 
-## Propuestas pendientes
+## Hoja de ruta
 
-- Probarlo en la pantalla de 24" con varios jugadores siguiendo [Probar en la mesa](#probar-en-la-mesa), y ajustar con el diario.
+Hecho: **V2.1** (sprites low-poly con la fábrica), los cuatro **locales** con sus estaciones, recetas y niveles, **V2.2** (lo que no necesita la mesa: WebP, 4K, música por local, la luz de los comensales y el diario) y **V2.3** (una forma de cocina por local).
+
+**V2.2, lo que falta (en la mesa de verdad):**
+- Probarlo en la pantalla de 24" con 1 a 4 jugadores siguiendo [Probar en la mesa](#probar-en-la-mesa), y ajustar estrellas, paciencia, llegadas y tiempos de cada estación con lo que diga el diario.
+- Comprobar las formas de cocina de la V2.3 desde cada lado de la mesa: si la parrilla larga o la brasa del centro se alcanzan bien, y si conviene más huecos (`huecos` del local o del nivel).
+
+**V2.4, más contenido:**
+- Locales nuevos con la misma receta (estaciones en casillas, una forma de cocina, un tema y tres niveles): una **cafetería** (cafetera, horno de bollería, zumos) o un **bar de sushi** (esterilla para enrollar, arrocera, tabla de pescado).
+- Retos: un día de mucha gente, recetas sorpresa, un menú del día que hay que completar.
+- Voces de los comensales y un ambiente de fondo por local (la freidora, el murmullo del comedor, la leña).
+- Llamas y vapor animados por fotogramas (ahora son piezas fijas animadas).
 - Si hace falta, sprites de la interfaz y de los suelos con la misma fábrica (`ASSETS.md`, «Pendientes»).
-- Fabricar los utensilios físicos y completar su `MAPA`.
-- **Opción C de los locales:** una distribución propia en cada local (la hamburguesería como una barra larga, la braserí con la brasa en el centro). Obliga a revisar las zonas táctiles, el modo de dos lados y la cocina ampliada en cada uno.
-- Más locales (cafetería, sushi) con la misma receta: estaciones nuevas en las casillas y un tema.
-- Voces de los comensales y un ambiente de fondo por local (la freidora, el murmullo del comedor).
-- Animación por fotogramas de las llamas y el vapor (ahora son piezas fijas animadas).
+- Extras sobre el plato colocados según lo que lleve (ahora van en sitios fijos).
+
+**V3.0, fase 2 (utensilios físicos):**
+- Fabricar los utensilios físicos (cuchillo, batidor, espátula, cuchara, molinillo, esponja), completar su `MAPA` en `js/utensilios-mesa.js` y calibrarlos con el detector en la mesa. La entrada ya está preparada: van por las mismas operaciones semánticas que los dedos.
+

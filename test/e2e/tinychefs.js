@@ -201,6 +201,8 @@ prueba("locales: cartel del local, patatas en la freidora (hamburguesería) y ch
   await h.abrir(base, "?nivel=patatas");
   assert.match(await page.evaluate(() => tinychefs.escena.anuncio && tinychefs.escena.anuncio.texto), /Hamburguesería/);
   assert.ok(await page.evaluate(() => !!tinychefs.escena.Z.estaciones.freidora && !tinychefs.escena.Z.estaciones.horno));
+  // V2.3: la línea de plancha (la parrilla a lo ancho del fondo, con tres huecos) y la freidora alta
+  assert.deepStrictEqual(await page.evaluate(() => { const z = tinychefs.escena.Z.estaciones; return [z.parrilla.w, z.parrilla.huecos.length, z.freidora.h]; }), [628, 3, 452]);
   await h.arrastrar(await h.celda("patata"), await h.H("tabla"));
   await h.tocar(await h.H("tabla"), 4);
   await h.arrastrar(await h.H("tabla"), await h.H("freidora"));
