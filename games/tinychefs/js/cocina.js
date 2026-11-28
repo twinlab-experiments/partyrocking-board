@@ -31,9 +31,9 @@
 //   quemado ({est, i, item}), plato ({i, plato, receta}), tirado ({item|plato}), fregado,
 //   montaje ({est, item}), volteado ({est, i}), salteado ({est, i}), rechazo ({motivo})
 (function (raiz, fabrica) {
-  if (typeof module === "object" && module.exports) module.exports = fabrica(require("./config.js"), require("./recetas.js"));
-  else raiz.TCCocina = fabrica(raiz.TCConfig, raiz.TCRecetas);
-})(typeof self !== "undefined" ? self : this, function (C, R) {
+  if (typeof module === "object" && module.exports) module.exports = fabrica(require("./config.js"), require("./recetas.js"), require("./locales.js"));
+  else raiz.TCCocina = fabrica(raiz.TCConfig, raiz.TCRecetas, raiz.TCLocales);
+})(typeof self !== "undefined" ? self : this, function (C, R, L) {
   "use strict";
 
   class Cocina {
@@ -51,7 +51,9 @@
     cargar(nivel) {
       const C = this.C;
       this.nivel = nivel;
-      this.activas = new Set(nivel.estaciones || Object.keys(C.estaciones));
+      // (solo las que hay en el local del nivel: cada local tiene las suyas)
+      const enLocal = L ? new Set(L.estaciones(L.de(nivel))) : null;
+      this.activas = new Set((nivel.estaciones || Object.keys(C.estaciones)).filter((e) => !enLocal || enLocal.has(e)));
       this.ingredientes = new Set(nivel.ingredientes || R.despensa());
       this.recetas = nivel.recetas || Object.keys(R.RECETAS);
       this.quemar = !!nivel.quemar;
@@ -109,6 +111,9 @@
         const a = this.item(origen.est, origen.i);
         if (!a || a.agarrado || origen.est === "emplatado") return null;
         a.agarrado = quien;
+        // la brasa: si se saca a tiempo, está «al punto» (y vale más en el plato)
+        const def = this.C.estaciones[origen.est];
+        if (def.punto && a.hecho === origen.est) a.punto = a.listo <= def.punto;
         ag = { clase: "item", item: a, origen };
       } else if (origen.tipo === "montaje") {
         if (!this.montaje.length || this.montajeAgarrado) return null;
@@ -242,7 +247,7 @@
       return i !== undefined && i >= 0 && i < n ? [i, ...orden.filter((k) => k !== i)] : orden;
     }
 
-    _limpio(a) { const o = { ing: a.ing, estado: a.estado }; if (a.partes) o.partes = [...a.partes]; if (a.antes) o.antes = a.antes; return o; }
+    _limpio(a) { const o = { ing: a.ing, estado: a.estado }; if (a.partes) o.partes = [...a.partes]; if (a.antes) o.antes = a.antes; if (a.punto) o.punto = true; return o; }
 
     _poner(est, i, a, objetivo = null) {
       const nuevo = a.id ? a : { ...this._limpio(a), id: this.siguienteId++ };
@@ -363,7 +368,7 @@
       const manos = (est) => [...this.acciones.values()].filter((a) => a.est === est && a.utensilio !== "molinillo").length;
       const S = this.C.estaciones;
 
-      for (const est of ["bol"]) {
+      for (const est of Object.keys(S).filter((e) => S[e].accion === "mantener")) {
         const n = manos(est);
         if (!n) continue;
         this.huecos[est].forEach((a, k) => {
@@ -383,8 +388,8 @@
         }
       }
 
-      // cocciones (sartén, olla, parrilla, horno): avanzan solas
-      for (const est of ["sarten", "olla", "parrilla", "horno"]) {
+      // cocciones (sartén, olla, parrilla, horno, tostadora, freidora, brasa): avanzan solas
+      for (const est of Object.keys(S).filter((e) => S[e].accion === "coccion" || S[e].accion === "montaje")) {
         if (!this.activa(est)) continue;
         const def = S[est], factor = def.remover && manos(est) ? def.remover : 1;
         this.huecos[est].forEach((a, k) => {

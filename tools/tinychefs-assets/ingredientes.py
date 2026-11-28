@@ -545,3 +545,196 @@ def pan():
         s = E.esfera("sesamo", 0.028, (math.cos(a) * r, math.sin(a) * r, z - 0.005), sesamo, escala=(1.0, 0.55, 0.45))
         s.rotation_euler[2] = random.uniform(0, math.pi)
     encuadrar([base], alto=0.1)
+
+
+# ---------------------------------------------------------------- merendero: crema y crep
+
+@recurso("ingredientes/zanahoria-hervido", ruta("zanahoria", "hervido"), TAM, "procedural", notas="rodajas hervidas, más claras y brillantes")
+def zanahoria_hervida():
+    objs = []
+    for k, (x, y) in enumerate([(-0.2, 0.1), (0.16, 0.16), (0.0, -0.1), (0.24, -0.14), (-0.22, -0.16)]):
+        o = E.cilindro("rodaja", 0.14, 0.07, pos=(x, y, k * 0.01), mat=E.material("zanahoria_h", "#f7a052", 0.25), lados=24, biselado=0.025)
+        E.cilindro("centro", 0.07, 0.072, pos=(x, y, k * 0.01 + 0.001), mat=E.material("zanahoria_hc", "#ffc88a", 0.25), lados=20, biselado=0.012)
+        objs.append(o)
+    encuadrar(objs, alto=0.05)
+
+
+@recurso("ingredientes/zanahoria-batido", ruta("zanahoria", "batido"), TAM, "procedural", notas="crema de zanahoria en un cuenquito")
+def crema():
+    c = cuenco()
+    liquido(0.37, 0.17, "#ec7d22", "crema")
+    encuadrar([c], alto=0.1)
+
+
+@recurso("ingredientes/harina-cocinado", ruta("harina", "cocinado"), TAM, "procedural", notas="crep dorado")
+def crep():
+    o = E.cilindro("crep", 0.5, 0.04, mat=E.material_nodos("crep", "#e9ae5c", vetas=("#a8631f", 0.6, 0.7), escala_vetas=9.0, rugosidad=0.6, relieve=0.1), lados=48, biselado=0.02)
+    o.scale = (1.0, 0.92, 1.0)
+    E.al_suelo(o)
+    encuadrar([o], alto=0.02)
+
+
+# ---------------------------------------------------------------- locales: ingredientes nuevos
+
+def patata_cruda(nombre="patata"):
+    random.seed(4)
+    o = E.esfera(nombre, 0.4, (0, 0, 0), E.material_nodos("patata", "#c9a064", vetas=("#a37a42", 0.55, 0.7), escala_vetas=6.0, rugosidad=0.8, relieve=0.25), escala=(1.0, 0.78, 0.68), sub=3)
+    for v in o.data.vertices:         # un poco irregular
+        f = 1 + random.uniform(-0.05, 0.05)
+        v.co *= f
+    E.redondear(o, 1)
+    E.al_suelo(o)
+    return o
+
+
+@recurso("ingredientes/patata", ruta("patata"), TAM, "procedural", notas="patata con su piel")
+def patata():
+    encuadrar([patata_cruda()], alto=0.12)
+
+
+def bastones(color, oscuro, n=10, semilla=8, nombre="baston"):
+    random.seed(semilla)
+    mat = E.material_nodos(nombre, color, vetas=(oscuro, 0.6, 0.75), escala_vetas=8.0, rugosidad=0.6)
+    objs = []
+    for k in range(n):
+        o = E.caja(nombre, (0.09, 0.42, 0.09), (random.uniform(-0.28, 0.28), random.uniform(-0.18, 0.18), 0.05 + (k % 3) * 0.06), mat, biselado=0.025)
+        o.rotation_euler = (math.radians(random.uniform(-12, 12)), 0, math.radians(random.uniform(-70, 70)))
+        objs.append(o)
+    return objs
+
+
+@recurso("ingredientes/patata-cortado", ruta("patata", "cortado"), TAM, "procedural", notas="bastones de patata cruda")
+def patata_cortada():
+    encuadrar(bastones("#f4e6bd", "#e2cf98"), alto=0.06)
+
+
+@recurso("ingredientes/patata-frito", ruta("patata", "frito"), TAM, "procedural", notas="patatas fritas doradas")
+def patata_frita():
+    encuadrar(bastones("#f6c24e", "#d99a22", semilla=9), alto=0.06)
+
+
+@recurso("ingredientes/patata-asado", ruta("patata", "asado"), TAM, "procedural", notas="media patata asada")
+def patata_asada():
+    o = patata_cruda("patata_asada")
+    E.colorear(o, tono="#9a6a38")
+    E.bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 0.62))
+    corte = E.bpy.context.active_object
+    corte.scale = (2, 2, 1)
+    corte.hide_render = True
+    m = o.modifiers.new("mitad", "BOOLEAN")
+    m.object = corte
+    m.operation = "DIFFERENCE"
+    E.cilindro("carne", 0.34, 0.02, pos=(0, 0, 0.115), mat=E.material_nodos("patata_dentro", "#f6dc8e", vetas=("#d9a050", 0.6, 0.72), escala_vetas=7.0, rugosidad=0.5), lados=40, biselado=0.01).scale = (1.0, 0.74, 1)
+    for x in (-0.12, 0.04, 0.2):
+        E.caja("marca", (0.03, 0.4, 0.01), (x, 0, 0.14), E.material("marca", "#6a3a16", 0.8), biselado=0.004).rotation_euler[2] = math.radians(25)
+    encuadrar([o], alto=0.08)
+
+
+@recurso("ingredientes/fresa", ruta("fresa"), TAM, "kenney:strawberry", notas="tumbada")
+def fresa():
+    encuadrar([kenney_a("strawberry", 0.62, rot_x=70, rot_z=-30)], alto=0.12)
+
+
+def rosa(h, s, v):                     # el refresco morado de Kenney → batido de fresa
+    if 240 < h < 320 and s > 0.3:
+        return (345, s * 0.55, min(1, v * 1.15))
+
+
+@recurso("ingredientes/fresa-batido", ruta("fresa", "batido"), TAM, "kenney:soda-glass", notas="vaso de batido rosa")
+def fresa_batido():
+    encuadrar([kenney_a("soda-glass", 0.62, color=rosa)], alto=0.25)
+
+
+@recurso("ingredientes/platano", ruta("platano"), TAM, "kenney:banana", notas="tumbado")
+def platano():
+    encuadrar([kenney_a("banana", 0.72, rot_z=-55)], alto=0.08)
+
+
+@recurso("ingredientes/platano-cortado", ruta("platano", "cortado"), TAM, "procedural", notas="rodajas")
+def platano_cortado():
+    objs = []
+    for k, (x, y) in enumerate([(-0.18, 0.1), (0.14, 0.14), (0.0, -0.1), (0.22, -0.12)]):
+        objs.append(E.cilindro("rodaja", 0.13, 0.06, pos=(x, y, k * 0.01), mat=E.material("platano_r", "#fbf1c8", 0.5), lados=24, biselado=0.02))
+        E.cilindro("piel", 0.135, 0.058, pos=(x, y, k * 0.01 - 0.001), mat=E.material("platano_p", "#f2cf3a", 0.5), lados=24, biselado=0.0)
+    encuadrar(objs, alto=0.04)
+
+
+@recurso("ingredientes/salchicha", ruta("salchicha"), TAM, "kenney:hot-dog-raw")
+def salchicha():
+    encuadrar([kenney_a("hot-dog-raw", 0.8, rot_z=-25)], alto=0.05)
+
+
+@recurso("ingredientes/salchicha-asado", ruta("salchicha", "asado"), TAM, "kenney:hot-dog-raw", notas="tostada, con marcas")
+def salchicha_asada():
+    o = kenney_a("hot-dog-raw", 0.8, rot_z=-25)
+    E.colorear(o, tono="#b0603a")
+    encuadrar([o], alto=0.05)
+
+
+@recurso("ingredientes/chuleta", ruta("chuleta"), TAM, "kenney:meat-raw")
+def chuleta():
+    encuadrar([kenney_a("meat-raw", 0.86, rot_z=-20)], alto=0.04)
+
+
+@recurso("ingredientes/chuleta-asado", ruta("chuleta", "asado"), TAM, "kenney:meat-cooked")
+def chuleta_asada():
+    encuadrar([kenney_a("meat-cooked", 0.86, rot_z=-20)], alto=0.04)
+
+
+def pez(color=None, tono=None):
+    o = kenney_a("fish", 0.86, rot_y=90, rot_z=-80, color=color)
+    if tono:
+        E.colorear(o, tono=tono)
+    return o
+
+
+@recurso("ingredientes/pescado", ruta("pescado"), TAM, "kenney:fish", notas="tumbado de lado")
+def pescado():
+    encuadrar([pez()], alto=0.06)
+
+
+@recurso("ingredientes/pescado-asado", ruta("pescado", "asado"), TAM, "kenney:fish", notas="dorado a la brasa, con marcas")
+def pescado_asado():
+    encuadrar([pez(tono="#f0b878")], alto=0.06)
+
+
+@recurso("ingredientes/pan-tostado", ruta("pan", "tostado"), TAM, "kenney:bread", notas="dos rebanadas tostadas")
+def pan_tostado():
+    def tostar(h, s, v):
+        return (28, min(1, s * 1.15), v * 0.88)
+    a = kenney_a("bread", 0.56, rot_z=-12, color=tostar)
+    a.location.x, a.location.y = -0.12, 0.06
+    b = E.duplicar(a)
+    b.location = (0.14, -0.08, 0.05)
+    b.rotation_euler[2] = math.radians(18)
+    encuadrar([a, b], alto=0.04)
+
+
+@recurso("ingredientes/pimiento-asado", ruta("pimiento", "asado"), TAM, "kenney:paprika", notas="asado, algo tostado")
+def pimiento_asado():
+    o = kenney_a("paprika", 0.78, rot_x=90, rot_z=-30, color=rojo_a_amarillo)
+    E.colorear(o, tono="#c98a4a")
+    encuadrar([o], alto=0.08)
+
+
+@recurso("ingredientes/cebolla-asado", ruta("cebolla", "asado"), TAM, "kenney:onion-half", notas="media cebolla asada")
+def cebolla_asada():
+    o = kenney_a("onion-half", 0.74, rot_y=-90, rot_z=-20, color=a_morado)
+    E.colorear(o, tono="#d0a080")
+    encuadrar([o], alto=0.08)
+
+
+@recurso("ingredientes/harina-estirado", ruta("harina", "estirado"), TAM, "procedural", notas="masa estirada")
+def masa_estirada():
+    o = E.cilindro("masa_e", 0.5, 0.035, mat=E.material_nodos("masa_e", "#f7ecd6", vetas=("#eadbbd", 0.55, 0.72), escala_vetas=5.0, rugosidad=0.7, relieve=0.1), lados=48, biselado=0.015)
+    o.scale = (1.0, 0.86, 1.0)
+    random.seed(2)
+    for k in range(14):
+        a, r = random.uniform(0, math.tau), random.uniform(0, 0.4)
+        E.esfera("harina", 0.025, (r * math.cos(a), r * math.sin(a) * 0.86, 0.04), E.material("harina_p", "#ffffff", 0.9), escala=(1, 1, 0.3), sub=1)
+    encuadrar([o], alto=0.02)
+
+
+@recurso("ingredientes/harina-hervido", ruta("harina", "hervido"), TAM, "procedural", notas="tallarines frescos")
+def tallarines():
+    encuadrar([fideos(16, 0.34, 0.1, "#f3d685", semilla=13, grosor=0.04, nombre="tallarin")], alto=0.06)

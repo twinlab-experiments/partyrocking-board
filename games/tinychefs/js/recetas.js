@@ -19,7 +19,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const ESTADOS = ["crudo", "cortado", "batido", "cocinado", "hervido", "horneado", "asado", "quemado"];
+  const ESTADOS = ["crudo", "cortado", "batido", "cocinado", "hervido", "horneado", "asado", "tostado", "frito", "estirado", "quemado"];
 
   // color: el de la casilla de la despensa y las partículas.
   const INGREDIENTES = {
@@ -35,6 +35,12 @@
     pasta:     { nombre: "Pasta", color: "#f3c95c" },
     pan:       { nombre: "Pan", color: "#d9974a" },
     harina:    { nombre: "Harina", color: "#efe4d2" },
+    patata:    { nombre: "Patata", color: "#d9b26a" },
+    fresa:     { nombre: "Fresa", color: "#e8434f" },
+    platano:   { nombre: "Plátano", color: "#f5d64a" },
+    salchicha: { nombre: "Salchicha", color: "#d9785a" },
+    chuleta:   { nombre: "Chuleta", color: "#b8323f" },
+    pescado:   { nombre: "Pescado", color: "#9fb8c8" },
     pizza:     { nombre: "Pizza", color: "#f0b54a", despensa: false },   // sale del montaje en el horno
   };
 
@@ -44,6 +50,10 @@
     "harina.batido": "Masa", "carne.asado": "Hamburguesa asada", "pasta.hervido": "Pasta hervida",
     "champi.cocinado": "Champiñones salteados", "cebolla.cocinado": "Cebolla pochada",
     "pizza.crudo": "Pizza sin hornear", "pizza.horneado": "Pizza",
+    "zanahoria.hervido": "Zanahoria hervida", "zanahoria.batido": "Crema de zanahoria", "harina.cocinado": "Crep",
+    "pan.tostado": "Tostada", "patata.frito": "Patatas fritas", "patata.asado": "Patata asada", "fresa.batido": "Batido de fresa",
+    "salchicha.asado": "Salchicha asada", "harina.estirado": "Masa estirada", "harina.hervido": "Tallarines",
+    "chuleta.asado": "Chuletón", "pescado.asado": "Pescado a la brasa", "pimiento.asado": "Pimiento asado", "cebolla.asado": "Cebolla asada",
   };
 
   const TRANSFORMACIONES = [
@@ -62,6 +72,26 @@
     ["pasta", "crudo", "olla", "hervido"],
     ["carne", "crudo", "parrilla", "asado"],
     ["pizza", "crudo", "horno", "horneado"],
+    ["zanahoria", "cortado", "olla", "hervido"],   // para la crema: cortar, hervir y triturar
+    ["zanahoria", "hervido", "bol", "batido"],
+    ["harina", "batido", "sarten", "cocinado"],    // la masa, en la sartén: un crep
+    // casera: la tostadora
+    ["pan", "crudo", "tostadora", "tostado"],
+    // hamburguesería: freidora y batidora
+    ["patata", "crudo", "tabla", "cortado"],
+    ["patata", "cortado", "freidora", "frito"],
+    ["fresa", "crudo", "batidora", "batido"],
+    ["platano", "crudo", "tabla", "cortado"],
+    ["salchicha", "crudo", "parrilla", "asado"],
+    // pizzería: la masa estirada en la mesa de amasar, y a la olla: tallarines frescos
+    ["harina", "batido", "amasar", "estirado"],
+    ["harina", "estirado", "olla", "hervido"],
+    // braserí: la brasa
+    ["chuleta", "crudo", "brasa", "asado"],
+    ["pescado", "crudo", "brasa", "asado"],
+    ["patata", "crudo", "brasa", "asado"],
+    ["pimiento", "crudo", "brasa", "asado"],
+    ["cebolla", "crudo", "brasa", "asado"],
   ];
 
   const MONTAJES = [
@@ -98,6 +128,61 @@
       nombre: "Tortilla", puntos: 25,
       requiere: [["huevo", "cocinado"]],
       extras: [["champi", "cocinado"], ["cebolla", "cocinado"], ["pan", "crudo"]],
+    },
+    bocadillo: {
+      nombre: "Bocadillo", puntos: 25,
+      requiere: [["pan", "crudo"], ["queso", "crudo"], ["tomate", "cortado"]],
+      extras: [["lechuga", "cortado"], ["pimiento", "cortado"]],
+    },
+    crep: {
+      nombre: "Crep", puntos: 30,
+      requiere: [["harina", "cocinado"]],
+      extras: [["queso", "crudo"], ["champi", "cocinado"]],
+    },
+    crema: {
+      nombre: "Crema de zanahoria", puntos: 40,       // tres estaciones: tabla, olla y bol
+      requiere: [["zanahoria", "batido"]],
+      extras: [["queso", "crudo"], ["pan", "crudo"]],
+    },
+    tostadas: {
+      nombre: "Tostadas con tomate", puntos: 25,
+      requiere: [["pan", "tostado"], ["tomate", "batido"]],
+      extras: [["queso", "crudo"]],
+    },
+    patatas: {
+      nombre: "Patatas fritas", puntos: 25,
+      requiere: [["patata", "frito"]],
+      extras: [],
+    },
+    batido: {
+      nombre: "Batido de fresa", puntos: 25,
+      requiere: [["fresa", "batido"]],
+      extras: [["platano", "cortado"]],
+    },
+    perrito: {
+      nombre: "Perrito caliente", puntos: 30,
+      requiere: [["pan", "crudo"], ["salchicha", "asado"]],
+      extras: [["cebolla", "cortado"], ["pimiento", "cortado"]],
+    },
+    tallarines: {
+      nombre: "Tallarines frescos", puntos: 45,         // bol, mesa de amasar, olla, y la salsa
+      requiere: [["harina", "hervido"], ["tomate", "batido"]],
+      extras: [["queso", "crudo"], ["champi", "cocinado"]],
+    },
+    chuleton: {
+      nombre: "Chuletón con patatas", puntos: 45,
+      requiere: [["chuleta", "asado"], ["patata", "asado"]],
+      extras: [["pimiento", "asado"]],
+    },
+    pescado: {
+      nombre: "Pescado a la brasa", puntos: 35,
+      requiere: [["pescado", "asado"]],
+      extras: [["lechuga", "cortado"], ["patata", "asado"]],
+    },
+    escalivada: {
+      nombre: "Escalivada", puntos: 30,
+      requiere: [["pimiento", "asado"], ["cebolla", "asado"]],
+      extras: [["tomate", "cortado"]],
     },
   };
 

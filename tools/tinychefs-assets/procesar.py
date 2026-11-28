@@ -111,7 +111,8 @@ def revisar_png(ruta):
             if objeto:
                 p.append(f"lo visible toca el borde {caja} en {im.size} (¿recortado?)")
         visible = sum(1 for v in a.getdata() if v > 24) / (w * h)
-        if visible < 0.02:
+        # (las capas de los comensales comparten lienzo: la mano ocupa poco)
+        if visible < (0.003 if "customers" in ruta.replace("\\", "/") else 0.02):
             p.append(f"casi vacío ({visible:.1%})")
     return p
 

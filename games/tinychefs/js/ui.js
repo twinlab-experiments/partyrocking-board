@@ -104,7 +104,7 @@
       const p = this.partida, n = p.nivel;
       const meta = n.estrellas ? p.umbrales[2] : null;
       const est = n.libre ? -1 : p.estrellasDe(p.puntos);
-      const texto = n.libre ? `${p.puntos}` : `${p.puntos} / ${meta}`;
+      const texto = n.libre || meta == null ? `${p.puntos}` : `${p.puntos} / ${meta}`;   // (un nivel del editor aún sin estrellas: solo los puntos)
       if (this._ultimo.est !== est) {
         this._ultimo.est = est;
         this.el.estrellas.innerHTML = n.libre ? "" : [1, 2, 3].map((k) => `<span class="${k <= est ? "si" : ""}">★</span>`).join("");
@@ -165,32 +165,50 @@
     selector(abrir) {
       const s = this.el.selector;
       if (!abrir) { s.classList.remove("visible"); return; }
-      const rej = this.el.rejilla;
+      const rej = this.el.rejilla, L = raiz.TCLocales;
       rej.innerHTML = "";
-      let titulo = false;
+      let titulo = false, local = null, destino = rej;
+      // el editor de niveles (con el nivel puesto, si es uno de los míos): va con la cocina libre
+      const editor = () => {
+        const ed = document.createElement("div");
+        ed.className = "nivel-carta editar";
+        ed.innerHTML = `<div class="num">${svg("lapiz")}</div><div class="nom">Editor de niveles</div><div class="est">crea el tuyo</div>`;
+        destino.appendChild(ed);
+        this.mesa.alTocar(ed, () => {
+          this.sonido.boton();
+          const n = this.partida.nivel;
+          location.search = "?modo=editor" + (n.mio ? "&nivel=" + encodeURIComponent(n.id) : "");
+        });
+      };
       for (let i = 0; i < this.niveles.total; i++) {
         const n = this.niveles.nivel(i), e = this.niveles.estrellas(i), abierto = this.niveles.desbloqueado(i);
-        // los del editor, después, con su título
-        if (n.mio && !titulo) { titulo = true; const h = document.createElement("div"); h.className = "titulo-mios"; h.textContent = "Mis niveles"; rej.appendChild(h); }
+        // los del editor, después, con su título (en su propia rejilla)
+        if (n.mio && !titulo) {
+          titulo = true;
+          const h = document.createElement("div"); h.className = "titulo-mios"; h.textContent = "Mis niveles"; rej.appendChild(h);
+          destino = document.createElement("div"); destino.className = "rejilla-mios"; rej.appendChild(destino);
+        }
+        // una fila por local, con su nombre a la izquierda
+        const id = L ? L.de(n) : null;
+        if (!n.mio && L && id !== local) {
+          local = id;
+          const l = L.LOCALES[id], et = document.createElement("div");
+          et.className = "local-etiqueta";
+          et.style.background = (l.tema && l.tema.acento) || "#3f9a4a";
+          et.innerHTML = `<div class="ico">${l.icono}</div><div>${l.nombre}</div>`;
+          rej.appendChild(et);
+        }
         const c = document.createElement("div");
         c.className = "nivel-carta" + (abierto ? "" : " cerrado") + (i === this.partida.indice ? " actual" : "") + (n.libre ? " libre" : "") + (n.mio ? " mio" : "");
         const num = n.libre ? "∞" : n.mio ? svg("lapiz") : abierto ? i + 1 : "🔒";
         c.innerHTML = `<div class="num">${num}</div><div class="nom">${n.nombre}</div><canvas class="platos"></canvas>` +
           (n.libre ? `<div class="est">sin prisas</div>` : `<div class="est">${[1, 2, 3].map((k) => `<span class="${k <= e ? "si" : ""}">★</span>`).join("")}</div>`);
-        rej.appendChild(c);
+        destino.appendChild(c);
         this._platos(c.querySelector("canvas"), n.recetas);
         if (abierto) this.mesa.alTocar(c, () => { this.sonido.boton(); this.selector(false); this.acciones.irA(i); });
+        if (n.libre) editor();
       }
-      // el editor de niveles (con el nivel puesto, si es uno de los míos)
-      const ed = document.createElement("div");
-      ed.className = "nivel-carta editar";
-      ed.innerHTML = `<div class="num">${svg("lapiz")}</div><div class="nom">Editor de niveles</div><div class="est">crea el tuyo</div>`;
-      rej.appendChild(ed);
-      this.mesa.alTocar(ed, () => {
-        this.sonido.boton();
-        const n = this.partida.nivel;
-        location.search = "?modo=editor" + (n.mio ? "&nivel=" + encodeURIComponent(n.id) : "");
-      });
+      if (!this.niveles.niveles.some((n) => n.libre)) editor();
       s.classList.add("visible");
     }
 

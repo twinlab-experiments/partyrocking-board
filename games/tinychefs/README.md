@@ -1,6 +1,6 @@
 # 🍳 Tiny Chefs
 
-Juego de cocina **cooperativo** para la mesa: los comensales llegan al restaurante, se sientan y piden platos con dibujos. Los jugadores, sin cocineros que manejar ni mandos, **tocan la cocina directamente**: arrastran ingredientes desde la despensa, cortan con toques, baten manteniendo pulsado, asan, hierven, hornean, emplatan y llevan cada plato a su mesa. Todo a la vez y con varias manos.
+Juego de cocina **cooperativo** para la mesa, en cuatro locales que cambian al subir de nivel (cocina casera, hamburguesería, pizzería y braserí) y un restaurante final: los comensales llegan, se sientan y piden platos con dibujos. Los jugadores, sin cocineros que manejar ni mandos, **tocan la cocina directamente**: arrastran ingredientes desde la despensa, cortan con toques, baten manteniendo pulsado, asan, hierven, hornean, emplatan y llevan cada plato a su mesa. Todo a la vez y con varias manos.
 
 Es un diseño propio: toma la idea del género (cocina cooperativa en una pantalla compartida, como los juegos de cocina de mesa o de consola) sin copiar nombres, arte, personajes ni niveles.
 
@@ -8,12 +8,14 @@ Es un diseño propio: toma la idea del género (cocina cooperativa en una pantal
 
 ```
  ┌────────┬──────────────────────────────────────┬──────────────┐
- │        │  horno      parrilla    fregadero ▤  │   mesa 1     │
- │despensa│  tabla      bol         encimera     │   mesa 2     │
- │ 2 × 6  │  sartén     olla        emplatado    │   mesa 3     │
+ │        │  [G1]       [G2]        fregadero ▤  │   mesa 1     │
+ │despensa│  [N1]       [N2]        encimera     │   mesa 2     │
+ │ 2 × 6  │  [N3]       [N4]        emplatado    │   mesa 3     │
  │        │  [cuchillo batidor … esponja] [🗑]   │   mesa 4     │
  └────────┴──────────────────────────────────────┴──────────────┘
 ```
+
+Las casillas `G` (grandes) y `N` (normales) las llena cada local con sus estaciones (ver [Locales](#locales)); el fregadero, la encimera, el emplatado y la papelera están siempre. En el restaurante: horno y parrilla arriba, tabla y bol en medio, sartén y olla abajo.
 
 - **Arrastrar:** de la despensa a una estación; de una estación a otra; de una estación a un plato del emplatado; un plato a la mesa que lo ha pedido; cualquier cosa a la papelera. Mientras arrastras, las estaciones donde se puede soltar brillan en verde, y si sueltas donde no vale, vuelve a su sitio.
 - **Tocar:** cortar en la tabla (4 toques), saltear en la sartén, dar la vuelta a la carne en la parrilla y fregar.
@@ -38,22 +40,58 @@ Es un diseño propio: toma la idea del género (cocina cooperativa en una pantal
 | 🍕 Pizza | masa (harina batida) + salsa (tomate cortado y batido) + queso, montados en el horno; se hornea | champiñón, pimiento o cebolla cortados, antes del queso |
 | 🍝 Pasta con tomate | pasta hervida en la olla + salsa de tomate | queso, champiñones salteados |
 | 🍳 Tortilla | huevo batido en el bol y cuajado en la sartén | champiñones o cebolla salteados, pan |
+| 🥖 Bocadillo | pan, queso y tomate cortado, al plato | lechuga o pimiento cortados |
+| 🥞 Crep | masa (harina batida) en la sartén | queso, champiñones salteados |
+| 🥣 Crema de zanahoria | zanahoria cortada, hervida en la olla y triturada en el bol (tres estaciones) | queso, pan |
+| 🍞 Tostadas con tomate | pan en la tostadora + salsa de tomate | queso |
+| 🍟 Patatas fritas | patata cortada, en la freidora (toca para sacudir la cesta) | — |
+| 🥤 Batido de fresa | fresa en la batidora (mantén pulsado) | plátano cortado |
+| 🌭 Perrito caliente | salchicha a la parrilla, y pan | cebolla o pimiento cortados |
+| 🍜 Tallarines frescos | masa (bol) estirada en la mesa de amasar (toques) y hervida en la olla + salsa de tomate | queso, champiñones salteados |
+| 🥩 Chuletón con patatas | chuleta y patata a la brasa (dales la vuelta) | pimiento asado |
+| 🐟 Pescado a la brasa | pescado a la brasa (con su vuelta) | lechuga cortada, patata asada |
+| 🫑 Escalivada | pimiento y cebolla a la brasa | tomate cortado |
 
-Puntos al servir: los de la receta (20 a 35), +5 por extra, +5 si está sazonado y una propina de hasta +15 según la paciencia que quedaba. **Racha:** platos servidos seguidos sin que nadie se vaya sin comer; desde el tercero, +5, +10, +15… (como mucho +20 por plato). Si alguien se va sin comer, la racha vuelve a cero.
+Puntos al servir: los de la receta (20 a 45), +5 por extra, +5 si está sazonado, **+10 si la carne o el pescado de la brasa está «al punto»** (sacado en los 2,5 s después de hacerse; la insignia dorada y «¡Al punto!» lo avisan) y una propina de hasta +15 según la paciencia que quedaba. **Racha:** platos servidos seguidos sin que nadie se vaya sin comer; desde el tercero, +5, +10, +15… (como mucho +20 por plato). Si alguien se va sin comer, la racha vuelve a cero.
 
-**Hora punta:** en los niveles 4, 5 y 6, a mitad del servicio suena una campanilla, sale «¡Hora punta!» y durante un rato los comensales llegan el doble de deprisa (y la música va más rápida).
+**Hora punta:** en casi todos los niveles con reloj desde el segundo, a mitad del servicio suena una campanilla, sale «¡Hora punta!» y durante un rato los comensales llegan el doble de deprisa (y la música va más rápida).
+
+### Locales
+
+El escenario cambia al subir de nivel: cada local tiene su cocina (qué estación va en cada casilla), su aspecto (suelo, pared y toldo, comedor, mesas y despensa) y sus estaciones nuevas. Al entrar en otro local sale su cartel («🍔 Hamburguesería»). Todo está en `js/locales.js` (datos).
+
+| Local | Aspecto | Casillas G1 · G2 · N1 · N2 · N3 · N4 | Estaciones nuevas |
+|---|---|---|---|
+| 🏠 Cocina casera | azulejos con cenefa azul, mantel de cuadros azules | tostadora · *alacena* · tabla · bol · sartén · olla | **tostadora** (cuece sola; el pan salta al tostarse) |
+| 🍔 Hamburguesería | diner: azulejos rojos, suelo a cuadros, mesas rojas con banquetas | freidora · parrilla · tabla · batidora · *refrescos* · *barra* | **freidora** (cuece sola; un toque sacude la cesta) y **batidora** (mantener) |
+| 🍕 Pizzería | ladrillo, toldo tricolor, manteles de cuadros rojos | horno · mesa de amasar · tabla · bol · sartén · olla | **mesa de amasar** (toques: estira la masa con el rodillo) |
+| 🔥 Braserí | piedra, vigas con ristras de ajos, madera oscura y velas | brasa · *leñera* · tabla · bol · sartén · olla | **brasa** (dos huecos, vuelta a mitad y «al punto») |
+| 🍽️ Restaurante | el de siempre | horno · parrilla · tabla · bol · sartén · olla | — |
+
+(*en cursiva*: decoraciones de las casillas que el local no usa.)
 
 ### Niveles
 
-| | Nivel | Aprende | Recetas | Mesas | Tiempo |
-|---|---|---|---|---|---|
-| 1 | Mi primera ensalada | cortar, emplatar y servir | ensalada | 3 | sin reloj: 4 platos |
-| 2 | Hamburguesería | parrilla, dar la vuelta, juntar cosas en el plato | hamburguesa, ensalada | 3 | 3:00 |
-| 3 | Pizzería | bol (batir), montaje en el horno, fregadero | pizza, ensalada | 3 | 3:30 |
-| 4 | Pasta italiana | olla (remover), salsa | pasta, pizza | 4 | 4:00 |
-| 5 | Desayuno divertido | batir huevos, sartén (saltear), mesas que piden dos platos | tortilla, ensalada | 4 | 3:30 |
-| 6 | Restaurante completo | todo abierto | las cinco | 4 | 5:00 |
-| ∞ | Cocina libre | sin reloj, nada se quema y nadie se va | las cinco | 4 | — |
+Tres por local y, al final, el restaurante completo. El progreso se guarda por el `id` de cada nivel, así que reordenarlos no lo pierde.
+
+| | Local | Nivel | Aprende | Recetas | Mesas | Tiempo |
+|---|---|---|---|---|---|---|
+| 1 | 🏠 | Mi primera ensalada | cortar, emplatar y servir | ensalada | 3 | sin reloj: 4 platos |
+| 2 | 🏠 | Desayuno divertido | batir huevos, sartén (saltear), la tostadora, mesas que piden dos platos | tortilla, tostadas, ensalada | 4 | 3:30 |
+| 3 | 🏠 | Merendero | recetas de varios pasos (crema: tabla → olla → bol); la masa también va a la sartén | bocadillo, crep, crema | 4 | 4:30 |
+| 4 | 🍔 | Hamburguesería | parrilla, dar la vuelta, juntar cosas en el plato | hamburguesa, ensalada | 3 | 3:00 |
+| 5 | 🍔 | Hamburguesas y patatas | la freidora (sacar a tiempo) | hamburguesa, patatas, ensalada | 4 | 3:30 |
+| 6 | 🍔 | Diner americano | la batidora, salchichas a la parrilla | hamburguesa, perrito, patatas, batido | 4 | 4:30 |
+| 7 | 🍕 | Pizzería | bol (batir), montaje en el horno, fregadero | pizza, ensalada | 3 | 3:30 |
+| 8 | 🍕 | Pasta italiana | olla (remover), salsa | pasta, pizza | 4 | 4:00 |
+| 9 | 🍕 | Noche italiana | la mesa de amasar: tallarines frescos (bol → amasar → olla) | tallarines, pizza, pasta, ensalada | 4 | 4:30 |
+| 10 | 🔥 | Braserí | la brasa: vuelta y «al punto» | chuletón, escalivada, ensalada | 4 | 4:00 |
+| 11 | 🔥 | Pescado del día | brasa y crema a la vez | pescado, crema, ensalada | 4 | 4:00 |
+| 12 | 🔥 | Mar y montaña | repartirse la brasa | pescado, chuletón, crema, escalivada | 4 | 5:00 |
+| 13 | 🍽️ | Restaurante completo | todo abierto | las cinco primeras | 4 | 5:00 |
+| ∞ | 🍽️ | Cocina libre | sin reloj, nada se quema y nadie se va | ocho recetas | 4 | — |
+
+El selector de niveles los enseña en una fila por local, con su color.
 
 Cada nivel abre solo las estaciones e ingredientes que necesita; las demás se ven tapadas con un candado. Las estrellas van por puntos y dependen de **cuántos cocinan** (se elige en el selector de niveles, de 1 a 4, y se ve junto al nivel): los umbrales de cada nivel están pensados para dos, y con uno solo bajan al 75 % (`C.jugadores`). Están ajustadas con cocineros de prueba (ver [Pruebas](#pruebas)).
 
@@ -72,16 +110,17 @@ Mismo enfoque que Tiny Rescue: JavaScript sin compilar, Canvas 2D y módulos UMD
 
 | Componente | Fichero | Qué hace |
 |---|---|---|
-| Configuración | `js/config.js` | Tiempos de cada estación, utensilios, puntos y la distribución de la escena (1920 × 1080). |
+| Configuración | `js/config.js` | Tiempos de cada estación, utensilios, puntos y la distribución de la escena (1920 × 1080): las 6 **casillas** de la cocina, la **forma** de cada estación (su clase de casilla y sus huecos relativos) y `colocar(distribución)`, que da sus rectángulos. |
+| Locales | `js/locales.js` | Los 5 locales (datos): qué estación va en cada casilla, las decoraciones y el `tema` (colores). `zonas(C, local)` da las zonas del escenario; `para(estaciones)`, el local donde caben (lo usa el editor). |
 | Ingredient Registry + Recipe Engine | `js/recetas.js` | Ingredientes, transformaciones `[ingrediente, desde, estación, hasta]`, montajes (pizza), recetas (`requiere` y `extras`), `recetaDe`, `cabeEnPlato`, y un **plan** que deduce de los datos los pasos de cada receta. |
 | Cooking Station Manager + Cooking Action Controller | `js/cocina.js` | Qué hay en cada estación, transformaciones, quemado, platos y fregadero. Las **operaciones semánticas** (ver abajo). |
 | Customer Manager + Order Manager | `js/comensales.js` | Llegadas, pedidos, paciencia, comer y marcharse. Azar con semilla: el mismo nivel siempre trae los mismos comensales. |
 | Game State + Score Manager | `js/partida.js` | Reloj, puntos (receta, extras, sazonado y propina), estrellas, modos y fin. |
-| Level Config | `js/niveles.js` | Los 6 niveles y la cocina libre (datos). |
+| Level Config | `js/niveles.js` | Los 13 niveles (3 por local y el restaurante completo) y la cocina libre (datos). |
 | Cocineros de prueba | `js/cocinero.js` | Juegan un nivel con las operaciones semánticas, como una persona tranquila: comprueban en las pruebas que cada nivel se puede ganar y proponen las estrellas en el editor. |
 | Editor de niveles | `js/editor-nivel.js` + `js/editor.js` | La lógica sin DOM (las recetas deciden estaciones y despensa; estrellas con un cocinero de prueba) y el panel (`?modo=editor`). |
 | Level/Progress Manager | `public/lib/gestor-niveles.js` | **Compartido** con Tiny Rescue: orden, desbloqueo y mejores estrellas en `localStorage` (`tinychefs.progreso`). |
-| Escena (render) | `js/escena.js` + `escena-fondo.js`, `escena-cocina.js`, `escena-comedor.js` | La cocina en 2.5D. `escena.js`: geometría (qué hay en cada punto, para la entrada), el bucle de dibujo, arrastres, destinos y partículas. El fondo fijo se pinta en su propio lienzo, debajo, solo cuando cambia (`escena-fondo.js`); cada fotograma se dibuja encima lo que cambia: la cocina (`escena-cocina.js`) y el comedor con la guía y el recetario (`escena-comedor.js`). Son métodos de la misma clase, repartidos por zonas. |
+| Escena (render) | `js/escena.js` + `escena-fondo.js`, `escena-cocina.js`, `escena-comedor.js`, `escena-locales.js` | La cocina en 2.5D, con las zonas del local del nivel. `escena-locales.js`: las estaciones de los locales, las decoraciones y el aspecto de cada uno. `escena.js`: geometría (qué hay en cada punto, para la entrada), el bucle de dibujo, arrastres, destinos y partículas. El fondo fijo se pinta en su propio lienzo, debajo, solo cuando cambia (`escena-fondo.js`); cada fotograma se dibuja encima lo que cambia: la cocina (`escena-cocina.js`) y el comedor con la guía y el recetario (`escena-comedor.js`). Son métodos de la misma clase, repartidos por zonas. |
 | Dibujos | `js/dibujo-comida.js` | Ingredientes en cada estado, platos, recetas y utensilios: con su sprite si lo hay (la pizza por capas, los extras encima del plato, lo quemado oscurecido) y, si no, dibujados por código. Lo que más se repite de los dibujos por código (alimentos y platos) se dibuja una vez en un lienzo aparte a la escala de la pantalla y luego se copia (caché de 120 dibujos). |
 | Mouse/Touch Input Adapter + Drag and Drop | `js/entrada.js` | Pointer Events → operaciones semánticas. Un gesto por `pointerId` (sin variables globales del arrastre). |
 | Physical Tool Input Adapter | `js/utensilios-mesa.js` | Preparado para la fase 2: piezas físicas → las mismas operaciones. |
@@ -142,7 +181,9 @@ Desde el selector de niveles (la última tarjeta) o con `?modo=editor`. Un nivel
 
 `npm test` (`test/tinychefs.js`, sin navegador):
 
-- los datos: cada receta se puede preparar con las transformaciones que hay; entre 12 y 16 ingredientes; cada nivel tiene las estaciones e ingredientes de sus recetas;
+- los datos: cada receta se puede preparar con las transformaciones que hay; cada nivel tiene las estaciones e ingredientes de sus recetas, en su local, y caben en la despensa; tres niveles por local y el restaurante al final;
+- los locales: cada estación cabe en su casilla, las zonas de cada uno, y que un nivel solo abre las estaciones de su local;
+- las estaciones de los locales (tostadora, freidora, batidora, mesa de amasar) y la brasa «al punto», que vale más;
 - cada estación: cortar con 4 toques, batir manteniendo (dos manos, el doble de rápido), remover, saltear, la parrilla que se para hasta darle la vuelta, el horno que monta la pizza, quemarse solo si el nivel lo dice;
 - platos: qué se puede poner, la receta con sus extras, servir, comer, platos sucios, fregar, la papelera, el molinillo;
 - varias manos: nada se coge dos veces ni se duplica;
@@ -152,40 +193,46 @@ Desde el selector de niveles (la última tarjeta) o con `?modo=editor`. Un nivel
 - el editor: lo que deciden las recetas, límites y opciones, y que las estrellas propuestas son alcanzables. `INFORME=1 node test/tinychefs.js` enseña sus puntos.
 - el horno: extras durante la espera, el toque que lo mete ya y tirar a la papelera una pizza a medio montar.
 
-**En el navegador:** `npm run e2e` (`test/e2e/tinychefs.js`, con Chromium y Playwright, que no viene con el proyecto: `npm i --no-save playwright && npx playwright install chromium`, o `PLAYWRIGHT=/ruta/a/playwright`). Once pruebas: el nivel 1 entero con el ratón desde el menú, las cinco recetas con todos los gestos, lo quemado, dos dedos a la vez con eventos táctiles reales, las ayudas, jugadores y dos lados, los utensilios físicos con el simulador, racha, hora punta e imágenes, el editor de principio a fin, los sprites (se cargan todos, se usan y `?sprites=0` vuelve a los dibujos sin pedir ninguna imagen) y 60 fps en 1920 × 1080; y en todas, que no haya errores en la consola.
+**En el navegador:** `npm run e2e` (`test/e2e/tinychefs.js`, con Chromium y Playwright, que no viene con el proyecto: `npm i --no-save playwright && npx playwright install chromium`, o `PLAYWRIGHT=/ruta/a/playwright`). Trece pruebas: el nivel 1 entero con el ratón desde el menú, las cinco primeras recetas con todos los gestos, las tres del merendero (crema, crep y bocadillo), los locales (el cartel, patatas en la freidora y un chuletón a la brasa al punto), lo quemado, dos dedos a la vez con eventos táctiles reales, las ayudas, jugadores y dos lados, los utensilios físicos con el simulador, racha, hora punta e imágenes, el editor de principio a fin, los sprites (se cargan todos, se usan y `?sprites=0` vuelve a los dibujos sin pedir ninguna imagen) y 60 fps en 1920 × 1080; y en todas, que no haya errores en la consola.
 
 Además, a mano con Playwright, se han probado con el ratón las cinco recetas y todos los gestos (utensilios, mantener, voltear, montaje, fregadero, papelera, quemado), el nivel 1 completo, dos dedos a la vez con eventos táctiles reales, el selector, la cocina libre, la pausa, la vista girada, la cocina ampliada, el modo de dos lados, los utensilios físicos con el simulador (cuchillo y batidor), la hora punta, la racha, la reacción a un plato equivocado, las imágenes que sustituyen al dibujo y pantallas de 1920 × 1080, 1600 × 900 y 1366 × 768, a 60 fps y sin errores en la consola.
 
 ## Añadir…
 
-**Un ingrediente:** añádelo a `INGREDIENTES` en `recetas.js` (nombre y color) y su dibujo a `dibujo-comida.js` (`D.<id> = (ctx, estado) => …`, un dibujo por estado). Si necesita prepararse, añade sus transformaciones (`["calabacin", "crudo", "tabla", "cortado"]`). La despensa tiene 12 casillas (2 × 6): para más, cambia `zonas.despensa.filas` en `config.js`.
+**Un ingrediente:** añádelo a `INGREDIENTES` en `recetas.js` (nombre y color) y su dibujo a `dibujo-comida.js` (`D.<id> = (ctx, estado) => …`, un dibujo por estado). Si necesita prepararse, añade sus transformaciones (`["calabacin", "crudo", "tabla", "cortado"]`). La despensa enseña solo los ingredientes del nivel, hasta 12 (2 × 6).
 
 **Una receta:** añádela a `RECETAS` con lo que `requiere` y sus `extras`, y su dibujo terminado a `RECETA` en `dibujo-comida.js` (para los pedidos). `npm test` dice si se puede preparar con las transformaciones que hay.
 
-**Una estación:** su definición en `config.js` (`accion`, tiempos, huecos) y su sitio en `zonas.estaciones`; su dibujo fijo (`_e_<id>` en `escena.js`) y lo que cambia (en `_dinamico`). Las transformaciones que la usan, en `recetas.js`.
+**Una estación:** su definición en `config.js` (`accion`: toques, mantener o coccion, con sus tiempos y huecos) y su `forma` (clase de casilla y huecos relativos); su sitio en la `distribucion` de un local (`locales.js`); su dibujo fijo (`_e_<id>`) y lo que cambia (en `_dinamicoLocales`), en `escena-locales.js`; su sprite en la fábrica (`estaciones.py`). Las transformaciones que la usan, en `recetas.js`.
+
+**Un local:** una entrada en `LOCALES` (`locales.js`) con su distribución, decoraciones y `tema`, y sus sprites en la fábrica (`temas.py`: pared y mesas; las decoraciones, en `furniture/`).
 
 **Un nivel:** lo más fácil es hacerlo con el [editor](#editor-de-niveles) y exportarlo. A mano, un objeto más en `niveles.js` (ver los campos al principio del fichero). `npm test` comprueba que tiene todo lo que hacen falta sus recetas y juega el nivel con los cocineros de prueba: ajusta `estrellas` con lo que diga `INFORME=1 node test/tinychefs.js`.
 
 ## Gráficos
 
-Desde la V2.1, la comida, los platos, los utensilios, las estaciones y los muebles son **sprites low-poly 2.5D renderizados en 3D** (70 PNG en `assets/`). Los produce una fábrica reproducible, [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md):
+Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites low-poly 2.5D renderizados en 3D** (140 PNG en `assets/`, con las estaciones, la pared y las mesas de cada local). Los produce una fábrica reproducible, [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md):
 - con Blender sin ventana: modelos CC0 de Kenney y modelos propios hechos por código;
 - con Pillow: sombras, revisión y hojas de contacto.
 
-[`ASSETS.md`](ASSETS.md) es el inventario: qué hay, dónde se usa, licencias y lo que falta. Los comensales, los fondos, la interfaz y los efectos se siguen dibujando por código.
+[`ASSETS.md`](ASSETS.md) es el inventario: qué hay, dónde se usa, licencias y lo que falta. Se siguen dibujando por código la interfaz, los suelos y las caras de los comensales (con sus gestos).
 
 - **El dibujo por código sigue ahí.** Si falta una imagen, o con `?sprites=0`, todo se dibuja como antes. Las reglas, las zonas y la entrada no saben si hay sprites.
 - **Las estaciones y los muebles** se renderizan con el mismo encuadre que su rectángulo de `config.js` (2×, con 36 px de margen), así los huecos caen en su sitio. Van en el fondo en caché. Las partes que se mueven (la sartén, la olla, la tapa de la papelera) son capas del mismo tamaño que se dibujan cada fotograma.
+- **Los comensales** son capas en gris (cuerpo, brazo, mano, cabeza, peinado y gorra) que el juego tiñe con su ropa, piel y pelo, una vez por color (`TCSprites.tenida`). La cara se dibuja encima por código, así que conservan todos sus gestos.
+- **Los efectos** (nubes de vapor y humo, llamas del fogón y del horno, corazones, destellos) son piezas sueltas que el juego anima como antes.
 - **Rendimiento:** con sprites dibuja más deprisa que con el código. En 1920 × 1080, con Chromium sin gráfica:
 
-  | Nivel | Antes | Con sprites | Con `?sprites=0` |
-  |---|---|---|---|
-  | Completo | 0,83 ms | 0,64 ms | 0,75 ms |
-  | Pizzería | 0,59 ms | 0,37 ms | 0,51 ms |
+  | Nivel | Antes (dibujo por código) | Con sprites |
+  |---|---|---|
+  | Completo | 0,83 ms | 0,75 ms |
+  | Pizzería | 0,59 ms | 0,52 ms |
+  | Desayuno | 0,63 ms | 0,51 ms |
 
-  Todo a 60 fps. Los 70 PNG ocupan 5 MB y se decodifican antes de usarse.
+  Todo a 60 fps. Los 140 PNG ocupan 13 MB (las paredes y algunos muebles, por sus texturas, pesan medio mega cada uno) y se decodifican antes de usarse.
 - **Limitaciones:**
-  - las imágenes son fijas: no hay animación por fotogramas, así que el fuego, el vapor, las burbujas y los cortes siguen siendo dibujos por código encima;
+  - no hay animación por fotogramas: las llamas, las nubes y los brazos se animan moviendo y escalando piezas fijas; las burbujas del agua, los cortes y el confeti siguen siendo dibujos;
+  - la luz de los comensales del lado derecho viene de la derecha (se reflejan);
   - los platos se ven desde un ángulo algo más bajo (55°) que las estaciones (70°), para que la comida se lea bien;
   - los extras encima de un plato se colocan en sitios fijos;
   - la despensa sale algo más clara abajo (por la luz);
@@ -194,8 +241,9 @@ Desde la V2.1, la comida, los platos, los utensilios, las estaciones y los muebl
 ## Propuestas pendientes
 
 - Probarlo en la pantalla de 24" con varios jugadores: tamaños, tiempos de cada estación, paciencia de los comensales y si la cocina ampliada y el modo de dos lados bastan para jugar alrededor de la mesa (si no, una disposición «dos orillas», con la despensa y el comedor en lados opuestos).
-- Sprites de lo que falta (comensales, fondos, interfaz, efectos y la pila de platos) con la misma fábrica (`ASSETS.md`, «Pendientes»), y animaciones por fotogramas para el fuego y el vapor.
+- Si hace falta, sprites de la interfaz y de los suelos con la misma fábrica (`ASSETS.md`, «Pendientes»).
 - Fabricar los utensilios físicos y completar su `MAPA`.
-- Más recetas (sopa, tortitas, bocadillos) y más estaciones (freidora, batidora).
+- **Opción C de los locales:** una distribución propia en cada local (la hamburguesería como una barra larga, la braserí con la brasa en el centro). Obliga a revisar las zonas táctiles, el modo de dos lados y la cocina ampliada en cada uno.
+- Más locales (cafetería, sushi) con la misma receta: estaciones nuevas en las casillas y un tema.
 - Medir los fps en la pantalla de la mesa (en 4K, el navegador de pruebas sin gráfica llega a unos 48 fps; con gráfica debería ir a 60).
 - Música propia por nivel y voces de los comensales.

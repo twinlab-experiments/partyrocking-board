@@ -16,7 +16,8 @@
   const COLOR_UTENSILIO = { cuchillo: "#86cc62", batidor: "#f7d15c", espatula: "#f6a463", cuchara: "#6fcfc4", molinillo: "#b590e0", esponja: "#79bff0" };
   // El bocadillo del pedido: encima de su mesa y sin pisar la de arriba (las mesas van cada 236 px).
   const BOCADILLO = { dy: 118, w1: 132, w2: 236, h: 96 };
-  const ICONO = { tabla: "cuchillo", bol: "batidor", sarten: "fuego", olla: "gota", horno: "fuego", parrilla: "fuego", fregadero: "gota" };
+  const ICONO = { tabla: "cuchillo", bol: "batidor", sarten: "fuego", olla: "gota", horno: "fuego", parrilla: "fuego", fregadero: "gota",
+    tostadora: "fuego", freidora: "fuego", batidora: "batidor", amasar: "rodillo", brasa: "fuego" };
 
   class Escena {
     // capaFondo: un lienzo debajo de `canvas` para el fondo fijo (se pinta solo cuando cambia, y
@@ -42,11 +43,13 @@
 
     // Las zonas con los huecos que tiene ahora cada estación (más huecos con muchos jugadores).
 
+    // (y las estaciones del local del nivel: cada local pone las suyas en las casillas de la cocina)
     ajustarHuecos() {
-      const clave = Object.entries(this.cocina.huecos).map(([id, h]) => id + h.length).join();
+      const L = raiz.TCLocales, local = L ? L.de(this.partida && this.partida.nivel) : "restaurante";
+      const clave = local + ":" + Object.entries(this.cocina.huecos).map(([id, h]) => id + h.length).join();
       if (clave === this._claveHuecos) return;
       this._claveHuecos = clave;
-      const base = this.C.zonas, est = {};
+      const base = L ? L.zonas(this.C, local) : this.C.zonas, est = {};
       for (const [id, z] of Object.entries(base.estaciones)) {
         const n = (this.cocina.huecos[id] || []).length;
         est[id] = z.variantes && z.variantes[n] ? { ...z, huecos: z.variantes[n] } : z;
@@ -73,7 +76,11 @@
       const c = i % d.columnas, f = Math.floor(i / d.columnas);
       return { x: d.x + pad + c * (w + pad), y: d.y + cab + pad + f * (h + pad), w, h };
     }
-    despensa() { return R.despensa(); }
+    // Los ingredientes del nivel, en el orden de la despensa (caben 12: 2 × 6).
+    despensa() {
+      const d = this.Z.despensa;
+      return R.despensa().filter((i) => this.cocina.ingredientes.has(i)).slice(0, d.columnas * d.filas);
+    }
 
     rectUtensilio(u) {
       const z = this.Z.utensilios, n = z.orden.length, gap = 12, w = (z.w - 24 - gap * (n - 1)) / n;
@@ -254,6 +261,7 @@
         p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
         const f = 1 - p.edad / p.vida;
         ctx.save(); ctx.globalAlpha = Math.min(1, f * 1.5); ctx.fillStyle = p.color;
+        if (this._particulaSprite(ctx, p, f)) { ctx.restore(); continue; }
         if (p.tipo === "vapor" || p.tipo === "humo") { const r = p.tam * (1 + (1 - f) * 1.5); ctx.globalAlpha = f * 0.8; circulo(ctx, p.x, p.y, r); ctx.fill(); }
         else if (p.tipo === "chispa") { ctx.translate(p.x, p.y); ctx.rotate(p.edad * 4); const r = p.tam * f; ctx.beginPath(); for (let i = 0; i < 8; i++) { const rr2 = i % 2 ? r * 0.35 : r; ctx.lineTo(Math.cos((i * Math.PI) / 4) * rr2, Math.sin((i * Math.PI) / 4) * rr2); } ctx.fill(); }
         else if (p.tipo === "confeti" || p.tipo === "trozo") { ctx.translate(p.x, p.y); ctx.rotate(p.giro * p.edad * 3); ctx.fillRect(-p.tam / 2, -p.tam / 3, p.tam, p.tam * 0.66); }
@@ -262,6 +270,38 @@
         ctx.restore();
       }
       this.particulas = vivas;
+    }
+
+    // Con sprites: el vapor y el humo son nubecitas (teñidas de su color), las chispas destellos y
+    // los corazones, corazones. La animación (tamaño, giro, opacidad) es la misma que la del dibujo.
+    _particulaSprite(ctx, p, f) {
+      const S = raiz.TCSprites;
+      if (!S || !S.imagen("effects/nube-1.png")) return false;
+      if (p.tipo === "vapor" || p.tipo === "humo") {
+        if (!p.variante) p.variante = 1 + Math.floor(Math.random() * 3);
+        const img = S.tenida(`effects/nube-${p.variante}.png`, p.color);
+        if (!img) return false;
+        const r = p.tam * (1 + (1 - f) * 1.5) * 1.5;
+        ctx.globalAlpha = f * (p.tipo === "vapor" ? 0.45 : 0.6);
+        ctx.drawImage(img, p.x - r, p.y - r, r * 2, r * 2);
+        return true;
+      }
+      if (p.tipo === "chispa") {
+        const img = S.tenida("effects/destello.png", p.color);
+        if (!img) return false;
+        const r = p.tam * f * 1.6;
+        ctx.translate(p.x, p.y); ctx.rotate(p.edad * 4);
+        ctx.drawImage(img, -r, -r, r * 2, r * 2);
+        return true;
+      }
+      if (p.tipo === "corazon") {
+        const img = S.imagen("effects/corazon.png");
+        if (!img) return false;
+        const r = p.tam * 0.75;
+        ctx.drawImage(img, p.x - r, p.y - r, r * 2, r * 2);
+        return true;
+      }
+      return false;
     }
 
     _textos(ctx, dt) {

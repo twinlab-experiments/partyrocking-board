@@ -13,6 +13,7 @@ const Partida = require(R + "partida.js");
 const NIVELES = require(R + "niveles.js");
 const Cocinero = require(R + "cocinero.js");
 const Editor = require(R + "editor-nivel.js");
+const Locales = require(R + "locales.js");
 const GestorNiveles = require("../public/lib/gestor-niveles.js");
 
 let pruebas = 0;
@@ -42,15 +43,37 @@ console.log("Tiny Chefs:");
 prueba("las recetas se pueden preparar con lo que hay (datos sin errores)", () => {
   assert.deepStrictEqual(Recetas.validar(), []);
   const n = Recetas.despensa().length;
-  assert.ok(n >= 12 && n <= 16, `entre 12 y 16 ingredientes (${n})`);
-  assert.deepStrictEqual(Object.keys(Recetas.RECETAS).sort(), ["ensalada", "hamburguesa", "pasta", "pizza", "tortilla"]);
+  assert.ok(n >= 12 && n <= 24, `entre 12 y 24 ingredientes (${n})`);
+  assert.deepStrictEqual(Object.keys(Recetas.RECETAS).sort(), ["batido", "bocadillo", "chuleton", "crema", "crep", "ensalada", "escalivada", "hamburguesa", "pasta", "patatas", "perrito", "pescado", "pizza", "tallarines", "tortilla", "tostadas"]);
   assert.deepStrictEqual(Recetas.camino("huevo", "cocinado"), ["bol", "sarten"]);
   assert.deepStrictEqual(Recetas.estacionesDe("pizza").sort(), ["bol", "emplatado", "horno", "tabla"]);
 });
 
+prueba("recetas del merendero: crema (tabla, olla y bol), crep (masa a la sartén) y bocadillo sin confundirse con la hamburguesa", () => {
+  const T = (ing, estado) => ({ ing, estado });
+  assert.deepStrictEqual(Recetas.camino("zanahoria", "batido"), ["tabla", "olla", "bol"]);
+  assert.deepStrictEqual(Recetas.camino("harina", "cocinado"), ["bol", "sarten"]);
+  assert.strictEqual(Recetas.transformacion(T("harina", "batido"), "horno"), null, "la masa en el horno sigue siendo para la pizza (montaje)");
+  assert.strictEqual(Recetas.nombre(T("zanahoria", "batido")), "Crema de zanahoria");
+  assert.deepStrictEqual(Recetas.recetaDe([T("zanahoria", "batido"), T("pan", "crudo")]), { id: "crema", extras: 1 });
+  assert.deepStrictEqual(Recetas.recetaDe([T("harina", "cocinado"), T("queso", "crudo"), T("champi", "cocinado")]), { id: "crep", extras: 2 });
+  assert.deepStrictEqual(Recetas.recetaDe([T("pan", "crudo"), T("queso", "crudo"), T("tomate", "cortado"), T("lechuga", "cortado")]), { id: "bocadillo", extras: 1 });
+  const burger = [T("pan", "crudo"), T("queso", "crudo"), T("tomate", "cortado"), T("lechuga", "cortado"), T("carne", "asado")];
+  assert.strictEqual(Recetas.recetaDe(burger).id, "hamburguesa", "con carne asada es una hamburguesa");
+  assert.ok(Recetas.cabeEnPlato([T("pan", "crudo"), T("queso", "crudo")], T("tomate", "cortado"), ["bocadillo"]));
+  assert.ok(!Recetas.cabeEnPlato([T("pan", "crudo")], T("carne", "asado"), ["bocadillo", "crep", "crema"]), "en el merendero no hay hamburguesas");
+});
+
 prueba("cada nivel tiene las estaciones e ingredientes de sus recetas, y mesas, tiempo y estrellas razonables", () => {
-  assert.strictEqual(NIVELES.filter((n) => !n.libre).length, 6);
+  assert.strictEqual(NIVELES.filter((n) => !n.libre).length, 13);
+  assert.deepStrictEqual(Locales.validar(C), []);
+  // tres niveles por local, en orden, y el restaurante completo al final
+  const locales = NIVELES.filter((n) => !n.libre).map((n) => n.local);
+  assert.deepStrictEqual(locales, ["casera", "casera", "casera", "hamburgueseria", "hamburgueseria", "hamburgueseria", "pizzeria", "pizzeria", "pizzeria", "braseria", "braseria", "braseria", "restaurante"]);
   for (const n of NIVELES) {
+    // sus estaciones están en su local, y sus ingredientes caben en la despensa (12 casillas)
+    for (const e of n.estaciones) assert.ok(Locales.estaciones(n.local).includes(e), `${n.id}: ${e} no está en el local ${n.local}`);
+    assert.ok(n.ingredientes.length <= 12, `${n.id}: más de 12 ingredientes`);
     for (const r of n.recetas) {
       for (const e of Recetas.estacionesDe(r)) assert.ok(n.estaciones.includes(e), `${n.id}: ${r} necesita ${e}`);
       for (const i of Recetas.ingredientesDe(r)) assert.ok(n.ingredientes.includes(i), `${n.id}: ${r} necesita ${i}`);
@@ -296,6 +319,69 @@ function montar(niveles = NIVELES, i = 0) {
 }
 const correr = (p, s) => { for (let t = 0; t < s * 60 && p.estado === "jugando"; t++) p.actualizar(1 / 60); };
 
+prueba("locales: cada uno pone sus estaciones en las casillas; el nivel solo abre las de su local", () => {
+  // las zonas: el restaurante, como siempre; la hamburguesería, con la freidora donde estaba el horno
+  const r = Locales.zonas(C, "restaurante").estaciones, h = Locales.zonas(C, "hamburgueseria").estaciones;
+  assert.deepStrictEqual([r.horno.x, r.horno.y], [C.casillas.G1.x, C.casillas.G1.y]);
+  assert.ok(!h.horno && h.freidora && h.freidora.casilla === "G1");
+  assert.strictEqual(h.fregadero, r.fregadero, "las fijas, en el mismo sitio");
+  assert.deepStrictEqual(Locales.zonas(C, "hamburgueseria").decor.map((d) => d.id).sort(), ["barra", "refrescos"]);
+  // sin sitio en su local, una estación no se abre (p. ej. un nivel del editor que mezcla locales)
+  const k = new Cocina(C);
+  k.cargar({ local: "casera", estaciones: ["tabla", "parrilla", "tostadora", "emplatado"], ingredientes: ["pan"] });
+  assert.ok(k.activa("tostadora") && k.activa("tabla") && !k.activa("parrilla"));
+  assert.strictEqual(Locales.para(["freidora", "horno"]), null, "la freidora y el horno no están en el mismo local");
+});
+
+prueba("estaciones de los locales: tostadora y freidora cuecen solas, la batidora se mantiene, la mesa de amasar va a toques", () => {
+  const k = new Cocina(C);
+  k.cargar({ local: "hamburgueseria", estaciones: ["tabla", "freidora", "batidora", "emplatado", "papelera"], ingredientes: ["patata", "fresa"], quemar: true });
+  const poner = (ing, est) => { k.coger("m", { tipo: "despensa", ing }); return k.soltar("m", { tipo: "estacion", est }).ok; };
+  assert.ok(poner("patata", "tabla"));
+  for (let n = 0; n < C.estaciones.tabla.toques; n++) k.tocar("tabla", 0);
+  k.coger("m", { tipo: "hueco", est: "tabla", i: 0 });
+  assert.ok(k.soltar("m", { tipo: "estacion", est: "freidora" }).ok);
+  for (let t = 0; t < C.estaciones.freidora.segundos * 60 + 2; t++) k.actualizar(1 / 60);
+  assert.strictEqual(k.item("freidora", 0).estado, "frito");
+  for (let t = 0; t < C.estaciones.freidora.quemar * 60 + 2; t++) k.actualizar(1 / 60);
+  assert.strictEqual(k.item("freidora", 0).estado, "quemado", "si se deja, se quema");
+  assert.ok(poner("fresa", "batidora"));
+  for (let t = 0; t < 60; t++) k.actualizar(1 / 60);
+  assert.strictEqual(k.item("batidora", 0).progreso, 0, "la batidora no bate sola");
+  k.empezarAccion("m", "batidora", 0);
+  for (let t = 0; t < C.estaciones.batidora.segundos * 60 + 2; t++) k.actualizar(1 / 60);
+  assert.strictEqual(k.item("batidora", 0).estado, "batido");
+  const k2 = new Cocina(C);
+  k2.cargar({ local: "pizzeria", estaciones: ["amasar", "emplatado"], ingredientes: ["harina"] });
+  k2._poner("amasar", 0, { ing: "harina", estado: "batido" }, "estirado");
+  for (let n = 0; n < C.estaciones.amasar.toques; n++) k2.tocar("amasar", 0);
+  assert.strictEqual(k2.item("amasar", 0).estado, "estirado");
+});
+
+prueba("brasa: se le da la vuelta y, si se saca enseguida, está «al punto» y el plato vale más", () => {
+  const nivel = NIVELES.find((n) => n.id === "braseria");
+  const servir = (espera) => {
+    const { k, p, cm } = montar([{ ...nivel, llegadas: { primera: 0.1, cada: [99, 99] } }]);
+    correr(p, 0.5);
+    const mesa = cm.mesas.find((m) => m.estado !== "libre");
+    mesa.pedido = [{ receta: "chuleton", servido: false }]; mesa.estado = "esperando";
+    for (const ing of ["chuleta", "patata"]) {
+      k.coger("m", { tipo: "despensa", ing }); assert.ok(k.soltar("m", { tipo: "estacion", est: "brasa" }).ok);
+    }
+    const ok = () => [0, 1].every((i) => k.item("brasa", i).hecho === "brasa");
+    for (let t = 0; t < 60 * 30 && !ok(); t++) { p.actualizar(1 / 60); [0, 1].forEach((i) => { if (k.item("brasa", i).bloqueado) k.tocar("brasa", i); }); }
+    assert.ok(ok(), "se asan (con su vuelta)");
+    correr(p, espera);
+    for (const i of [0, 1]) { k.coger("m", { tipo: "hueco", est: "brasa", i }); assert.ok(k.soltar("m", { tipo: "estacion", est: "emplatado", i: 0 }).ok); }
+    const antes = p.puntos;
+    k.coger("m", { tipo: "plato", i: 0 });
+    assert.ok(k.soltar("m", { tipo: "mesa", mesa: mesa.i }).ok);
+    return p.puntos - antes;
+  };
+  const alPunto = servir(0.5), pasado = servir(C.estaciones.brasa.punto + 1);
+  assert.ok(alPunto - pasado >= C.puntos.punto - 1, `al punto ${alPunto}, pasado ${pasado}`);
+});
+
 prueba("comensales: llegan, piden con dibujos, se les acaba la paciencia y se van (si el nivel lo dice)", () => {
   const nivel = { ...NIVELES[1], llegadas: { primera: 0.5, cada: [1, 1] }, paciencia: 10, duracion: 100 };
   const { cm, p } = montar([nivel]);
@@ -353,7 +439,7 @@ prueba("partida: el reloj acaba la ronda con estrellas por puntos; el primer niv
   const { p } = montar(NIVELES, 1);
   const fin = [];
   p.on("fin", (r) => fin.push(r));
-  correr(p, 200);
+  correr(p, NIVELES[1].duracion + 5);
   assert.strictEqual(p.estado, "terminado");
   assert.deepStrictEqual([fin[0].ok, fin[0].estrellas, fin[0].puntos], [false, 0, 0], "sin hacer nada, nada");
   p.reiniciar();

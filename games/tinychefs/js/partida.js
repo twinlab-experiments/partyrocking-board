@@ -93,7 +93,8 @@
     // Puntos que vale servir un plato.
     valor(plato, receta, propina) {
       const P = this.C.puntos, r = R.RECETAS[receta.id];
-      return r.puntos + receta.extras * P.extra + (plato.sazonado >= 1 ? P.sazonado : 0) + Math.round(P.propina * propina);
+      const alPunto = (plato.contenido || []).some((a) => a.punto) ? P.punto || 0 : 0;
+      return r.puntos + receta.extras * P.extra + (plato.sazonado >= 1 ? P.sazonado : 0) + alPunto + Math.round(P.propina * propina);
     }
 
     _servir(plato, receta, mesa) {
@@ -106,7 +107,8 @@
       const puntos = this.valor(plato, receta, r.propina) + extraRacha;
       this.puntos += puntos;
       this.servidos++;
-      this._emitir("puntos", { mesa, receta: receta.id, puntos, propina: r.propina, racha: this.racha, extraRacha });
+      const alPunto = (plato.contenido || []).some((a) => a.punto);
+      this._emitir("puntos", { mesa, receta: receta.id, puntos, propina: r.propina, racha: this.racha, extraRacha, alPunto });
       if (this.nivel.objetivo && !this.tiempo && this.servidos >= this.nivel.objetivo) this._terminar();
       return { ok: true, puntos };
     }

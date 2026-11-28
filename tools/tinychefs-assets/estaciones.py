@@ -7,24 +7,29 @@
 # hierve, alimentos) NO va aquí: lo dibuja el juego encima. Las piezas que se mueven enteras (la
 # sartén, la olla, la tapa de la papelera) van en capas aparte con el mismo encuadre que su
 # estación: el juego las dibuja en el mismo sitio y les aplica el movimiento.
+import json
 import math
+import os
+import subprocess
 
 import estilo as E
 from registro import recurso
 
-# Rectángulos de games/tinychefs/js/config.js (zonas.estaciones) y huecos.
-ZONAS = {
-    "horno": ((344, 96, 250, 262), [(469, 298)]),
-    "parrilla": ((626, 112, 304, 246), [(718, 262), (838, 262)]),
-    "fregadero": ((962, 128, 198, 230), [(1061, 250)]),
-    "tabla": ((350, 408, 292, 202), [(496, 500)]),
-    "bol": ((680, 408, 288, 202), [(824, 500)]),
-    "encimera": ((1006, 408, 300, 202), [(1076, 500), (1156, 500), (1236, 500)]),
-    "sarten": ((350, 650, 292, 212), [(488, 748)]),
-    "olla": ((680, 650, 288, 212), [(818, 748)]),
-    "emplatado": ((1006, 650, 316, 212), [(1092, 752), (1236, 752)]),
-    "papelera": ((1206, 902, 122, 150), [(1267, 977)]),
-}
+# Rectángulos y huecos de cada estación, sacados de games/tinychefs/js/config.js (así no se
+# repiten aquí): las de las casillas, en la primera casilla de su clase (el sprite solo depende del
+# tamaño, que es el mismo en todas las casillas de la clase); las fijas, en su sitio.
+def _geometria():
+    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "games", "tinychefs", "js", "config.js")
+    js = ("const C=require(process.argv[1]);const o={};"
+          "for(const[id,f]of Object.entries(C.formas)){const c=Object.values(C.casillas).find(k=>k.clase===f.clase);"
+          "o[id]=[[c.x,c.y,c.w,c.h],f.huecos.map(([dx,dy])=>[c.x+dx,c.y+dy])]}"
+          "for(const id of['fregadero','encimera','emplatado','papelera']){const z=C.zonas.estaciones[id];o[id]=[[z.x,z.y,z.w,z.h],z.huecos]}"
+          "console.log(JSON.stringify(o))")
+    r = subprocess.run(["node", "-e", js, os.path.abspath(cfg)], capture_output=True, text=True, check=True)
+    return {k: (tuple(v[0]), [tuple(h) for h in v[1]]) for k, v in json.loads(r.stdout).items()}
+
+
+ZONAS = _geometria()
 FRENTE = 22
 
 
@@ -354,4 +359,94 @@ def papelera_tapa():
     enc = E.Encuadre(ZONAS["papelera"][0])
     E.suelo_visible(False)
     cubo(enc, con_cubo=False)
+    enc.camara()
+
+
+# ---------------------------------------------------------------- las de los locales (casillas grandes y normales)
+
+def cromo():
+    return E.material("cromo", "#e3e8ec", rugosidad=0.18, metal=0.85)
+
+
+@recurso("estaciones/tostadora", "stations/tostadora.png", tam("tostadora"), "procedural", notas="tostadora cromada sobre un mueble (el pan lo pone el juego)")
+def tostadora():
+    rect, huecos = ZONAS["tostadora"]
+    enc = E.Encuadre(rect)
+    M = materiales()
+    x, y, w, h = rect
+    _, tapa = enc.bloque("mueble", x + 4, y + 86, x + w - 4, y + h, FRENTE, M["madera"], 0.05)
+    (ax, ay), (bx, _) = huecos
+    alto = 0.42
+    cx = (ax + bx) / 2
+    x0, y0, z = enc.en_tapa(cx, ay + 2, tapa + alto)
+    E.caja("tostadora", (236 * E.K, 0.62, alto), (x0, y0, tapa + alto / 2), cromo(), biselado=0.13)
+    for hx in (ax, bx):
+        rx, ry, rz = enc.en_tapa(hx, ay, tapa + alto)
+        E.caja("ranura", (80 * E.K, 0.13, 0.04), (rx, ry, rz - 0.005), M["negro"], biselado=0.03)
+    E.caja("palanca", (0.08, 0.14, 0.2), (x0 + 1.24, y0 - 0.1, tapa + alto * 0.6), E.material("palanca", "#4b5058", 0.5), biselado=0.03)
+    enc.camara()
+
+
+@recurso("estaciones/freidora", "stations/freidora.png", tam("freidora"), "procedural", notas="freidora de acero con la cuba de aceite (las cestas las pone el juego)")
+def freidora():
+    rect, huecos = ZONAS["freidora"]
+    enc = E.Encuadre(rect)
+    M = materiales()
+    x, y, w, h = rect
+    _, tapa = enc.bloque("cuerpo", x + 4, y + 70, x + w - 4, y + h, 26, M["acero"], 0.05)
+    enc.bloque("cuba", x + 18, y + 96, x + w - 18, y + h - 52, 2, M["negro"], 0.03, base=tapa - 0.01)
+    enc.bloque("aceite", x + 26, y + 104, x + w - 26, y + h - 60, 2, E.material("aceite", "#b9822a", 0.12), 0.02, base=tapa - 0.004)
+    for k in range(2):
+        E.cilindro("mando", 0.08, 0.06, pos=(enc.X(x + 50 + k * 30), enc.Y(y + h - 10, 0) - 0.02, enc.altura(12)), mat=E.material("mando_r", "#e04848", 0.4), lados=16, biselado=0.02).rotation_euler[0] = math.radians(90)
+    enc.camara()
+
+
+@recurso("estaciones/amasar", "stations/amasar.png", tam("amasar"), "procedural", notas="mesa de mármol con harina y el rodillo")
+def amasar():
+    import random
+    rect, huecos = ZONAS["amasar"]
+    enc = E.Encuadre(rect)
+    M = materiales()
+    x, y, w, h = rect
+    _, tapa = enc.bloque("mesa", x + 4, y + 70, x + w - 4, y + h, 24, M["marmol"], 0.05)
+    random.seed(4)
+    harina = E.material("harina_m", "#ffffff", 0.9)
+    for _ in range(26):
+        px, py, pz = enc.en_tapa(x + 40 + random.random() * (w - 80), y + 100 + random.random() * (h - 150), tapa)
+        E.esfera("harina", random.uniform(0.02, 0.05), (px, py, pz), harina, escala=(1, 1, 0.25), sub=1)
+    # el rodillo, apoyado al fondo
+    rx, ry, rz = enc.en_tapa(x + w / 2, y + 98, tapa)
+    madera = E.material_nodos("rodillo", "#f0c890", vetas=("#d9a466", 0.5, 0.75), escala_vetas=5.0, rugosidad=0.5)
+    r = E.cilindro("rodillo", 0.12, 1.32, pos=(0, 0, 0), mat=madera, lados=24, biselado=0.03)
+    r.rotation_euler[1] = math.radians(90)
+    r.location = (rx, ry, rz + 0.12)
+    for s in (-1, 1):
+        m = E.cilindro("mango", 0.05, 0.26, pos=(0, 0, 0), mat=madera, lados=16, biselado=0.02)
+        m.rotation_euler[1] = math.radians(90)
+        m.location = (rx + s * 0.79, ry, rz + 0.12)
+    enc.camara()
+
+
+@recurso("estaciones/brasa", "stations/brasa.png", tam("brasa", arriba=80), "procedural", notas="brasa de piedra con chimenea de ladrillo (las brasas y la rejilla las pinta el juego)")
+def brasa():
+    rect, huecos = ZONAS["brasa"]
+    enc = E.Encuadre(rect, arriba=80)
+    M = materiales()
+    x, y, w, h = rect
+    enc.bloque("chimenea", x + 70, y - 40, x + w - 70, y + 50, 70, M["ladrillo"], 0.03)
+    _, tapa = enc.bloque("base", x + 4, y + 60, x + w - 4, y + h, 28, M["piedra"], 0.05)
+    enc.bloque("hoyo", x + 20, y + 86, x + w - 20, y + h - 54, 2, M["negro"], 0.03, base=tapa - 0.01)
+    enc.camara()
+
+
+@recurso("estaciones/batidora", "stations/batidora.png", tam("batidora"), "procedural", notas="mueble con la base de la batidora (el vaso lo pinta el juego)")
+def batidora():
+    rect, huecos = ZONAS["batidora"]
+    enc = E.Encuadre(rect)
+    M = materiales()
+    tapa = mueble_madera(enc, M)
+    hx, hy = huecos[0]
+    bx, by, bz = enc.en_tapa(hx, hy + 46, tapa)
+    E.caja("base", (92 * E.K, 0.5, 0.32), (bx, by, tapa + 0.16), E.material("base_b", "#3c4148", 0.45), biselado=0.08)
+    E.cilindro("boton", 0.07, 0.03, pos=(bx, by - 0.26, tapa + 0.14), mat=E.material("boton_b", "#e04848", 0.4), lados=16, biselado=0.01).rotation_euler[0] = math.radians(90)
     enc.camara()

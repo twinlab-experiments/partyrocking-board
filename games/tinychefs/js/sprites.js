@@ -58,5 +58,26 @@
     return true;
   }
 
-  raiz.TCSprites = { cargar, imagen, rutaComida, estacion, enRect, MARGEN, cuantas: () => imagenes.size };
+  // Una capa en gris claro teñida de un color (multiplicar y recortar con su transparencia): así
+  // los comensales se combinan con cualquier ropa, piel y pelo sin una imagen por combinación. Se
+  // tiñe una vez y se guarda (por ruta y color).
+  const tenidas = new Map();
+  function tenida(ruta, color) {
+    const clave = ruta + color;
+    if (tenidas.has(clave)) return tenidas.get(clave);
+    const img = imagen(ruta);
+    if (!img || typeof document === "undefined") return null;
+    const c = document.createElement("canvas");
+    c.width = img.width; c.height = img.height;
+    const g = c.getContext("2d");
+    g.drawImage(img, 0, 0);
+    g.globalCompositeOperation = "multiply";
+    g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(img, 0, 0);
+    tenidas.set(clave, c);
+    return c;
+  }
+
+  raiz.TCSprites = { cargar, imagen, rutaComida, estacion, enRect, tenida, MARGEN, cuantas: () => imagenes.size };
 })(typeof self !== "undefined" ? self : this);

@@ -9,9 +9,9 @@
 //   TCEditorNivel.revisar(n)                → avisos ([] si está bien)
 //   TCEditorNivel.calcularEstrellas(n, Clases)
 (function (raiz, fabrica) {
-  if (typeof module === "object" && module.exports) module.exports = fabrica(require("./recetas.js"), require("./cocinero.js"));
-  else raiz.TCEditorNivel = fabrica(raiz.TCRecetas, raiz.TCCocinero);
-})(typeof self !== "undefined" ? self : this, function (R, Cocinero) {
+  if (typeof module === "object" && module.exports) module.exports = fabrica(require("./recetas.js"), require("./cocinero.js"), require("./locales.js"));
+  else raiz.TCEditorNivel = fabrica(raiz.TCRecetas, raiz.TCCocinero, raiz.TCLocales);
+})(typeof self !== "undefined" ? self : this, function (R, Cocinero, L) {
   "use strict";
 
   const BASE = ["emplatado", "encimera", "papelera"];
@@ -32,19 +32,28 @@
     return completar(n);
   }
 
-  // Lo que se deduce de las recetas y las opciones: estaciones, despensa, llegadas y hora punta.
+  // Lo que se deduce de las recetas y las opciones: el local (el primero donde caben sus
+  // estaciones), las estaciones, la despensa, las llegadas y la hora punta.
   function completar(n) {
     const est = new Set(BASE), ing = new Set();
     for (const r of n.recetas) {
       for (const e of R.estacionesDe(r)) est.add(e);
       for (const i of R.ingredientesDe(r)) ing.add(i);
-      // los extras, si se pueden preparar con lo que hay (y sus estaciones)
-      const extras = [...R.RECETAS[r].extras, ...(R.plan(r).some((c) => c.montaje) ? R.montajeDe("horno").extras : [])];
-      for (const [i, e] of extras) { const c = R.camino(i, e); if (c) { ing.add(i); c.forEach((x) => est.add(x)); } }
     }
     if (n.fregadero) est.add("fregadero"); else est.delete("fregadero");
+    n.local = L ? L.para([...est]) : "restaurante";
+    // los extras, si se pueden preparar en ese local y caben en la despensa (12 casillas)
+    const hay = n.local && L ? new Set(L.estaciones(n.local)) : new Set();
+    for (const r of n.recetas) {
+      const extras = [...R.RECETAS[r].extras, ...(R.plan(r).some((c) => c.montaje) ? R.montajeDe("horno").extras : [])];
+      for (const [i, e] of extras) {
+        const c = R.camino(i, e);
+        if (!c || !c.every((x) => hay.has(x)) || (!ing.has(i) && ing.size >= 12)) continue;
+        ing.add(i); c.forEach((x) => est.add(x));
+      }
+    }
     n.estaciones = [...est];
-    n.ingredientes = R.despensa().filter((i) => ing.has(i));     // en el orden de la despensa
+    n.ingredientes = R.despensa().filter((i) => ing.has(i)).slice(0, 12);     // en el orden de la despensa
     n.llegadas = { primera: 2, cada: [...(RITMOS[n.ritmo] || RITMOS.normal)] };
     if (n.horaPunta && n.duracion) n.horaPunta = { desde: Math.round(n.duracion / 2), dura: Math.round(n.duracion / 6), prisa: 2 };
     else if (n.horaPunta && !n.duracion) n.horaPunta = false;
@@ -75,6 +84,7 @@
   function revisar(n) {
     const avisos = [];
     if (!n.recetas.length) avisos.push("Elige al menos una receta");
+    if (!n.local) avisos.push("Estas recetas no caben en un mismo local: quita alguna");
     if (!n.estrellas) avisos.push("Faltan las estrellas: tócalas para calcularlas");
     if (n.duracion && n.duracion < 150 && n.recetas.some((r) => R.plan(r).some((c) => c.montaje))) avisos.push("Con tan poco tiempo, la pizza es difícil");
     if (n.platosMesa > 1 && n.mesas < 4 && n.paciencia < 60) avisos.push("Dos platos por mesa con poca paciencia: casi nadie esperará");
@@ -84,6 +94,7 @@
   // Juega el nivel con un cocinero de prueba y propone las estrellas.
   // Clases = {Cocina, Comensales, Partida, GestorNiveles}
   function calcularEstrellas(n, Clases, config) {
+    if (!completar(n).local) return null;
     const r = Cocinero.simular({ ...completar(n), estrellas: [1, 2, 3] }, 1, Clases, config);
     n.estrellas = Cocinero.estrellasSugeridas(r.puntos || 0);
     n.prueba = { puntos: r.puntos || 0, servidos: r.servidos || 0 };

@@ -136,6 +136,8 @@
         for (let i = 0; i < 6; i++) {
           const fl = Math.sin(t * 9 + i * 1.7) * 6, w = 18 + hash(i) * 10;
           if (!encendido) { ctx.fillStyle = `rgba(255,${110 + i * 12},50,${0.35 + Math.sin(t * 2 + i) * 0.15})`; circulo(ctx, cx - 40 + i * 16, z.y + 168, 7); ctx.fill(); continue; }
+          const llama = S && S.imagen("effects/fuego.png");
+          if (llama) { const lw = w * 1.6, lh = (52 + fl * 2) * 1.45; ctx.drawImage(llama, cx - 40 + i * 16 - lw / 2, z.y + 166 - lh * 0.8, lw, lh); continue; }
           ctx.fillStyle = ["#ffb43a", "#ff7a2a", "#ffd25a"][i % 3];
           ctx.beginPath(); ctx.ellipse(cx - 40 + i * 16, z.y + 166 - (encendido ? 18 : 6) - fl, w * 0.5, encendido ? 26 + fl : 10, 0, 0, TAU); ctx.fill();
         }
@@ -200,8 +202,10 @@
         });
       }
       // insignias de estado en cada estación (progreso, listo, cuidado, dar la vuelta)
-      for (const est of ["tabla", "bol", "sarten", "olla", "parrilla", "horno"]) {
-        if (!k.activa(est)) continue;
+      // las estaciones de los locales (escena-locales.js)
+      if (this._dinamicoLocales) this._dinamicoLocales(ctx, t, agitar);
+      for (const est of ["tabla", "bol", "sarten", "olla", "parrilla", "horno", ...(raiz.TCEscena.NUEVAS || [])]) {
+        if (!k.activa(est) || !Z[est]) continue;
         Z[est].huecos.forEach(([x, y], i) => this._insignia(ctx, est, i, x, y, t));
       }
     },
@@ -269,6 +273,15 @@
     },
 
     _fuego(ctx, x, y, t) {
+      const S = raiz.TCSprites, img = S && S.imagen("effects/llama.png");
+      if (img) {      // llamas de pie alrededor del quemador (las de detrás quedan tapadas por la sartén o la olla)
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * TAU, f = 1 + Math.sin(t * 20 + i * 2) * 0.25;
+          const w = 24 * f, h = 42 * f, px = x + Math.cos(a) * 98, py = y + Math.sin(a) * 66 + 16;
+          ctx.drawImage(img, px - w / 2, py - h * 0.85, w, h);
+        }
+        return;
+      }
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * TAU, f = 1 + Math.sin(t * 20 + i * 2) * 0.25;
         ctx.fillStyle = i % 2 ? "rgba(90,170,255,0.9)" : "rgba(160,215,255,0.9)";
@@ -288,7 +301,8 @@
     _icono(ctx, id, x, y, s, color) {
       ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
       ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.lineJoin = "round";
-      if (id === "fuego") { ctx.beginPath(); ctx.moveTo(0, -16); ctx.bezierCurveTo(14, -4, 14, 12, 0, 14); ctx.bezierCurveTo(-14, 12, -14, -2, -4, -8); ctx.bezierCurveTo(-4, 0, 2, 0, 0, -16); ctx.fill(); }
+      if (id === "rodillo") { ctx.rotate(-0.5); rr(ctx, -14, -6, 28, 12, 5); ctx.fill(); ctx.fillRect(-22, -2, 8, 4); ctx.fillRect(14, -2, 8, 4); }
+      else if (id === "fuego") { ctx.beginPath(); ctx.moveTo(0, -16); ctx.bezierCurveTo(14, -4, 14, 12, 0, 14); ctx.bezierCurveTo(-14, 12, -14, -2, -4, -8); ctx.bezierCurveTo(-4, 0, 2, 0, 0, -16); ctx.fill(); }
       else if (id === "gota") { ctx.beginPath(); ctx.moveTo(0, -16); ctx.bezierCurveTo(12, 0, 12, 14, 0, 14); ctx.bezierCurveTo(-12, 14, -12, 0, 0, -16); ctx.fill(); }
       else if (id === "cuchillo") { ctx.rotate(-0.7); ctx.beginPath(); ctx.moveTo(-14, -3); ctx.lineTo(14, -6); ctx.quadraticCurveTo(18, 0, 14, 3); ctx.lineTo(-14, 3); ctx.fill(); ctx.fillRect(-22, -2, 10, 4); }
       else if (id === "batidor") { ctx.lineWidth = 3; for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.ellipse(k * 3, 2, 7, 13, 0, 0, TAU); ctx.stroke(); } ctx.fillRect(-2, -22, 4, 10); }
@@ -330,7 +344,12 @@
         if (primera === i) { const z = this.Z.estaciones[est]; this._pista(ctx, z.x + z.w / 2, z.y + z.h - 26, "¡Dale la vuelta!", t); }
       } else if (e === "lista") {
         const q = k.quemadura(est, i);
-        if (q > 0.5) {
+        if (this.alPunto && this.alPunto(est, i)) {       // la brasa: ¡sácalo ya, que está al punto!
+          const s = 1 + Math.sin(t * 9) * 0.1;
+          ctx.save(); ctx.translate(bx, by); ctx.scale(s, s); ctx.fillStyle = "#ffc93a"; ctx.shadowColor = "rgba(0,0,0,0.25)"; ctx.shadowBlur = 6; circulo(ctx, 0, 0, 24); ctx.fill(); ctx.restore();
+          this._icono(ctx, "bien", bx, by, 0.9, "#8a5a00");
+          this._pista(ctx, x, y - 74, "¡Al punto!", t);
+        } else if (q > 0.5) {
           const parp = Math.sin(t * (10 + q * 10)) > 0;
           ctx.save(); ctx.fillStyle = parp ? "#ff7a3a" : "#ffb35a"; ctx.shadowColor = "rgba(0,0,0,0.25)"; ctx.shadowBlur = 6; circulo(ctx, bx, by, 22); ctx.fill(); ctx.restore();
           this._icono(ctx, "fuego", bx, by, 0.7, "#fff");

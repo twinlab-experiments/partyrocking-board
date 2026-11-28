@@ -175,6 +175,7 @@
   };
 
   D.cebolla = (ctx, e) => {
+    if (e === "asado") return asado(ctx, () => D.cebolla(ctx, "crudo"));
     if (e === "cortado" || e === "cocinado") {
       const cocido = e === "cocinado";
       [[-14, -8, 15], [14, -6, 13], [0, 12, 14], [-18, 14, 10], [18, 14, 10]].forEach(([x, y, r]) => {
@@ -191,14 +192,17 @@
   };
 
   D.zanahoria = (ctx, e) => {
-    if (e === "cortado") {
+    if (e === "cortado" || e === "hervido") {     // hervida: más clara y brillante
+      const [c1, c2, b, c] = e === "hervido" ? ["#ffc98a", "#f39a4a", "#d97a30", "#ffdcae"] : ["#ffb15a", "#e8731c", "#c95f12", "#ffc278"];
       [[-16, -10], [12, -12], [-4, 10], [18, 12], [-20, 14]].forEach(([x, y]) => {
         sombra(ctx, x + 2, y + 6, 13, 5, 0.18);
-        bola(ctx, x, y, 12, "#ffb15a", "#e8731c", "#c95f12");
-        ctx.fillStyle = "#ffc278"; circulo(ctx, x, y, 6); ctx.fill();
+        bola(ctx, x, y, 12, c1, c2, b);
+        ctx.fillStyle = c; circulo(ctx, x, y, 6); ctx.fill();
+        if (e === "hervido") brillo(ctx, x - 4, y - 4, 4, 2, 0.6);
       });
       return;
     }
+    if (e === "batido") return salsa(ctx, "#e8731c", "#ffb766");     // la crema
     sombra(ctx, 4, 26, 38, 8);
     ctx.save(); ctx.rotate(-0.7);
     const g = ctx.createLinearGradient(-10, 0, 10, 0);
@@ -213,6 +217,7 @@
   };
 
   D.pimiento = (ctx, e) => {
+    if (e === "asado") return asado(ctx, () => D.pimiento(ctx, "crudo"));
     if (e === "cortado") {
       [[-14, -4, 0.4], [10, -12, -0.3], [4, 12, 1.1], [-16, 16, 1.8], [20, 8, 0.8]].forEach(([x, y, a]) => {
         ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -289,7 +294,21 @@
     ctx.fillStyle = "rgba(255,240,200,0.4)"; elipse(ctx, -8, -8, 10, 4, -0.4); ctx.fill();
   };
 
-  D.pan = (ctx) => {
+  D.pan = (ctx, e) => {
+    if (e === "tostado") {                       // dos rebanadas tostadas
+      [[-12, -6, -0.2], [12, 6, 0.15]].forEach(([x, y, a]) => {
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+        sombra(ctx, 2, 22, 30, 8, 0.2);
+        ctx.fillStyle = "#9a5a22"; rr(ctx, -26, -24, 52, 46, 14); ctx.fill();
+        const g = ctx.createRadialGradient(-6, -8, 4, 0, 0, 30);
+        g.addColorStop(0, "#f4c27a"); g.addColorStop(1, "#d68f3e");
+        ctx.fillStyle = g; rr(ctx, -21, -19, 42, 36, 10); ctx.fill();
+        ctx.strokeStyle = "rgba(150,80,30,0.35)"; ctx.lineWidth = 2;
+        for (const k of [-8, 2, 12]) { ctx.beginPath(); ctx.moveTo(-14, k - 6); ctx.lineTo(14, k - 10); ctx.stroke(); }
+        ctx.restore();
+      });
+      return;
+    }
     sombra(ctx, 3, 26, 38, 10);
     ctx.fillStyle = "#c27a33"; elipse(ctx, 0, 10, 36, 20); ctx.fill();
     const g = ctx.createRadialGradient(-10, -14, 4, 0, 0, 40);
@@ -302,6 +321,36 @@
   };
 
   D.harina = (ctx, e) => {
+    if (e === "estirado") {                       // la masa estirada, fina, con harina por encima
+      sombra(ctx, 3, 18, 42, 10);
+      const g = ctx.createRadialGradient(-10, -8, 4, 0, 0, 42);
+      g.addColorStop(0, "#fffaf0"); g.addColorStop(1, "#efdcb8");
+      ctx.fillStyle = g; ctx.strokeStyle = "#d8c09a"; ctx.lineWidth = 2.5;
+      elipse(ctx, 0, 0, 40, 32); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.8)"; for (let i = 0; i < 10; i++) { circulo(ctx, -26 + hash(i) * 52, -20 + hash(i + 5) * 40, 1.6); ctx.fill(); }
+      return;
+    }
+    if (e === "hervido") {                        // tallarines: cintas anchas
+      sombra(ctx, 2, 18, 38, 9);
+      ctx.lineCap = "round";
+      for (let i = 0; i < 9; i++) {
+        ctx.strokeStyle = i % 2 ? "#f4d78a" : "#ecc86c"; ctx.lineWidth = 6;
+        ctx.beginPath(); const y0 = -20 + i * 5;
+        ctx.moveTo(-30, y0); ctx.bezierCurveTo(-10, y0 - 14 + hash(i) * 10, 10, y0 + 14 - hash(i + 3) * 10, 30, y0 + 2); ctx.stroke();
+      }
+      return;
+    }
+    if (e === "cocinado") {                       // un crep: fino, dorado y con tostaditos
+      sombra(ctx, 3, 18, 40, 10);
+      const g = ctx.createRadialGradient(-8, -8, 4, 0, 0, 40);
+      g.addColorStop(0, "#fbe2a6"); g.addColorStop(1, "#e3a85a");
+      ctx.fillStyle = g; ctx.strokeStyle = "#c98a3e"; ctx.lineWidth = 2.5;
+      elipse(ctx, 0, 0, 38, 30); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(170,100,40,0.35)";
+      for (let i = 0; i < 9; i++) { elipse(ctx, -24 + hash(i) * 48, -18 + hash(i + 4) * 36, 3 + hash(i + 8) * 3, 2, hash(i) * 3); ctx.fill(); }
+      brillo(ctx, -12, -10, 9, 4, 0.35);
+      return;
+    }
     if (e === "batido") {
       sombra(ctx, 3, 22, 36, 10);
       const g = ctx.createRadialGradient(-10, -10, 4, 0, 2, 36);
@@ -451,6 +500,129 @@
     ctx.restore();
   }
 
+  // Un asado de la brasa: el dibujo crudo, más oscuro y con marcas.
+  function asado(ctx, dibujar) {
+    ctx.save(); ctx.filter = "brightness(0.78) saturate(1.15) sepia(0.25)"; dibujar(); ctx.restore();
+    ctx.strokeStyle = "rgba(40,20,10,0.55)"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    for (const k of [-14, 2, 18]) { ctx.beginPath(); ctx.moveTo(k - 14, -16); ctx.lineTo(k + 4, 18); ctx.stroke(); }
+  }
+
+  // Los ingredientes de los locales
+  D.patata = (ctx, e) => {
+    if (e === "cortado" || e === "frito") {       // bastones (crudos, pálidos; fritos, dorados)
+      const [c1, c2, b] = e === "frito" ? ["#ffd66b", "#e9a52c", "#c9861c"] : ["#f8edc8", "#e8d39c", "#cdb47a"];
+      for (let i = 0; i < 9; i++) {
+        const x = -26 + (i % 5) * 13 + hash(i) * 4, y = -8 + Math.floor(i / 5) * 14 + hash(i + 2) * 4, a = -0.4 + hash(i + 4) * 0.8;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+        sombra(ctx, 1, 16, 6, 3, 0.15);
+        const g = ctx.createLinearGradient(-4, 0, 4, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);
+        ctx.fillStyle = g; ctx.strokeStyle = b; ctx.lineWidth = 1.5; rr(ctx, -4, -18, 8, 34, 3); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      return;
+    }
+    if (e === "asado") {                          // media patata asada con su piel
+      sombra(ctx, 3, 22, 34, 9);
+      ctx.fillStyle = "#8a5a2e"; elipse(ctx, 0, 4, 32, 24); ctx.fill();
+      const g = ctx.createRadialGradient(-6, -4, 3, 0, 2, 26);
+      g.addColorStop(0, "#fff0b8"); g.addColorStop(1, "#e9c06a");
+      ctx.fillStyle = g; elipse(ctx, 0, 1, 26, 19); ctx.fill();
+      ctx.strokeStyle = "rgba(120,60,20,0.5)"; ctx.lineWidth = 3; for (const k of [-10, 2, 14]) { ctx.beginPath(); ctx.moveTo(k - 6, -12); ctx.lineTo(k + 2, 14); ctx.stroke(); }
+      ctx.fillStyle = "#fff6d8"; elipse(ctx, 4, -2, 7, 4); ctx.fill();
+      return;
+    }
+    sombra(ctx, 3, 26, 36, 9);
+    bola(ctx, 0, 2, 32, "#e8c48a", "#b98a4e", "#9a6e3a");
+    ctx.save(); ctx.scale(1, 0.78); ctx.restore();
+    ctx.fillStyle = "rgba(120,80,40,0.5)"; for (let i = 0; i < 6; i++) { circulo(ctx, -18 + hash(i) * 36, -16 + hash(i + 3) * 34, 2.2); ctx.fill(); }
+    brillo(ctx, -10, -10, 8, 4, 0.35);
+  };
+
+  D.fresa = (ctx, e) => {
+    if (e === "batido") return vaso(ctx, "#ff8fa6", "#f2577a");
+    sombra(ctx, 3, 28, 30, 8);
+    const g = ctx.createRadialGradient(-8, -6, 3, 0, 4, 34);
+    g.addColorStop(0, "#ff6b7d"); g.addColorStop(1, "#c8213b");
+    ctx.fillStyle = g; ctx.strokeStyle = "#a81a31"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, 32); ctx.bezierCurveTo(-34, 10, -30, -24, 0, -22); ctx.bezierCurveTo(30, -24, 34, 10, 0, 32); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ffe59a"; for (let i = 0; i < 12; i++) { elipse(ctx, -16 + hash(i) * 32, -12 + hash(i + 6) * 34, 1.6, 2.4, hash(i) * 3); ctx.fill(); }
+    ctx.fillStyle = "#4fa83a";
+    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.55; ctx.save(); ctx.translate(0, -22); ctx.rotate(a + Math.PI / 2); elipse(ctx, 0, -9, 5, 11); ctx.fill(); ctx.restore(); }
+    brillo(ctx, -10, -8, 6, 3, 0.45);
+  };
+
+  D.platano = (ctx, e) => {
+    if (e === "cortado") {
+      [[-16, -8], [10, -12], [-4, 10], [18, 10]].forEach(([x, y]) => {
+        sombra(ctx, x + 2, y + 6, 12, 5, 0.18);
+        bola(ctx, x, y, 11, "#fff8d8", "#f1df9a", "#d9c27a");
+        ctx.fillStyle = "rgba(160,120,60,0.45)"; circulo(ctx, x, y, 2.5); ctx.fill();
+      });
+      return;
+    }
+    sombra(ctx, 2, 24, 38, 8);
+    ctx.save(); ctx.rotate(-0.3);
+    const g = ctx.createLinearGradient(0, -20, 0, 20); g.addColorStop(0, "#ffe46a"); g.addColorStop(1, "#e8b81e");
+    ctx.fillStyle = g; ctx.strokeStyle = "#c79a12"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-36, -6); ctx.quadraticCurveTo(0, 30, 36, -10); ctx.quadraticCurveTo(0, 14, -36, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6b4a22"; rr(ctx, 33, -16, 7, 9, 2); ctx.fill(); circulo(ctx, -36, -6, 3); ctx.fill();
+    ctx.restore();
+  };
+
+  D.salchicha = (ctx, e) => {
+    const asada = e === "asado";
+    sombra(ctx, 2, 18, 40, 8);
+    ctx.save(); ctx.rotate(-0.2);
+    const g = ctx.createLinearGradient(0, -12, 0, 12);
+    g.addColorStop(0, asada ? "#c8653a" : "#f29a8a"); g.addColorStop(1, asada ? "#8a3a1a" : "#d76d62");
+    ctx.fillStyle = g; ctx.strokeStyle = asada ? "#6a2a10" : "#b8574e"; ctx.lineWidth = 2.5;
+    rr(ctx, -38, -11, 76, 22, 11); ctx.fill(); ctx.stroke();
+    if (asada) { ctx.strokeStyle = "rgba(60,20,5,0.6)"; ctx.lineWidth = 3; for (const x of [-20, -4, 12, 26]) { ctx.beginPath(); ctx.moveTo(x - 4, -9); ctx.lineTo(x + 4, 9); ctx.stroke(); } }
+    brillo(ctx, -14, -5, 12, 3, 0.35);
+    ctx.restore();
+  };
+
+  D.chuleta = (ctx, e) => {
+    const asada = e === "asado";
+    sombra(ctx, 3, 26, 42, 10);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(-36, -8); ctx.bezierCurveTo(-36, -30, 10, -34, 30, -16); ctx.bezierCurveTo(44, -2, 30, 26, 4, 26); ctx.bezierCurveTo(-26, 28, -36, 12, -36, -8); ctx.closePath();
+    const g = ctx.createLinearGradient(0, -30, 0, 28);
+    if (asada) { g.addColorStop(0, "#a0582c"); g.addColorStop(1, "#6a3416"); } else { g.addColorStop(0, "#e0505e"); g.addColorStop(1, "#a8283a"); }
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = asada ? "#4a220c" : "#8a1f2e"; ctx.lineWidth = 3; ctx.stroke();
+    // la grasa de un lado y el hueso
+    ctx.strokeStyle = asada ? "#e9c08a" : "#fff0e6"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-30, -18); ctx.bezierCurveTo(-10, -32, 18, -30, 30, -16); ctx.stroke();
+    ctx.fillStyle = "#fbf3e4"; rr(ctx, -6, -6, 8, 26, 4); ctx.fill(); rr(ctx, -12, 8, 24, 7, 3); ctx.fill();
+    if (asada) { ctx.strokeStyle = "rgba(40,15,5,0.6)"; ctx.lineWidth = 4; for (const k of [-20, 0, 20]) { ctx.beginPath(); ctx.moveTo(k - 10, -18); ctx.lineTo(k + 6, 20); ctx.stroke(); } }
+    ctx.restore();
+  };
+
+  D.pescado = (ctx, e) => {
+    const asado_ = e === "asado";
+    sombra(ctx, 2, 20, 44, 9);
+    ctx.save(); ctx.rotate(-0.12);
+    const g = ctx.createLinearGradient(0, -18, 0, 18);
+    if (asado_) { g.addColorStop(0, "#e2a65a"); g.addColorStop(1, "#a8692c"); } else { g.addColorStop(0, "#c9dbe6"); g.addColorStop(1, "#7c9cb0"); }
+    ctx.fillStyle = g; ctx.strokeStyle = asado_ ? "#7a4a1c" : "#5e7e92"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-30, 0); ctx.bezierCurveTo(-14, -20, 20, -18, 32, 0); ctx.bezierCurveTo(20, 18, -14, 20, -30, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-44, -14); ctx.lineTo(-40, 0); ctx.lineTo(-44, 14); ctx.closePath(); ctx.fill(); ctx.stroke();   // cola
+    ctx.fillStyle = "#fff"; circulo(ctx, 20, -4, 4); ctx.fill(); ctx.fillStyle = "#223"; circulo(ctx, 21, -4, 2); ctx.fill();
+    if (asado_) { ctx.strokeStyle = "rgba(60,30,10,0.55)"; ctx.lineWidth = 3.5; for (const k of [-14, -2, 10]) { ctx.beginPath(); ctx.moveTo(k - 5, -12); ctx.lineTo(k + 5, 12); ctx.stroke(); } }
+    else { ctx.strokeStyle = "rgba(255,255,255,0.5)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-20, 2); ctx.quadraticCurveTo(4, -6, 24, 2); ctx.stroke(); }
+    ctx.restore();
+  };
+
+  // Un vaso de batido con su pajita.
+  function vaso(ctx, c1, c2) {
+    sombra(ctx, 2, 30, 24, 7, 0.2);
+    ctx.fillStyle = "rgba(230,240,248,0.85)"; ctx.strokeStyle = "#c9d6e0"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-20, -28); ctx.lineTo(20, -28); ctx.lineTo(15, 30); ctx.lineTo(-15, 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const g = ctx.createLinearGradient(0, -20, 0, 30); g.addColorStop(0, c1); g.addColorStop(1, c2);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-18, -16); ctx.lineTo(18, -16); ctx.lineTo(14, 27); ctx.lineTo(-14, 27); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff6f8"; elipse(ctx, 0, -18, 19, 6); ctx.fill();
+    ctx.strokeStyle = "#5bb0e8"; ctx.lineWidth = 4; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(6, -14); ctx.lineTo(14, -40); ctx.lineTo(22, -42); ctx.stroke();
+  }
+
   // ---------------------------------------------------------------- platos y recetas
 
   function vajilla(ctx, r, cuenco = false, sucio = false) {
@@ -513,8 +685,122 @@
     },
   };
 
+  // Las recetas nuevas (merendero)
+  RECETA.bocadillo = (ctx, extras = []) => {
+    vajilla(ctx, 46);
+    ctx.save(); ctx.rotate(-0.25);
+    sombra(ctx, 0, 14, 44, 10, 0.25);
+    ctx.fillStyle = "#c8792e"; rr(ctx, -42, -2, 84, 18, 9); ctx.fill();                       // pan de abajo
+    if (extras.includes("lechuga")) { ctx.fillStyle = "#6fc04a"; ctx.beginPath(); for (let i = 0; i <= 14; i++) ctx.lineTo(-40 + i * 5.7, -4 + (i % 2) * 5); ctx.lineTo(40, -8); ctx.lineTo(-40, -8); ctx.fill(); }
+    ctx.fillStyle = "#e5402e"; for (const x of [-24, 0, 24]) { elipse(ctx, x, -6, 11, 5); ctx.fill(); }   // tomate
+    ctx.fillStyle = "#ffc93a"; rr(ctx, -36, -12, 72, 7, 3); ctx.fill();                       // queso
+    if (extras.includes("pimiento")) { ctx.fillStyle = "#f7bd1b"; for (const x of [-14, 14]) { rr(ctx, x - 7, -16, 14, 5, 2); ctx.fill(); } }
+    const g = ctx.createLinearGradient(0, -30, 0, -8);
+    g.addColorStop(0, "#f2b766"); g.addColorStop(1, "#c57a30");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -12, 42, 16, 0, Math.PI, 0); ctx.closePath(); ctx.fill();   // pan de arriba
+    ctx.strokeStyle = "rgba(255,240,210,0.7)"; ctx.lineWidth = 2.5;
+    for (const x of [-22, 0, 22]) { ctx.beginPath(); ctx.moveTo(x - 6, -22); ctx.lineTo(x + 6, -16); ctx.stroke(); }
+    ctx.restore();
+  };
+  RECETA.crep = (ctx, extras = []) => {
+    vajilla(ctx, 46);
+    ctx.save(); ctx.scale(0.9, 0.9);
+    sombra(ctx, 2, 16, 40, 10, 0.22);
+    // doblado en abanico (un cuarto de círculo con el borde redondeado)
+    const g = ctx.createRadialGradient(-20, 20, 6, -20, 20, 70);
+    g.addColorStop(0, "#fbe2a6"); g.addColorStop(1, "#e0a04f");
+    ctx.fillStyle = g; ctx.strokeStyle = "#c98a3e"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-30, 26); ctx.arc(-30, 26, 64, -Math.PI / 2, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(170,100,40,0.3)"; for (let i = 0; i < 6; i++) { elipse(ctx, -16 + hash(i) * 40, -18 + hash(i + 3) * 36, 3, 2); ctx.fill(); }
+    ctx.restore();
+    if (extras.includes("queso")) { ctx.fillStyle = "#fff3b8"; for (let i = 0; i < 8; i++) { rr(ctx, -6 + hash(i) * 24, -16 + hash(i + 3) * 22, 6, 2.5, 1); ctx.fill(); } }
+    if (extras.includes("champi")) { ctx.save(); ctx.scale(0.4, 0.4); ctx.translate(70, 50); D.champi(ctx, "cocinado"); ctx.restore(); }
+  };
+  RECETA.crema = (ctx, extras = []) => {
+    vajilla(ctx, 46, true);
+    const g = ctx.createRadialGradient(-8, -8, 4, 0, 0, 34);
+    g.addColorStop(0, "#ffb766"); g.addColorStop(1, "#e8731c");
+    ctx.fillStyle = g; circulo(ctx, 0, 0, 32); ctx.fill();
+    ctx.strokeStyle = "rgba(255,240,220,0.8)"; ctx.lineWidth = 3;                              // el chorrito de nata
+    ctx.beginPath(); for (let i = 0; i < 40; i++) { const a = i * 0.35, r = 3 + i * 0.45; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * 0.85); } ctx.stroke();
+    if (extras.includes("queso")) { ctx.fillStyle = "#fff3b8"; for (let i = 0; i < 7; i++) { rr(ctx, -14 + hash(i) * 26, -16 + hash(i + 5) * 26, 5, 2.5, 1); ctx.fill(); } }
+    if (extras.includes("pan")) { ctx.fillStyle = "#d9974a"; for (let i = 0; i < 5; i++) { rr(ctx, -18 + hash(i + 2) * 34, -14 + hash(i + 7) * 28, 7, 7, 2); ctx.fill(); } }
+    ctx.fillStyle = "#4a9a3a"; elipse(ctx, 10, -10, 5, 3, 0.6); ctx.fill();
+  };
+
+  // Las recetas de los locales
+  const encima = (ctx, f, x, y, s) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); f(); ctx.restore(); };
+  RECETA.tostadas = (ctx, extras = []) => {
+    vajilla(ctx, 46);
+    encima(ctx, () => D.pan(ctx, "tostado"), 0, 0, 0.95);
+    ctx.fillStyle = "rgba(214,52,32,0.85)"; for (const [x, y, a] of [[-12, -6, -0.2], [12, 6, 0.15]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); rr(ctx, -16, -14, 32, 26, 8); ctx.fill(); ctx.restore(); }
+    if (extras.includes("queso")) { ctx.fillStyle = "#fff3b8"; for (let i = 0; i < 8; i++) { rr(ctx, -18 + hash(i) * 34, -16 + hash(i + 3) * 30, 6, 2.5, 1); ctx.fill(); } }
+  };
+  RECETA.patatas = (ctx) => {
+    sombra(ctx, 0, 30, 40, 10, 0.22);
+    ctx.fillStyle = "#e04848"; ctx.beginPath(); ctx.moveTo(-28, -6); ctx.lineTo(28, -6); ctx.lineTo(20, 34); ctx.lineTo(-20, 34); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; for (const x of [-14, 0, 14]) { ctx.beginPath(); ctx.moveTo(x - 4, -6); ctx.lineTo(x + 4, -6); ctx.lineTo(x + 3, 34); ctx.lineTo(x - 3, 34); ctx.closePath(); ctx.fill(); }
+    ctx.lineCap = "round";
+    for (let i = 0; i < 11; i++) { const x = -22 + i * 4.4, h = 26 + hash(i) * 16; ctx.strokeStyle = i % 2 ? "#ffd66b" : "#f2b838"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(x, -2); ctx.lineTo(x + (hash(i + 3) - 0.5) * 10, -2 - h); ctx.stroke(); }
+  };
+  RECETA.batido = (ctx, extras = []) => {
+    sombra(ctx, 0, 30, 34, 8, 0.2);
+    ctx.fillStyle = "#f3f3f0"; elipse(ctx, 0, 30, 32, 9); ctx.fill();
+    ctx.save(); ctx.scale(1.05, 1.05); vaso(ctx, "#ff8fa6", "#f2577a"); ctx.restore();
+    if (extras.includes("platano")) { ctx.save(); ctx.translate(-22, -22); ctx.scale(0.5, 0.5); bola(ctx, 0, 0, 11, "#fff8d8", "#f1df9a", "#d9c27a"); ctx.restore(); }
+    ctx.fillStyle = "#e8213b"; circulo(ctx, -6, -26, 6); ctx.fill();
+  };
+  RECETA.perrito = (ctx, extras = []) => {
+    vajilla(ctx, 46);
+    ctx.save(); ctx.rotate(-0.2);
+    sombra(ctx, 0, 14, 44, 10, 0.25);
+    ctx.fillStyle = "#e2a25a"; rr(ctx, -42, -14, 84, 30, 15); ctx.fill();
+    ctx.fillStyle = "#f6c983"; rr(ctx, -38, -10, 76, 12, 6); ctx.fill();
+    encima(ctx, () => D.salchicha(ctx, "asado"), 0, -4, 0.95);
+    ctx.strokeStyle = "#ffcf2e"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); for (let i = 0; i <= 12; i++) ctx.lineTo(-30 + i * 5, -8 + (i % 2) * 5); ctx.stroke();
+    if (extras.includes("cebolla")) { ctx.strokeStyle = "#b45aa5"; ctx.lineWidth = 2.5; for (const x of [-16, 12]) { circulo(ctx, x, -14, 5); ctx.stroke(); } }
+    if (extras.includes("pimiento")) { ctx.fillStyle = "#f7bd1b"; for (const x of [-4, 22]) { rr(ctx, x - 5, -18, 10, 5, 2); ctx.fill(); } }
+    ctx.restore();
+  };
+  RECETA.tallarines = (ctx, extras = []) => {
+    vajilla(ctx, 46, true);
+    encima(ctx, () => D.harina(ctx, "hervido"), 0, 0, 1.05);
+    const g = ctx.createRadialGradient(-4, -4, 2, 0, 0, 20);
+    g.addColorStop(0, "#ff7a5c"); g.addColorStop(1, "#d93725");
+    ctx.fillStyle = g; ctx.beginPath(); for (let i = 0; i <= 16; i++) { const a = (i / 16) * TAU, r = 16 + Math.sin(a * 5) * 3; ctx.lineTo(Math.cos(a) * r, -2 + Math.sin(a) * r * 0.8); } ctx.fill();
+    if (extras.includes("queso")) { ctx.fillStyle = "#fff3b8"; for (let i = 0; i < 8; i++) { rr(ctx, -10 + hash(i) * 20, -10 + hash(i + 3) * 14, 5, 2.5, 1); ctx.fill(); } }
+    if (extras.includes("champi")) encima(ctx, () => D.champi(ctx, "cocinado"), 18, 14, 0.45);
+    ctx.fillStyle = "#4a9a3a"; elipse(ctx, 6, -8, 6, 3.5, 0.6); ctx.fill();
+  };
+  RECETA.chuleton = (ctx, extras = []) => {
+    vajilla(ctx, 48);
+    encima(ctx, () => D.chuleta(ctx, "asado"), -6, -4, 0.85);
+    encima(ctx, () => D.patata(ctx, "asado"), 24, 20, 0.5);
+    if (extras.includes("pimiento")) encima(ctx, () => D.pimiento(ctx, "asado"), -26, 22, 0.42);
+  };
+  RECETA.pescado = (ctx, extras = []) => {
+    vajilla(ctx, 48);
+    encima(ctx, () => D.pescado(ctx, "asado"), 0, -2, 0.9);
+    ctx.fillStyle = "#fff27a"; ctx.strokeStyle = "#e8c51e"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(26, 18, 10, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (extras.includes("lechuga")) encima(ctx, () => D.lechuga(ctx, "cortado"), -24, 20, 0.4);
+    if (extras.includes("patata")) encima(ctx, () => D.patata(ctx, "asado"), 4, 24, 0.4);
+  };
+  RECETA.escalivada = (ctx, extras = []) => {
+    vajilla(ctx, 46);
+    encima(ctx, () => D.pimiento(ctx, "asado"), -14, -4, 0.62);
+    encima(ctx, () => D.cebolla(ctx, "asado"), 16, 6, 0.55);
+    if (extras.includes("tomate")) encima(ctx, () => D.tomate(ctx, "cortado"), 0, 22, 0.38);
+    ctx.fillStyle = "rgba(120,160,40,0.7)"; for (let i = 0; i < 5; i++) { circulo(ctx, -20 + hash(i) * 40, -16 + hash(i + 2) * 32, 1.8); ctx.fill(); }
+  };
+
   // Dónde van los extras sobre cada plato (unidades de 100 px) y su tamaño.
   const EXTRAS = {
+    tostadas: [[0.3, 0.2]], perrito: [[0.34, 0.22], [-0.34, 0.22]], batido: [[-0.3, -0.2]],
+    tallarines: [[0.22, 0.16], [-0.2, 0.18]], chuleton: [[-0.3, 0.22]], pescado: [[-0.3, 0.2], [0.3, 0.2]], escalivada: [[0.0, 0.3]],
+    bocadillo: [[0.34, 0.22], [-0.34, 0.22]],
+    crep: [[0.3, 0.18], [-0.28, 0.2]],
+    crema: [[0.3, 0.2], [-0.3, 0.2]],
     ensalada: [[0.22, 0.12], [-0.2, 0.16], [0.02, -0.2]],
     hamburguesa: [[0.36, 0.2], [-0.36, 0.22]],
     pasta: [[0.22, 0.16], [-0.2, 0.18]],
@@ -548,7 +834,8 @@
 
   function recetaDirecta(ctx, id, x, y, s = 1, extras = []) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    RECETA[id](ctx, extras);
+    if (RECETA[id]) RECETA[id](ctx, extras);
+    else { vajilla(ctx, 46); const r = R.RECETAS[id]; if (r) r.requiere.forEach(([ing, e], k) => comidaDirecta(ctx, { ing, estado: e }, (k - (r.requiere.length - 1) / 2) * 30, 0, 0.6)); }
     ctx.restore();
   }
 

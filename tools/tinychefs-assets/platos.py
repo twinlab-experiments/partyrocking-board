@@ -152,3 +152,150 @@ def pizza():
         a = k * math.pi / 2 + 0.5
         E.esfera("albahaca", 0.04, (0.2 * math.cos(a), 0.2 * math.sin(a), 0.14), E.material("albahaca", "#3f9a3a", 0.5), escala=(1.6, 0.8, 0.3))
     encuadrar(p)
+
+
+# ---------------------------------------------------------------- merendero
+
+@recurso("platos/bocadillo", "dishes/bocadillo.png", TAM, "procedural", notas="barra de pan con queso y tomate")
+def bocadillo():
+    p = plato()
+    zp = 0.05
+    pan = E.material_nodos("barra", "#d98f3c", vetas=("#c97a2a", 0.5, 0.72), escala_vetas=4.0, rugosidad=0.55, relieve=0.08)
+    objs = [E.esfera("pan_abajo", 1.0, (0, 0, zp + 0.04), pan, escala=(0.4, 0.15, 0.06), sub=4)]
+    # el relleno asoma por delante: lechuga, queso y rodajas de tomate
+    objs.append(I.lechuga_rizada(0.1, zp + 0.08) if hasattr(I, "lechuga_rizada") else lechuga_rizada(0.1, zp + 0.08))
+    objs[-1].scale = (3.6, 1.6, 1)
+    q = E.caja("queso", (0.66, 0.28, 0.03), (0, -0.02, zp + 0.11), E.material("queso_b", "#ffc93a", 0.4), biselado=0.008)
+    objs.append(q)
+    for x in (-0.2, 0.0, 0.2):
+        objs.append(E.cilindro("tomate", 0.085, 0.03, pos=(x, -0.1, zp + 0.12), mat=E.material("tomate_b", "#e5402e", 0.35), lados=24, biselado=0.01))
+    objs.append(E.esfera("pan_arriba", 1.0, (0, 0.05, zp + 0.2), pan, escala=(0.4, 0.14, 0.09), sub=4))
+    for o in objs:
+        x, y = o.location.x, o.location.y
+        a = math.radians(-18)
+        o.location.x, o.location.y = x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
+        o.rotation_euler[2] += a
+    encuadrar(p)
+
+
+@recurso("platos/crep", "dishes/crep.png", TAM, "procedural", notas="crep doblado en abanico")
+def crep():
+    p = plato()
+    import bmesh
+    me = E.bpy.data.meshes.new("crep")
+    o = E.bpy.data.objects.new("crep", me)
+    E.bpy.context.scene.collection.objects.link(o)
+    bm = bmesh.new()
+    c = bm.verts.new((-0.2, -0.16, 0))
+    borde = [bm.verts.new((-0.2 + math.cos(a) * 0.5, -0.16 + math.sin(a) * 0.5, 0)) for a in [math.radians(5 + i * 80 / 16) for i in range(17)]]
+    for i in range(16):
+        bm.faces.new((c, borde[i], borde[i + 1]))
+    bm.to_mesh(me)
+    bm.free()
+    for v in me.vertices:          # se curva hacia arriba hacia el borde (doblado)
+        d = math.hypot(v.co.x + 0.2, v.co.y + 0.16)
+        v.co.z = 0.08 * (d / 0.5) ** 2
+    o.location.z = 0.06
+    sol = o.modifiers.new("grosor", "SOLIDIFY")
+    sol.thickness = 0.07
+    E.bisel(o, 0.03, 3)
+    E.redondear(o, 1)
+    E.asignar(o, E.material_nodos("crep_p", "#e9ae5c", vetas=("#a8631f", 0.6, 0.7), escala_vetas=9.0, rugosidad=0.6, relieve=0.1))
+    E.bpy.context.view_layer.objects.active = o
+    E.bpy.ops.object.shade_smooth()
+    encuadrar(p)
+
+
+@recurso("platos/crema", "dishes/crema.png", TAM, "procedural", notas="crema de zanahoria en plato hondo con nata")
+def crema():
+    p = plato(hondo=True)
+    E.cilindro("crema", 0.33, 0.06, pos=(0, 0, 0.05), mat=E.material("crema_p", "#ec7d22", 0.3), lados=64, biselado=0.02)
+    nata = E.material("nata", "#fff4e4", 0.35)
+    for i in range(22):           # una espiral de nata
+        a, r = i * 0.5, 0.02 + i * 0.011
+        E.esfera("nata", 0.022, (math.cos(a) * r, math.sin(a) * r, 0.115), nata, escala=(1.2, 1.2, 0.45), sub=2)
+    E.esfera("perejil", 0.035, (0.13, 0.12, 0.125), E.material("perejil", "#4f9e3a", 0.5), escala=(1.6, 0.8, 0.3))
+    encuadrar(p)
+
+
+# ---------------------------------------------------------------- locales
+
+def tostar(h, s, v):
+    return (28, min(1, s * 1.15), v * 0.88)
+
+
+@recurso("platos/tostadas", "dishes/tostadas.png", TAM, "procedural+kenney:bread", notas="dos tostadas con tomate")
+def tostadas():
+    p = plato()
+    for x, y, g in [(-0.12, 0.06, -12), (0.14, -0.08, 18)]:
+        t = I.kenney_a("bread", 0.4, rot_z=g, color=tostar)
+        t.location.x, t.location.y = x, y
+        t.location.z += 0.05
+        E.cilindro("tomate", 0.13, 0.015, pos=(x, y, 0.05 + E.medidas(t)[2]), mat=E.material("tomate_t", "#d2311f", 0.35), lados=24, biselado=0.006).scale = (1.25, 0.95, 1)
+    encuadrar(p)
+
+
+@recurso("platos/patatas", "dishes/patatas.png", TAM, "kenney:fries", notas="cucurucho de patatas fritas")
+def patatas():
+    f = I.kenney_a("fries", 0.62)
+    encuadrar(f)
+
+
+@recurso("platos/batido", "dishes/batido.png", TAM, "procedural+kenney:soda-glass", notas="batido de fresa en un platito")
+def batido():
+    p = plato(tam=0.62)
+    v = I.kenney_a("soda-glass", 0.5, color=I.rosa)
+    v.location.z += 0.04
+    E.esfera("fresa", 0.05, (0.08, 0.04, E.medidas(v)[2] + 0.04), E.material("fresa_b", "#e8213b", 0.4), sub=2)
+    E.encuadre_objeto(TAM, ESCALA, ELEV, [p, v], alto=0.22)
+
+
+@recurso("platos/perrito", "dishes/perrito.png", TAM, "procedural+kenney:hot-dog", notas="perrito caliente")
+def perrito():
+    p = plato()
+    h = I.kenney_a("hot-dog", 0.7, rot_z=-18)
+    h.location.z += 0.05
+    encuadrar(p)
+
+
+@recurso("platos/tallarines", "dishes/tallarines.png", TAM, "procedural", notas="tallarines frescos con tomate")
+def tallarines():
+    p = plato(hondo=True)
+    f = I.fideos(18, 0.3, 0.12, "#f3d685", semilla=17, grosor=0.04, nombre="tallarin_p")
+    f.location.z = 0.06
+    E.esfera("salsa", 0.16, (0, 0, 0.18), E.material("salsa_t", "#d23a22", 0.3), escala=(1.1, 1.0, 0.35))
+    E.esfera("albahaca", 0.04, (0.06, -0.04, 0.25), E.material("albahaca", "#3f9a3a", 0.5), escala=(1.6, 0.8, 0.3))
+    encuadrar(p)
+
+
+@recurso("platos/chuleton", "dishes/chuleton.png", TAM, "procedural+kenney:meat-cooked", notas="chuletón con patatas asadas")
+def chuleton():
+    p = plato()
+    c = I.kenney_a("meat-cooked", 0.62, rot_z=-20)
+    c.location.x, c.location.y, c.location.z = -0.06, 0.04, c.location.z + 0.05
+    patata = E.material_nodos("patata_c", "#f2d088", vetas=("#c98a3e", 0.6, 0.72), escala_vetas=7.0, rugosidad=0.5)
+    for x, y in [(0.24, -0.16), (0.08, -0.24)]:
+        E.esfera("patata", 0.08, (x, y, 0.08), patata, escala=(1.2, 1, 0.6), sub=3)
+    encuadrar(p)
+
+
+@recurso("platos/pescado", "dishes/pescado.png", TAM, "procedural+kenney:fish", notas="pescado a la brasa con limón")
+def pescado():
+    p = plato()
+    f = I.kenney_a("fish", 0.62, rot_y=90, rot_z=-80)
+    E.colorear(f, tono="#ffe2b8")
+    f.location.z += 0.05
+    E.cilindro("limon", 0.07, 0.03, pos=(0.22, -0.16, 0.05), mat=E.material("limon", "#ffe25a", 0.4), lados=24, biselado=0.01)
+    encuadrar(p)
+
+
+@recurso("platos/escalivada", "dishes/escalivada.png", TAM, "procedural", notas="pimiento y cebolla asados en tiras")
+def escalivada():
+    p = plato()
+    random.seed(21)
+    for k in range(9):
+        c = ["#e07a2a", "#d9a12a", "#9a3a5a"][k % 3]
+        t = E.caja("tira", (0.05, 0.34, 0.025), (random.uniform(-0.2, 0.2), random.uniform(-0.14, 0.14), 0.06 + k * 0.008), E.material("tira_" + c, c, 0.4), biselado=0.012)
+        t.rotation_euler[2] = math.radians(random.uniform(-60, 60))
+    E.esfera("perejil", 0.03, (0.1, 0.1, 0.16), E.material("perejil", "#4f9e3a", 0.5), escala=(1.6, 0.8, 0.3))
+    encuadrar(p)

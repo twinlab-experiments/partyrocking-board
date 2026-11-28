@@ -492,11 +492,275 @@
   "notas": "pan de hamburguesa con sésamo"
  },
  {
+  "id": "ingredientes/zanahoria-hervido",
+  "ruta": "ingredients/prepared/zanahoria-hervido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "rodajas hervidas, más claras y brillantes"
+ },
+ {
+  "id": "ingredientes/zanahoria-batido",
+  "ruta": "ingredients/prepared/zanahoria-batido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "crema de zanahoria en un cuenquito"
+ },
+ {
+  "id": "ingredientes/harina-cocinado",
+  "ruta": "ingredients/prepared/harina-cocinado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "crep dorado"
+ },
+ {
+  "id": "ingredientes/patata",
+  "ruta": "ingredients/raw/patata.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "patata con su piel"
+ },
+ {
+  "id": "ingredientes/patata-cortado",
+  "ruta": "ingredients/prepared/patata-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "bastones de patata cruda"
+ },
+ {
+  "id": "ingredientes/patata-frito",
+  "ruta": "ingredients/prepared/patata-frito.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "patatas fritas doradas"
+ },
+ {
+  "id": "ingredientes/patata-asado",
+  "ruta": "ingredients/prepared/patata-asado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "media patata asada"
+ },
+ {
+  "id": "ingredientes/fresa",
+  "ruta": "ingredients/raw/fresa.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:strawberry",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "tumbada"
+ },
+ {
+  "id": "ingredientes/fresa-batido",
+  "ruta": "ingredients/prepared/fresa-batido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:soda-glass",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "vaso de batido rosa"
+ },
+ {
+  "id": "ingredientes/platano",
+  "ruta": "ingredients/raw/platano.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:banana",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "tumbado"
+ },
+ {
+  "id": "ingredientes/platano-cortado",
+  "ruta": "ingredients/prepared/platano-cortado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "rodajas"
+ },
+ {
+  "id": "ingredientes/salchicha",
+  "ruta": "ingredients/raw/salchicha.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:hot-dog-raw",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/salchicha-asado",
+  "ruta": "ingredients/prepared/salchicha-asado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:hot-dog-raw",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "tostada, con marcas"
+ },
+ {
+  "id": "ingredientes/chuleta",
+  "ruta": "ingredients/raw/chuleta.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:meat-raw",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/chuleta-asado",
+  "ruta": "ingredients/prepared/chuleta-asado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:meat-cooked",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": ""
+ },
+ {
+  "id": "ingredientes/pescado",
+  "ruta": "ingredients/raw/pescado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:fish",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "tumbado de lado"
+ },
+ {
+  "id": "ingredientes/pescado-asado",
+  "ruta": "ingredients/prepared/pescado-asado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:fish",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "dorado a la brasa, con marcas"
+ },
+ {
+  "id": "ingredientes/pan-tostado",
+  "ruta": "ingredients/prepared/pan-tostado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:bread",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "dos rebanadas tostadas"
+ },
+ {
+  "id": "ingredientes/pimiento-asado",
+  "ruta": "ingredients/prepared/pimiento-asado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:paprika",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "asado, algo tostado"
+ },
+ {
+  "id": "ingredientes/cebolla-asado",
+  "ruta": "ingredients/prepared/cebolla-asado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "kenney:onion-half",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "media cebolla asada"
+ },
+ {
+  "id": "ingredientes/harina-estirado",
+  "ruta": "ingredients/prepared/harina-estirado.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "masa estirada"
+ },
+ {
+  "id": "ingredientes/harina-hervido",
+  "ruta": "ingredients/prepared/harina-hervido.png",
+  "tam": [
+   180,
+   180
+  ],
+  "categoria": "ingredientes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "tallarines frescos"
+ },
+ {
   "id": "estaciones/tabla",
   "ruta": "stations/tabla.png",
   "tam": [
    728,
-   548
+   556
   ],
   "categoria": "estaciones",
   "fuente": "procedural",
@@ -507,8 +771,8 @@
   "id": "estaciones/bol",
   "ruta": "stations/bol.png",
   "tam": [
-   720,
-   548
+   728,
+   556
   ],
   "categoria": "estaciones",
   "fuente": "procedural",
@@ -532,7 +796,7 @@
   "ruta": "stations/sarten.png",
   "tam": [
    728,
-   568
+   556
   ],
   "categoria": "estaciones",
   "fuente": "procedural",
@@ -544,7 +808,7 @@
   "ruta": "stations/sarten-sarten.png",
   "tam": [
    728,
-   568
+   556
   ],
   "categoria": "estaciones",
   "fuente": "procedural",
@@ -555,8 +819,8 @@
   "id": "estaciones/olla",
   "ruta": "stations/olla.png",
   "tam": [
-   720,
-   568
+   728,
+   556
   ],
   "categoria": "estaciones",
   "fuente": "procedural",
@@ -567,8 +831,8 @@
   "id": "estaciones/olla-olla",
   "ruta": "stations/olla-olla.png",
   "tam": [
-   720,
-   568
+   728,
+   556
   ],
   "categoria": "estaciones",
   "fuente": "procedural",
@@ -591,8 +855,8 @@
   "id": "estaciones/parrilla",
   "ruta": "stations/parrilla.png",
   "tam": [
-   752,
-   864
+   698,
+   896
   ],
   "categoria": "estaciones",
   "fuente": "procedural",
@@ -615,7 +879,7 @@
   "id": "estaciones/horno",
   "ruta": "stations/horno.png",
   "tam": [
-   644,
+   698,
    716
   ],
   "categoria": "estaciones",
@@ -646,6 +910,66 @@
   "fuente": "procedural",
   "licencia": "propio (scripts de tools/tinychefs-assets)",
   "notas": "capa: la tapa (se abre al arrastrar algo encima)"
+ },
+ {
+  "id": "estaciones/tostadora",
+  "ruta": "stations/tostadora.png",
+  "tam": [
+   698,
+   668
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "tostadora cromada sobre un mueble (el pan lo pone el juego)"
+ },
+ {
+  "id": "estaciones/freidora",
+  "ruta": "stations/freidora.png",
+  "tam": [
+   698,
+   668
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "freidora de acero con la cuba de aceite (las cestas las pone el juego)"
+ },
+ {
+  "id": "estaciones/amasar",
+  "ruta": "stations/amasar.png",
+  "tam": [
+   698,
+   668
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mesa de mármol con harina y el rodillo"
+ },
+ {
+  "id": "estaciones/brasa",
+  "ruta": "stations/brasa.png",
+  "tam": [
+   698,
+   756
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "brasa de piedra con chimenea de ladrillo (las brasas y la rejilla las pinta el juego)"
+ },
+ {
+  "id": "estaciones/batidora",
+  "ruta": "stations/batidora.png",
+  "tam": [
+   728,
+   556
+  ],
+  "categoria": "estaciones",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mueble con la base de la batidora (el vaso lo pinta el juego)"
  },
  {
   "id": "platos/plato-vacio",
@@ -730,6 +1054,138 @@
   "fuente": "procedural",
   "licencia": "propio (scripts de tools/tinychefs-assets)",
   "notas": "para los pedidos; en el plato la monta el juego por capas"
+ },
+ {
+  "id": "platos/bocadillo",
+  "ruta": "dishes/bocadillo.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "barra de pan con queso y tomate"
+ },
+ {
+  "id": "platos/crep",
+  "ruta": "dishes/crep.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "crep doblado en abanico"
+ },
+ {
+  "id": "platos/crema",
+  "ruta": "dishes/crema.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "crema de zanahoria en plato hondo con nata"
+ },
+ {
+  "id": "platos/tostadas",
+  "ruta": "dishes/tostadas.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural+kenney:bread",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit) + propio (scripts de tools/tinychefs-assets)",
+  "notas": "dos tostadas con tomate"
+ },
+ {
+  "id": "platos/patatas",
+  "ruta": "dishes/patatas.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "kenney:fries",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
+  "notas": "cucurucho de patatas fritas"
+ },
+ {
+  "id": "platos/batido",
+  "ruta": "dishes/batido.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural+kenney:soda-glass",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit) + propio (scripts de tools/tinychefs-assets)",
+  "notas": "batido de fresa en un platito"
+ },
+ {
+  "id": "platos/perrito",
+  "ruta": "dishes/perrito.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural+kenney:hot-dog",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit) + propio (scripts de tools/tinychefs-assets)",
+  "notas": "perrito caliente"
+ },
+ {
+  "id": "platos/tallarines",
+  "ruta": "dishes/tallarines.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "tallarines frescos con tomate"
+ },
+ {
+  "id": "platos/chuleton",
+  "ruta": "dishes/chuleton.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural+kenney:meat-cooked",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit) + propio (scripts de tools/tinychefs-assets)",
+  "notas": "chuletón con patatas asadas"
+ },
+ {
+  "id": "platos/pescado",
+  "ruta": "dishes/pescado.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural+kenney:fish",
+  "licencia": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit) + propio (scripts de tools/tinychefs-assets)",
+  "notas": "pescado a la brasa con limón"
+ },
+ {
+  "id": "platos/escalivada",
+  "ruta": "dishes/escalivada.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "platos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "pimiento y cebolla asados en tiras"
  },
  {
   "id": "utensilios/cuchillo",
@@ -838,5 +1294,389 @@
   "fuente": "procedural",
   "licencia": "propio (scripts de tools/tinychefs-assets)",
   "notas": "maceta con planta (borde derecho del comedor)"
+ },
+ {
+  "id": "comensales/cuerpo",
+  "ruta": "customers/cuerpo.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "torso sentado, se tiñe con la ropa"
+ },
+ {
+  "id": "comensales/brazo",
+  "ruta": "customers/brazo.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "brazo hacia la mesa, se tiñe con la ropa (el juego lo mueve al comer)"
+ },
+ {
+  "id": "comensales/mano",
+  "ruta": "customers/mano.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "la mano, se tiñe con la piel"
+ },
+ {
+  "id": "comensales/cabeza",
+  "ruta": "customers/cabeza.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "cabeza y orejita, se tiñe con la piel"
+ },
+ {
+  "id": "comensales/pelo-corto",
+  "ruta": "customers/pelo-corto.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "pelo corto"
+ },
+ {
+  "id": "comensales/pelo-flequillo",
+  "ruta": "customers/pelo-flequillo.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "con flequillo hasta las cejas"
+ },
+ {
+  "id": "comensales/pelo-rizos",
+  "ruta": "customers/pelo-rizos.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "rizos alrededor de la cabeza"
+ },
+ {
+  "id": "comensales/pelo-moño",
+  "ruta": "customers/pelo-mono.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "pelo recogido en un moño"
+ },
+ {
+  "id": "comensales/pelo-coleta",
+  "ruta": "customers/pelo-coleta.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "coleta por detrás"
+ },
+ {
+  "id": "comensales/gorra",
+  "ruta": "customers/gorra.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "gorra (encima del pelo corto), se tiñe con la ropa oscurecida"
+ },
+ {
+  "id": "efectos/nube-1",
+  "ruta": "effects/nube-1.png",
+  "tam": [
+   128,
+   128
+  ],
+  "categoria": "efectos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "vapor y humo"
+ },
+ {
+  "id": "efectos/nube-2",
+  "ruta": "effects/nube-2.png",
+  "tam": [
+   128,
+   128
+  ],
+  "categoria": "efectos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "vapor y humo"
+ },
+ {
+  "id": "efectos/nube-3",
+  "ruta": "effects/nube-3.png",
+  "tam": [
+   128,
+   128
+  ],
+  "categoria": "efectos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "vapor y humo"
+ },
+ {
+  "id": "efectos/llama",
+  "ruta": "effects/llama.png",
+  "tam": [
+   64,
+   112
+  ],
+  "categoria": "efectos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "llama azul del fogón"
+ },
+ {
+  "id": "efectos/fuego",
+  "ruta": "effects/fuego.png",
+  "tam": [
+   64,
+   112
+  ],
+  "categoria": "efectos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "llama del horno"
+ },
+ {
+  "id": "efectos/corazon",
+  "ruta": "effects/corazon.png",
+  "tam": [
+   96,
+   96
+  ],
+  "categoria": "efectos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "corazón de los comensales contentos"
+ },
+ {
+  "id": "efectos/destello",
+  "ruta": "effects/destello.png",
+  "tam": [
+   96,
+   96
+  ],
+  "categoria": "efectos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "chispa (se tiñe)"
+ },
+ {
+  "id": "fondos/pared",
+  "ruta": "backgrounds/pared.png",
+  "tam": [
+   2224,
+   372
+  ],
+  "categoria": "fondos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "pared de tablas con su listón y el toldo de rayas"
+ },
+ {
+  "id": "fondos/planta",
+  "ruta": "backgrounds/planta.png",
+  "tam": [
+   504,
+   504
+  ],
+  "categoria": "fondos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mata de hojas para las esquinas (colgando o en el suelo)"
+ },
+ {
+  "id": "fondos/pizarra",
+  "ruta": "backgrounds/pizarra.png",
+  "tam": [
+   328,
+   408
+  ],
+  "categoria": "fondos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "pizarra con marco de madera (la tiza la pinta el juego)"
+ },
+ {
+  "id": "temas/casera-pared",
+  "ruta": "backgrounds/casera/pared.png",
+  "tam": [
+   2224,
+   372
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "azulejos blancos con cenefa azul y toldo azul"
+ },
+ {
+  "id": "temas/hamburgueseria-pared",
+  "ruta": "backgrounds/hamburgueseria/pared.png",
+  "tam": [
+   2224,
+   372
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "azulejos rojos y blancos, toldo rojo"
+ },
+ {
+  "id": "temas/pizzeria-pared",
+  "ruta": "backgrounds/pizzeria/pared.png",
+  "tam": [
+   2224,
+   372
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "ladrillo y toldo verde, blanco y rojo"
+ },
+ {
+  "id": "temas/braseria-pared",
+  "ruta": "backgrounds/braseria/pared.png",
+  "tam": [
+   2224,
+   372
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "piedra con una viga y ristras de ajos"
+ },
+ {
+  "id": "temas/casera-mesa",
+  "ruta": "furniture/casera/mesa.png",
+  "tam": [
+   864,
+   564
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mesa con mantel de cuadros azules"
+ },
+ {
+  "id": "temas/hamburgueseria-mesa",
+  "ruta": "furniture/hamburgueseria/mesa.png",
+  "tam": [
+   864,
+   564
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mesa roja con banquetas"
+ },
+ {
+  "id": "temas/pizzeria-mesa",
+  "ruta": "furniture/pizzeria/mesa.png",
+  "tam": [
+   864,
+   564
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mesa con mantel de cuadros rojos"
+ },
+ {
+  "id": "temas/braseria-mesa",
+  "ruta": "furniture/braseria/mesa.png",
+  "tam": [
+   864,
+   564
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mesa de madera oscura con una vela"
+ },
+ {
+  "id": "temas/alacena",
+  "ruta": "furniture/alacena.png",
+  "tam": [
+   698,
+   668
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "casera: alacena con tarros"
+ },
+ {
+  "id": "temas/lenera",
+  "ruta": "furniture/lenera.png",
+  "tam": [
+   698,
+   668
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "braserí: leña apilada"
+ },
+ {
+  "id": "temas/refrescos",
+  "ruta": "furniture/refrescos.png",
+  "tam": [
+   728,
+   556
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "hamburguesería: máquina de refrescos"
+ },
+ {
+  "id": "temas/barra",
+  "ruta": "furniture/barra.png",
+  "tam": [
+   728,
+   556
+  ],
+  "categoria": "temas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "hamburguesería: barra con salsas y servilletas"
  }
 ]

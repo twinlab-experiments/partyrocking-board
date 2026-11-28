@@ -133,23 +133,30 @@ body.dos-lados .tarjeta.copia { display: block; rotate: 180deg; }
 .jugadores > div.si { background: var(--verde); color: #fff; }
 .jugadores-hud { display: inline-flex; align-items: center; gap: 2px; font-size: 24px; color: #8a7a70; }
 .jugadores-hud svg { width: 30px; height: 30px; }
-.rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+/* una fila por local: su nombre a la izquierda y sus tres niveles */
+.rejilla { display: grid; grid-template-columns: 170px repeat(3, 1fr); gap: 14px 18px; }
+.rejilla-mios { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 18px; }
+.local-etiqueta {
+  display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: 24px; color: #fff;
+  font-size: 20px; font-weight: 900; text-align: center; line-height: 1.1; padding: 0 6px; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.15);
+}
+.local-etiqueta .ico { font-size: 44px; }
 .nivel-carta {
-  padding: 18px 16px; border-radius: 28px; text-align: center; background: #fff;
+  padding: 10px 14px; border-radius: 24px; text-align: center; background: #fff;
   box-shadow: inset 0 -6px 0 rgba(120, 80, 50, 0.12), 0 4px 10px rgba(60, 30, 10, 0.15);
   transition: transform 0.1s;
 }
-.nivel-carta .num { font-size: 46px; font-weight: 900; color: var(--naranja); line-height: 1; }
-.nivel-carta .nom { font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
-.nivel-carta .platos { width: 230px; height: 64px; }
-.nivel-carta .est { font-size: 34px; color: #e6d8c8; }
+.nivel-carta .num { font-size: 32px; font-weight: 900; color: var(--naranja); line-height: 1; }
+.nivel-carta .nom { font-size: 23px; font-weight: 800; margin: 2px 0 0; }
+.nivel-carta .platos { width: 230px; height: 56px; }
+.nivel-carta .est { font-size: 26px; color: #e6d8c8; line-height: 1; }
 .nivel-carta .est .si { color: #ffcb3d; }
 .nivel-carta.actual { outline: 6px solid var(--verde); }
 .nivel-carta.cerrado { opacity: 0.45; filter: grayscale(0.6); }
 .nivel-carta.libre { background: #eaf7e4; }
 .nivel-carta.libre .num { color: var(--verde); }
 .nivel-carta.libre .est { font-size: 22px; color: #5a8a4f; font-weight: 700; }
-.nivel-carta .num svg { width: 46px; height: 46px; }
+.nivel-carta .num svg { width: 32px; height: 32px; }
 .nivel-carta.mio { background: #fff6e8; }
 .nivel-carta.editar { background: #fdf1e2; outline: 3px dashed #f0c99a; }
 .nivel-carta.editar .est { font-size: 22px; color: #b07a3a; font-weight: 700; }
@@ -172,13 +179,14 @@ body.probando #editor .ed-panel { display: none; }
   flex: 1; font: inherit; font-size: 28px; font-weight: 800; color: var(--tinta);
   padding: 6px 16px; border-radius: 18px; border: 3px solid #eadbc8; background: #fff; outline: none;
 }
-.ed-recetas { display: flex; gap: 12px; }
+.ed-recetas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .ed-receta {
-  flex: 1; display: grid; justify-items: center; padding: 6px 4px 8px; border-radius: 22px; background: #fff;
-  box-shadow: inset 0 -5px 0 rgba(120, 80, 50, 0.12); opacity: 0.45; filter: grayscale(0.7);
+  display: flex; align-items: center; gap: 4px; padding: 4px 6px 4px 3px; border-radius: 16px; background: #fff; min-height: 56px;
+  box-shadow: inset 0 -4px 0 rgba(120, 80, 50, 0.12); opacity: 0.45; filter: grayscale(0.7);
 }
-.ed-receta canvas { width: 90px; height: 90px; }
-.ed-receta span { font-size: 19px; font-weight: 800; }
+.ed-receta canvas { width: 46px; height: 46px; flex: none; }
+.ed-receta span { font-size: 14px; font-weight: 800; line-height: 1.1; }
+.ed-local { font-weight: 700; opacity: 0.8; }
 .ed-receta.si { opacity: 1; filter: none; outline: 5px solid var(--verde); }
 .ed-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; }
 .ed-ajuste.ancho { grid-column: span 2; }

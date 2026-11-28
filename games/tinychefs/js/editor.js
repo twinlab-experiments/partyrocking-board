@@ -41,7 +41,7 @@
       capa.innerHTML = `
         <div class="ed-panel">
           <div class="ed-cabecera"><h1>Editor de niveles</h1><input class="ed-nombre" maxlength="28" spellcheck="false"></div>
-          <div class="ed-seccion"><h2>Recetas que se piden</h2><div class="ed-recetas"></div></div>
+          <div class="ed-seccion"><h2>Recetas que se piden <span class="ed-local"></span></h2><div class="ed-recetas"></div></div>
           <div class="ed-rejilla">
             <div class="ed-ajuste"><h2>Mesas</h2><div class="ed-opciones" data-a="mesas"></div></div>
             <div class="ed-ajuste"><h2>Platos por mesa</h2><div class="ed-opciones" data-a="platosMesa"></div></div>
@@ -140,6 +140,8 @@
       const n = this.nivel, $ = this.$;
       if (document.activeElement !== $(".ed-nombre")) $(".ed-nombre").value = n.nombre;
       for (const t of this.el.querySelectorAll(".ed-receta")) t.classList.toggle("si", n.recetas.includes(t.dataset.r));
+      const L = raiz.TCLocales && n.local && raiz.TCLocales.LOCALES[n.local];
+      $(".ed-local").textContent = L ? `· en ${L.icono} ${L.nombre}` : "· no caben en un mismo local";
       const valor = { mesas: n.mesas, platosMesa: n.platosMesa, duracion: n.duracion, ritmo: n.ritmo };
       for (const caja of this.el.querySelectorAll(".ed-opciones")) for (const o of caja.children) o.classList.toggle("si", o.dataset.v === String(valor[caja.dataset.a]));
       for (const caja of this.el.querySelectorAll(".ed-contador")) caja.querySelector("span").textContent = n[caja.dataset.a] + (caja.dataset.unidad || "");
@@ -194,6 +196,7 @@
     }
 
     async probar() {
+      if (!this.nivel.local) return;            // (recetas de locales distintos: no se puede jugar)
       if (!this.nivel.estrellas) await this.calcular();
       this.editando = false;
       document.body.classList.add("probando");

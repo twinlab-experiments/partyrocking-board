@@ -2,7 +2,7 @@
   "name": "Tiny Chefs",
   "icon": "🍳",
   "order": 30,
-  "description": "Cocina cooperativa: corta, bate, asa, hornea y emplata los pedidos de los comensales. Seis niveles y una cocina libre sin prisas.",
+  "description": "Cocina cooperativa: corta, bate, asa, hornea y emplata los pedidos de los comensales. Cuatro locales, 16 recetas, 13 niveles y una cocina libre sin prisas.",
   "minPlayers": 1,
   "maxPlayers": 4,
   "pieces": []

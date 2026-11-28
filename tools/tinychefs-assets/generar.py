@@ -23,6 +23,10 @@ import estaciones  # noqa: E402,F401
 import platos  # noqa: E402,F401
 import utensilios  # noqa: E402,F401
 import mobiliario  # noqa: E402,F401
+import comensales  # noqa: E402,F401
+import efectos  # noqa: E402,F401
+import fondos  # noqa: E402,F401
+import temas  # noqa: E402,F401
 
 
 def opciones():

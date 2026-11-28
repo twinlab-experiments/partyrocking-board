@@ -21,28 +21,43 @@
       return c;
     },
 
+    // El aspecto del local del nivel (locales.js): null en el restaurante (el de siempre).
+    _tema() { const L = raiz.TCLocales, l = L && L.LOCALES[this.Z.local]; return l ? l.tema : null; },
+    // Los sprites propios de un local van en su carpeta: backgrounds/casera/pared.png…
+    _rutaLocal(ruta) { const l = this.Z.local; return !l || l === "restaurante" ? ruta : ruta.replace("/", `/${l}/`); },
+
     _pintarFondo(ctx) {
-      const Z = this.Z;
-      // suelo de la cocina: baldosas claras
-      ctx.fillStyle = "#d9d6cf"; ctx.fillRect(0, 0, Z.ancho, Z.alto);
+      const Z = this.Z, T = this._tema();
+      // suelo de la cocina: baldosas (a cuadros en la hamburguesería)
+      const [s1, s2] = T ? T.suelo : ["#e4e1da", "#dcd8d0"];
+      ctx.fillStyle = T ? s2 : "#d9d6cf"; ctx.fillRect(0, 0, Z.ancho, Z.alto);
       for (let y = 90; y < Z.alto; y += 64) for (let x = 320; x < 1360; x += 64) {
-        ctx.fillStyle = ((x / 64 + y / 64) | 0) % 2 ? "#e4e1da" : "#dcd8d0";
+        ctx.fillStyle = ((x / 64 + y / 64) | 0) % 2 ? s1 : s2;
         rr(ctx, x + 2, y + 2, 60, 60, 6); ctx.fill();
       }
       // pared del fondo y toldo
-      const gp = ctx.createLinearGradient(0, 0, 0, 120);
-      gp.addColorStop(0, "#f3e2c8"); gp.addColorStop(1, "#ead3b2");
-      ctx.fillStyle = gp; ctx.fillRect(320, 0, 1040, 112);
-      ctx.fillStyle = "#c98c52"; ctx.fillRect(320, 104, 1040, 10);
-      for (let x = 330; x < 1350; x += 70) { ctx.fillStyle = "rgba(160,110,60,0.18)"; ctx.fillRect(x, 0, 3, 104); }
-      this._toldo(ctx, 330, 0, 1010);
+      const S0 = raiz.TCSprites;
+      if (!(S0 && S0.enRect(ctx, this._rutaLocal("backgrounds/pared.png"), { x: 320, y: 0, w: 1040, h: 114 }))) {
+        const gp = ctx.createLinearGradient(0, 0, 0, 120);
+        gp.addColorStop(0, T ? T.pared[0] : "#f3e2c8"); gp.addColorStop(1, T ? T.pared[1] : "#ead3b2");
+        ctx.fillStyle = gp; ctx.fillRect(320, 0, 1040, 112);
+        ctx.fillStyle = T ? T.liston : "#c98c52"; ctx.fillRect(320, 104, 1040, 10);
+        for (let x = 330; x < 1350; x += 70) { ctx.fillStyle = "rgba(160,110,60,0.18)"; ctx.fillRect(x, 0, 3, 104); }
+        this._toldo(ctx, 330, 0, 1010, T ? T.toldo : undefined);
+      }
 
-      // comedor: tarima de madera
-      ctx.fillStyle = "#e3ad78"; ctx.fillRect(1360, 0, 560, Z.alto);
-      for (let x = 1360, k = 0; x < 1920; x += 46, k++) {
-        ctx.fillStyle = ["#e8b483", "#dfa66f", "#e6b07d", "#dba26b"][k % 4]; ctx.fillRect(x, 0, 44, Z.alto);
-        ctx.fillStyle = "rgba(140,80,35,0.25)"; ctx.fillRect(x + 44, 0, 2, Z.alto);
-        for (let y = (k * 137) % 260; y < Z.alto; y += 260) { ctx.fillStyle = "rgba(140,80,35,0.25)"; ctx.fillRect(x, y, 44, 2); }
+      // comedor: tarima de madera (o suelo a cuadros)
+      const C0 = T ? T.comedor : null;
+      if (C0 && this.Z.local === "hamburgueseria") {
+        for (let y = 0; y < Z.alto; y += 56) for (let x = 1360; x < 1920; x += 56) { ctx.fillStyle = ((x - 1360) / 56 + y / 56) % 2 ? C0[0] : C0[1]; ctx.fillRect(x, y, 56, 56); }
+      } else {
+        const tonos = C0 ? [C0[0], C0[1], C0[0], C0[1]] : ["#e8b483", "#dfa66f", "#e6b07d", "#dba26b"];
+        ctx.fillStyle = C0 ? C0[1] : "#e3ad78"; ctx.fillRect(1360, 0, 560, Z.alto);
+        for (let x = 1360, k = 0; x < 1920; x += 46, k++) {
+          ctx.fillStyle = tonos[k % 4]; ctx.fillRect(x, 0, 44, Z.alto);
+          ctx.fillStyle = "rgba(140,80,35,0.25)"; ctx.fillRect(x + 44, 0, 2, Z.alto);
+          for (let y = (k * 137) % 260; y < Z.alto; y += 260) { ctx.fillStyle = "rgba(140,80,35,0.25)"; ctx.fillRect(x, y, 44, 2); }
+        }
       }
       // barra que separa cocina y comedor
       this._bloque(ctx, 1338, 0, 26, Z.alto, 0, "#c98a4e", "#a86a34", 6);
@@ -65,6 +80,8 @@
         const f = this["_e_" + id];
         if (f) f.call(this, ctx, z);
       }
+      // las casillas sin estación: la decoración del local
+      for (const d of this.Z.decor || []) this._decor(ctx, d);
       this._platosLimpiosBase(ctx);
       this._barraUtensilios(ctx);
       // estaciones cerradas: tapadas con un paño y un candado
@@ -74,10 +91,10 @@
       this._planta(ctx, 1350, 70, 0.9, true);
     },
 
-    _toldo(ctx, x, y, w) {
+    _toldo(ctx, x, y, w, colores = ["#e0574a", "#fff3ea"]) {
       const n = Math.round(w / 56), a = w / n;
       for (let i = 0; i < n; i++) {
-        ctx.fillStyle = i % 2 ? "#fff3ea" : "#e0574a";
+        ctx.fillStyle = colores[i % colores.length];
         ctx.beginPath(); ctx.moveTo(x + i * a, y); ctx.lineTo(x + (i + 1) * a, y); ctx.lineTo(x + (i + 1) * a, y + 40);
         ctx.arc(x + i * a + a / 2, y + 40, a / 2, 0, Math.PI); ctx.closePath(); ctx.fill();
       }
@@ -255,7 +272,8 @@
       // (con sprite: la estantería con sus casillas; si no, dibujada)
       const conSprite = !!(S && S.enRect(ctx, "furniture/despensa.png", d));
       if (!conSprite) {
-        this._bloque(ctx, d.x - 8, d.y - 14, d.w + 16, d.h + 30, 22, "#d39252", "#a8692f", 22);
+        const T = this._tema();
+        this._bloque(ctx, d.x - 8, d.y - 14, d.w + 16, d.h + 30, 22, T ? T.despensa[0] : "#d39252", T ? T.despensa[1] : "#a8692f", 22);
         ctx.fillStyle = "#f6e6cf"; rr(ctx, d.x, d.y - 4, d.w, d.h + 2, 16); ctx.fill();
       }
       const ings = this.despensa();
@@ -283,12 +301,20 @@
       ctx.fillStyle = activa ? "rgba(255,240,220,0.35)" : "rgba(255,240,220,0.12)"; rr(ctx, x - 180, y - 90, 360, 186, 26); ctx.fill();
       if (!activa) ctx.globalAlpha = 0.45;
       // (con sprite: la mesa con sus sillas y la plantita, todas iguales)
-      const S = raiz.TCSprites;
-      if (S && S.enRect(ctx, "furniture/mesa.png", { x: x - 180, y: y - 90, w: 360, h: 186 })) { ctx.globalAlpha = 1; return; }
+      const S = raiz.TCSprites, T = this._tema();
+      if (S && S.enRect(ctx, this._rutaLocal("furniture/mesa.png"), { x: x - 180, y: y - 90, w: 360, h: 186 })) { ctx.globalAlpha = 1; return; }
       for (const s of [-1, 1]) this._silla(ctx, x + s * 132, y + 10, s);
-      this._bloque(ctx, x - 92, y - 58, 184, 128, 22, "#e9a865", "#b8743a", 14);
-      ctx.strokeStyle = "rgba(160,95,40,0.25)"; ctx.lineWidth = 2;
-      for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x - 80, y - 58 + k * 26); ctx.lineTo(x + 80, y - 58 + k * 26); ctx.stroke(); }
+      if (T && (this.Z.local === "casera" || this.Z.local === "pizzeria")) {      // mantel de cuadros
+        this._bloque(ctx, x - 92, y - 58, 184, 128, 22, T.mesa[0], this._oscuro(T.mesa[1]), 14);
+        ctx.save(); rr(ctx, x - 92, y - 58, 184, 106, 14); ctx.clip();
+        ctx.fillStyle = T.mesa[1]; ctx.globalAlpha *= 0.55;
+        for (let k = 0; k < 8; k++) { ctx.fillRect(x - 92 + k * 24, y - 58, 12, 106); ctx.fillRect(x - 92, y - 58 + k * 24, 184, 12); }
+        ctx.restore();
+      } else {
+        this._bloque(ctx, x - 92, y - 58, 184, 128, 22, T ? T.mesa[0] : "#e9a865", T ? T.mesa[1] : "#b8743a", 14);
+        ctx.strokeStyle = "rgba(160,95,40,0.25)"; ctx.lineWidth = 2;
+        for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x - 80, y - 58 + k * 26); ctx.lineTo(x + 80, y - 58 + k * 26); ctx.stroke(); }
+      }
       this._maceta(ctx, x, y - 8, 0.5);
       ctx.globalAlpha = 1;
     },
@@ -312,6 +338,8 @@
 
     _planta(ctx, x, y, s, colgante = false) {
       ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      const S = raiz.TCSprites;
+      if (S && S.enRect(ctx, "backgrounds/planta.png", { x: -90, y: -90, w: 180, h: 180 })) { ctx.restore(); return; }
       const hojas = ["#4f9e3a", "#6dbb4a", "#3f8a30", "#7ccb57"];
       for (let i = 0; i < 16; i++) {
         const a = hash(i) * TAU, r = 20 + hash(i + 5) * 50;
@@ -323,8 +351,11 @@
 
     _pizarra(ctx, x, y) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(0.12);
-      ctx.fillStyle = "#a8692f"; rr(ctx, -6, -6, 92, 132, 8); ctx.fill();
-      ctx.fillStyle = "#2f3a36"; rr(ctx, 2, 2, 76, 116, 4); ctx.fill();
+      const S = raiz.TCSprites;
+      if (!(S && S.enRect(ctx, "backgrounds/pizarra.png", { x: -6, y: -6, w: 92, h: 132 }))) {
+        ctx.fillStyle = "#a8692f"; rr(ctx, -6, -6, 92, 132, 8); ctx.fill();
+        ctx.fillStyle = "#2f3a36"; rr(ctx, 2, 2, 76, 116, 4); ctx.fill();
+      }
       // gorro de cocinero dibujado con tiza
       ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(28, 34, 10, Math.PI * 0.8, Math.PI * 1.9); ctx.arc(40, 28, 12, Math.PI, 0); ctx.arc(52, 34, 10, Math.PI * 1.1, Math.PI * 0.2); ctx.lineTo(50, 50); ctx.lineTo(30, 50); ctx.closePath(); ctx.stroke();

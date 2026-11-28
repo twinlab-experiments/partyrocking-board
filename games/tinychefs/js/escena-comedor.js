@@ -35,7 +35,7 @@
         for (const [est, hs] of Object.entries(k.huecos)) { if (est === "emplatado") continue; const j = hs.findIndex((a) => a && a.ing === ing && (!estado || a.estado === estado)); if (j >= 0) return { est, j, a: hs[j], pos: Z.estaciones[est].huecos[j] }; }
         return null;
       };
-      const celda = (ing) => { const c = this.celdaDespensa(R.despensa().indexOf(ing)); return [c.x + c.w / 2, c.y + c.h / 2]; };
+      const celda = (ing) => { const c = this.celdaDespensa(this.despensa().indexOf(ing)); return [c.x + c.w / 2, c.y + c.h / 2]; };
       // el siguiente gesto para llevar el componente c hasta `destino`
       const hacia = (c, destino) => {
         const listo = donde(c.ing, c.estado);
@@ -221,12 +221,26 @@
       ctx.save(); ctx.translate(temblor, bob);
       sombra(ctx, 0, 36, 34, 10, 0.25);
       // cuerpo (camiseta) y brazos hacia la mesa
-      ctx.fillStyle = c.ropa; rr(ctx, -24, -6, 48, 46, 18); ctx.fill();
-      ctx.fillStyle = "rgba(0,0,0,0.12)"; rr(ctx, -24, 24, 48, 16, 10); ctx.fill();
-      ctx.fillStyle = c.ropa;
       const brazo = come ? Math.sin(t * 10) * 8 : 0;
-      rr(ctx, lado > 0 ? 10 : -46, 2 - brazo, 36, 14, 7); ctx.fill();
-      ctx.fillStyle = c.piel; circulo(ctx, lado * 46, 9 - brazo, 7); ctx.fill();
+      const S = raiz.TCSprites, conSprites = !!(S && S.imagen("customers/cabeza.png"));
+      // (con sprites: capas en gris teñidas con sus colores, con el lienzo de x −60…60, y −80…50;
+      // miran a la derecha y se reflejan para el otro lado de la mesa)
+      const capa = (ruta, color, dy = 0) => {
+        const img = S.tenida(ruta, color);
+        if (!img) return;
+        ctx.save(); ctx.scale(lado, 1); ctx.drawImage(img, -60, -80 + dy, 120, 130); ctx.restore();
+      };
+      if (conSprites) {
+        capa("customers/cuerpo.png", c.ropa);
+        capa("customers/brazo.png", c.ropa, -brazo);
+        capa("customers/mano.png", c.piel, -brazo);
+      } else {
+        ctx.fillStyle = c.ropa; rr(ctx, -24, -6, 48, 46, 18); ctx.fill();
+        ctx.fillStyle = "rgba(0,0,0,0.12)"; rr(ctx, -24, 24, 48, 16, 10); ctx.fill();
+        ctx.fillStyle = c.ropa;
+        rr(ctx, lado > 0 ? 10 : -46, 2 - brazo, 36, 14, 7); ctx.fill();
+        ctx.fillStyle = c.piel; circulo(ctx, lado * 46, 9 - brazo, 7); ctx.fill();
+      }
       if (come) {   // tenedor que va del plato a la boca
         ctx.strokeStyle = "#b9c1c8"; ctx.lineWidth = 3; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(lado * 46, 9 - brazo); ctx.lineTo(lado * 58, 1 - brazo); ctx.stroke();
@@ -235,8 +249,13 @@
       if (reaccion) ctx.rotate(Math.sin(t * 30) * 0.12 * reaccion);
       // cabeza: piel, y el pelo por arriba y por detrás (la cara mira a la mesa)
       const hy = -26, R0 = 25;
-      ctx.fillStyle = c.piel; circulo(ctx, 0, hy, R0); ctx.fill();
       const P = c.peinado;
+      if (conSprites) {
+        capa("customers/cabeza.png", c.piel);
+        capa(`customers/pelo-${P === "gorra" ? "corto" : P === "moño" ? "mono" : P}.png`, c.pelo);
+        if (P === "gorra") capa("customers/gorra.png", this._oscuro(c.ropa));
+      } else {
+      ctx.fillStyle = c.piel; circulo(ctx, 0, hy, R0); ctx.fill();
       if (P === "coleta") { ctx.fillStyle = c.pelo; elipse(ctx, -lado * 27, hy + 6, 9, 15, lado * 0.5); ctx.fill(); }
       if (P === "moño") { ctx.fillStyle = c.pelo; circulo(ctx, -lado * 4, hy - 26, 11); ctx.fill(); }
       ctx.save();
@@ -258,6 +277,7 @@
         ctx.fillStyle = "rgba(255,255,255,0.35)"; elipse(ctx, -lado * 6, hy - 16, 8, 4); ctx.fill();
       }
       ctx.fillStyle = "rgba(255,255,255,0.18)"; elipse(ctx, -lado * 8, hy - 16, 9, 4, -0.3); ctx.fill();
+      }
       // detalles para que no sean todos iguales (salen de su `fase`, sin cambiar el azar del nivel)
       const rasgo = Math.floor(c.fase * 1000);
       if (rasgo % 4 === 0 && P !== "gorra") {      // lazo

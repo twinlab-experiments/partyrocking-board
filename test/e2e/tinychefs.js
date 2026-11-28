@@ -14,7 +14,7 @@ function ayudas(page) {
   const P = (x, y) => page.evaluate(({ x, y }) => { const r = document.getElementById("escenario").getBoundingClientRect(); return { x: r.left + (x / 1920) * r.width, y: r.top + (y / 1080) * r.height }; }, { x, y });
   const H = async (est, i = 0) => { const z = await Z(); return P(z.est[est].huecos[i][0], z.est[est].huecos[i][1]); };
   const mesa = async (i, dy = 0) => { const z = await Z(); return P(z.mesas[i][0], z.mesas[i][1] + dy); };
-  const celda = async (ing) => { const c = await page.evaluate((ing) => { const i = TCRecetas.despensa().indexOf(ing); const c = tinychefs.escena.celdaDespensa(i); return { x: c.x + c.w / 2, y: c.y + c.h / 2 }; }, ing); return P(c.x, c.y); };
+  const celda = async (ing) => { const c = await page.evaluate((ing) => { const i = tinychefs.escena.despensa().indexOf(ing); const c = tinychefs.escena.celdaDespensa(i); return { x: c.x + c.w / 2, y: c.y + c.h / 2 }; }, ing); return P(c.x, c.y); };
   const casilla = async (u) => { const c = await page.evaluate((u) => { const r = tinychefs.escena.rectUtensilio(u); return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; }, u); return P(c.x, c.y); };
   async function arrastrar(a, b, pasos = 12) { await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: pasos }); await page.mouse.up(); await page.waitForTimeout(60); }
   async function tocar(a, n = 1) { for (let k = 0; k < n; k++) { await page.mouse.click(a.x, a.y, { delay: 30 }); await page.waitForTimeout(50); } }
@@ -81,7 +81,7 @@ prueba("sale en el menú y se abre; el nivel 1 se gana con el ratón (4 ensalada
   await page.close();
 });
 
-prueba("las cinco recetas con todos los gestos (utensilios, mantener, voltear, horno, fregadero, papelera)", async ({ nav, base }) => {
+prueba("las cinco primeras recetas con todos los gestos (utensilios, mantener, voltear, horno, fregadero, papelera)", async ({ nav, base }) => {
   const page = await pagina(nav);
   const h = ayudas(page);
   await h.abrir(base, "?nivel=completo");
@@ -154,6 +154,72 @@ prueba("las cinco recetas con todos los gestos (utensilios, mantener, voltear, h
   assert.strictEqual(await h.estado("sarten"), "champi.quemado");
   await h.arrastrar(await h.H("sarten"), await h.H("papelera"));
   assert.strictEqual(await h.estado("sarten"), "-");
+  assert.deepStrictEqual(page.errores, []);
+  await page.close();
+});
+
+prueba("merendero: crema de zanahoria (tabla, olla y bol), crep en la sartén y bocadillo", async ({ nav, base }) => {
+  const page = await pagina(nav);
+  const h = ayudas(page);
+  await h.abrir(base, "?nivel=merendero");
+  // crema: cortar, hervir y triturar; con picatostes (pan)
+  await h.arrastrar(await h.celda("zanahoria"), await h.H("tabla"));
+  await h.tocar(await h.H("tabla"), 4);
+  await h.arrastrar(await h.H("tabla"), await h.H("olla"));
+  await h.esperar(() => tinychefs.cocina.item("olla", 0) && tinychefs.cocina.item("olla", 0).estado === "hervido");
+  await h.arrastrar(await h.H("olla"), await h.H("bol"));
+  await h.mantener(await h.H("bol"), 3300);
+  assert.strictEqual(await h.estado("bol"), "zanahoria.batido");
+  await h.arrastrar(await h.H("bol"), await h.H("emplatado", 0));
+  await h.arrastrar(await h.celda("pan"), await h.H("emplatado", 0));
+  assert.strictEqual(await h.recetaPlato(0), "crema");
+  await h.servir(0, "crema");
+  // crep: masa en el bol y a la sartén
+  await h.arrastrar(await h.celda("harina"), await h.H("bol"));
+  await h.mantener(await h.H("bol"), 3300);
+  await h.arrastrar(await h.H("bol"), await h.H("sarten"));
+  await h.esperar(() => tinychefs.cocina.item("sarten", 0) && tinychefs.cocina.item("sarten", 0).estado === "cocinado");
+  await h.arrastrar(await h.H("sarten"), await h.H("emplatado", 1));
+  await h.arrastrar(await h.celda("queso"), await h.H("emplatado", 1));
+  assert.strictEqual(await h.recetaPlato(1), "crep");
+  await h.servir(1, "crep");
+  // bocadillo
+  await h.platoLibre(0);
+  await h.arrastrar(await h.celda("tomate"), await h.H("tabla")); await h.tocar(await h.H("tabla"), 4);
+  await h.arrastrar(await h.H("tabla"), await h.H("emplatado", 0));
+  await h.arrastrar(await h.celda("pan"), await h.H("emplatado", 0));
+  await h.arrastrar(await h.celda("queso"), await h.H("emplatado", 0));
+  assert.strictEqual(await h.recetaPlato(0), "bocadillo");
+  await h.servir(0, "bocadillo");
+  assert.deepStrictEqual(page.errores, []);
+  await page.close();
+});
+
+prueba("locales: cartel del local, patatas en la freidora (hamburguesería) y chuletón a la brasa con su vuelta (braserí)", async ({ nav, base }) => {
+  const page = await pagina(nav);
+  const h = ayudas(page);
+  await h.abrir(base, "?nivel=patatas");
+  assert.match(await page.evaluate(() => tinychefs.escena.anuncio && tinychefs.escena.anuncio.texto), /Hamburguesería/);
+  assert.ok(await page.evaluate(() => !!tinychefs.escena.Z.estaciones.freidora && !tinychefs.escena.Z.estaciones.horno));
+  await h.arrastrar(await h.celda("patata"), await h.H("tabla"));
+  await h.tocar(await h.H("tabla"), 4);
+  await h.arrastrar(await h.H("tabla"), await h.H("freidora"));
+  await h.tocar(await h.H("freidora"));                 // sacudir la cesta
+  await h.esperar(() => tinychefs.cocina.item("freidora", 0) && tinychefs.cocina.item("freidora", 0).estado === "frito");
+  await h.arrastrar(await h.H("freidora"), await h.H("emplatado", 0));
+  assert.strictEqual(await h.recetaPlato(0), "patatas");
+  await h.servir(0, "patatas");
+  // braserí: la chuleta y la patata a la brasa, dales la vuelta, y al plato enseguida
+  await h.abrir(base, "?nivel=braseria");
+  await h.arrastrar(await h.celda("chuleta"), await h.H("brasa", 0));
+  await h.arrastrar(await h.celda("patata"), await h.H("brasa", 1));
+  for (const i of [0, 1]) { await h.esperar((i) => tinychefs.cocina.item("brasa", i).bloqueado || tinychefs.cocina.item("brasa", i).hecho, i); await h.tocar(await h.H("brasa", i)); }
+  await h.esperar(() => [0, 1].every((i) => tinychefs.cocina.item("brasa", i).hecho === "brasa"));
+  await h.arrastrar(await h.H("brasa", 0), await h.H("emplatado", 0));
+  await h.arrastrar(await h.H("brasa", 1), await h.H("emplatado", 0));
+  assert.strictEqual(await h.recetaPlato(0), "chuleton");
+  assert.ok(await page.evaluate(() => tinychefs.cocina.item("emplatado", 0).contenido.some((a) => a.punto)), "sacado a tiempo: al punto");
+  await h.servir(0, "chuleton");
   assert.deepStrictEqual(page.errores, []);
   await page.close();
 });

@@ -47,9 +47,10 @@
       if (contentos) { sonido.contentos(); escena.corazones(x, y - 60, 4); }
       else { sonido.tristes(); escena.particula({ tipo: "humo", x, y: y - 80, vy: -30, color: "rgba(150,160,175,0.6)", tam: 24, vida: 1.6 }); }
     });
-    partida.on("puntos", ({ mesa, puntos, receta, racha, extraRacha }) => {
+    partida.on("puntos", ({ mesa, puntos, receta, racha, extraRacha, alPunto }) => {
       const [x, y] = C.zonas.mesas[mesa];
       sonido.servido(receta);
+      if (alPunto) escena.texto(x, y - 156, "¡Al punto!", "#e8a21e");
       if (extraRacha) { escena.texto(x, y - 190, `¡Racha ×${racha}!`, "#b46ef0"); sonido.racha(racha); }
       escena.confeti(x, y - 40, 36);
       escena.corazones(x, y - 50, 3);
