@@ -337,6 +337,7 @@ games/
   tinychefs/            🍳 Tiny Chefs (js/ módulos, README.md e inventario de gráficos ASSETS.md)
   ejemplo/              🏠 Cada una a su casa: juego de ejemplo y plantilla
   detector/             diagnóstico de piezas físicas y calibración
+ejemplos/               imágenes de referencia de diseño de los juegos (ver su README.md)
 test/
   piezas.js             pruebas del reconocimiento y el seguimiento
   servidor.js           pruebas del servidor
