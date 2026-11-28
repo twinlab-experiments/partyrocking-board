@@ -124,7 +124,8 @@ Mismo enfoque que Tiny Rescue: JavaScript sin compilar, Canvas 2D y módulos UMD
 | Dibujos | `js/dibujo-comida.js` | Ingredientes en cada estado, platos, recetas y utensilios: con su sprite si lo hay (la pizza por capas, los extras encima del plato, lo quemado oscurecido) y, si no, dibujados por código. Lo que más se repite de los dibujos por código (alimentos y platos) se dibuja una vez en un lienzo aparte a la escala de la pantalla y luego se copia (caché de 120 dibujos). |
 | Mouse/Touch Input Adapter + Drag and Drop | `js/entrada.js` | Pointer Events → operaciones semánticas. Un gesto por `pointerId` (sin variables globales del arrastre). |
 | Physical Tool Input Adapter | `js/utensilios-mesa.js` | Preparado para la fase 2: piezas físicas → las mismas operaciones. |
-| Audio Manager | `js/audio.js` | Efectos de cocina sobre el sintetizador **compartido** `public/lib/sonido.js` (`MesaSonido`, también lo usa Tiny Rescue): una musiquilla distinta en cada nivel (escala y tempo), más rápida en la hora punta, y un arpegio propio para cada receta servida. |
+| Audio Manager | `js/audio.js` | Efectos de cocina sobre el sintetizador **compartido** `public/lib/sonido.js` (`MesaSonido`, también lo usa Tiny Rescue): una musiquilla con el carácter de cada local (el timbre y la escala: triángulo tranquilo en la casera, onda cuadrada y blues en el diner, mayor y ágil en la pizzería, cálida y dórica en el braserí) y el tono y el tempo de cada nivel, más rápida en la hora punta, y un arpegio propio para cada receta servida. |
+| Diario de partidas | `js/diario.js` + `diario.html` | Apunta cada partida terminada (servidos, esperas, propinas, perdidos, quemados, tirados, platos equivocados, «al punto») en `localStorage` (`tinychefs.diario`) y la resume por nivel y jugadores, con un consejo para ajustar. Ver [Probar en la mesa](#probar-en-la-mesa). |
 | Asset Manager | `js/sprites.js` | Carga y decodifica las imágenes de `assets/` que estén en `assets/manifest.json` (ninguna con `?sprites=0`); si una no está, se usa su dibujo por código. `estacion()` / `enRect()` colocan los sprites de estaciones y muebles sobre su rectángulo de `config.js`. |
 | Efectos | `js/efectos.js` | Sucesos de la lógica → sonidos, partículas y animaciones. |
 | Interfaz | `js/ui.js` | Barra de arriba, pausa, fin del servicio y selector de niveles (con `mesa.alTocar`). |
@@ -193,7 +194,7 @@ Desde el selector de niveles (la última tarjeta) o con `?modo=editor`. Un nivel
 - el editor: lo que deciden las recetas, límites y opciones, y que las estrellas propuestas son alcanzables. `INFORME=1 node test/tinychefs.js` enseña sus puntos.
 - el horno: extras durante la espera, el toque que lo mete ya y tirar a la papelera una pizza a medio montar.
 
-**En el navegador:** `npm run e2e` (`test/e2e/tinychefs.js`, con Chromium y Playwright, que no viene con el proyecto: `npm i --no-save playwright && npx playwright install chromium`, o `PLAYWRIGHT=/ruta/a/playwright`). Trece pruebas: el nivel 1 entero con el ratón desde el menú, las cinco primeras recetas con todos los gestos, las tres del merendero (crema, crep y bocadillo), los locales (el cartel, patatas en la freidora y un chuletón a la brasa al punto), lo quemado, dos dedos a la vez con eventos táctiles reales, las ayudas, jugadores y dos lados, los utensilios físicos con el simulador, racha, hora punta e imágenes, el editor de principio a fin, los sprites (se cargan todos, se usan y `?sprites=0` vuelve a los dibujos sin pedir ninguna imagen) y 60 fps en 1920 × 1080; y en todas, que no haya errores en la consola.
+**En el navegador:** `npm run e2e` (`test/e2e/tinychefs.js`, con Chromium y Playwright, que no viene con el proyecto: `npm i --no-save playwright && npx playwright install chromium`, o `PLAYWRIGHT=/ruta/a/playwright`). Trece pruebas (y la del diario, en Node): el nivel 1 entero con el ratón desde el menú, las cinco primeras recetas con todos los gestos, las tres del merendero (crema, crep y bocadillo), los locales (el cartel, patatas en la freidora y un chuletón a la brasa al punto), lo quemado, dos dedos a la vez con eventos táctiles reales, las ayudas, jugadores y dos lados, los utensilios físicos con el simulador, racha, hora punta e imágenes, el editor de principio a fin, los sprites (se cargan todos, se usan y `?sprites=0` vuelve a los dibujos sin pedir ninguna imagen) y 60 fps en 1920 × 1080; y en todas, que no haya errores en la consola.
 
 Además, a mano con Playwright, se han probado con el ratón las cinco recetas y todos los gestos (utensilios, mantener, voltear, montaje, fregadero, papelera, quemado), el nivel 1 completo, dos dedos a la vez con eventos táctiles reales, el selector, la cocina libre, la pausa, la vista girada, la cocina ampliada, el modo de dos lados, los utensilios físicos con el simulador (cuchillo y batidor), la hora punta, la racha, la reacción a un plato equivocado, las imágenes que sustituyen al dibujo y pantallas de 1920 × 1080, 1600 × 900 y 1366 × 768, a 60 fps y sin errores en la consola.
 
@@ -211,7 +212,7 @@ Además, a mano con Playwright, se han probado con el ratón las cinco recetas y
 
 ## Gráficos
 
-Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites low-poly 2.5D renderizados en 3D** (140 PNG en `assets/`, con las estaciones, la pared y las mesas de cada local). Los produce una fábrica reproducible, [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md):
+Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites low-poly 2.5D renderizados en 3D** (150 sprites WebP en `assets/`, con las estaciones, la pared y las mesas de cada local). Los produce una fábrica reproducible, [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md):
 - con Blender sin ventana: modelos CC0 de Kenney y modelos propios hechos por código;
 - con Pillow: sombras, revisión y hojas de contacto.
 
@@ -229,21 +230,36 @@ Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los mueble
   | Pizzería | 0,59 ms | 0,52 ms |
   | Desayuno | 0,63 ms | 0,51 ms |
 
-  Todo a 60 fps. Los 140 PNG ocupan 13 MB (las paredes y algunos muebles, por sus texturas, pesan medio mega cada uno) y se decodifican antes de usarse.
+  Todo a 60 fps, y también en **4K (3840 × 2160)** con gráfica (probado con una Intel UHD integrada; en el nivel más lleno la calidad adaptativa baja la resolución interna al 80 %). Sin gráfica, en 4K, el navegador se queda en unos 24 fps: lo lento es componer la página, no el juego.
+- **Peso:** los sprites se guardan en **WebP** con calidad 90 (no se distingue del PNG y pesa unas 7 veces menos; la transparencia, sin pérdida): los 150 ocupan 1,8 MB (en PNG eran 13 MB). El juego los pide por su nombre `.png` y `sprites.js` carga el fichero que diga el manifest. Se probó también reducirlos a 256 colores (PNG8): pesan aún menos, pero salen bandas en las sombras y los degradados.
+- **Los comensales del lado derecho** tienen sus propias capas mirando a la izquierda (`-izq`), renderizadas con el modelo reflejado: así la luz les viene del mismo lado que a los demás.
 - **Limitaciones:**
   - no hay animación por fotogramas: las llamas, las nubes y los brazos se animan moviendo y escalando piezas fijas; las burbujas del agua, los cortes y el confeti siguen siendo dibujos;
-  - la luz de los comensales del lado derecho viene de la derecha (se reflejan);
   - los platos se ven desde un ángulo algo más bajo (55°) que las estaciones (70°), para que la comida se lea bien;
   - los extras encima de un plato se colocan en sitios fijos;
   - la despensa sale algo más clara abajo (por la luz);
   - para regenerar hace falta Blender 4.5 y el Food Kit de Kenney descargado (ver la fábrica).
 
+## Probar en la mesa
+
+Lo que no se puede comprobar sin la mesa: si los tamaños se leen bien desde cada lado, si los tiempos y la paciencia son justos con niños de verdad y cómo se reparten la cocina. Para que la prueba dé datos:
+
+1. **Borrar el diario** antes de empezar: `/games/tinychefs/diario.html` → «Borrar el diario» (dos toques).
+2. **Jugar cada local** con 1, 2 y 3 o 4 jugadores (se elige en el selector de niveles), sin ayudar: el diario apunta cada partida que se termina.
+3. **Mirar el diario** (`diario.html`): por nivel y jugadores, las estrellas y puntos medios, el % de platos servidos, la espera media y la peor, la propina (la paciencia que quedaba al servir), los comensales perdidos, lo quemado, lo tirado y los platos equivocados, con un consejo. «Descargar CSV» lo lleva a una hoja de cálculo.
+4. **Ajustar** según lo que salga:
+   - estrellas de un nivel: `estrellas` en `js/niveles.js` (luego `INFORME=1 node test/tinychefs.js` comprueba que los cocineros de prueba siguen sacando ★★★);
+   - paciencia y llegadas: `paciencia` y `llegadas` del nivel;
+   - tiempos de cada estación (cocer, quemarse, toques): `estaciones` en `js/config.js`;
+   - si se queman mucho las cosas en una estación, su `quemar`; si se tiran o se equivocan mucho de plato, mirar si los dibujos de los pedidos se reconocen.
+5. **Observar** (esto no lo apunta el diario): si alguien no llega a la despensa o al comedor desde su lado, si el modo de dos lados basta, si se pisan las manos en alguna estación (entonces, la cocina ampliada o más huecos con `huecos` en el nivel), los fps (la calidad adaptativa se nota si se ve algo borroso) y el volumen.
+
 ## Propuestas pendientes
 
-- Probarlo en la pantalla de 24" con varios jugadores: tamaños, tiempos de cada estación, paciencia de los comensales y si la cocina ampliada y el modo de dos lados bastan para jugar alrededor de la mesa (si no, una disposición «dos orillas», con la despensa y el comedor en lados opuestos).
+- Probarlo en la pantalla de 24" con varios jugadores siguiendo [Probar en la mesa](#probar-en-la-mesa), y ajustar con el diario.
 - Si hace falta, sprites de la interfaz y de los suelos con la misma fábrica (`ASSETS.md`, «Pendientes»).
 - Fabricar los utensilios físicos y completar su `MAPA`.
 - **Opción C de los locales:** una distribución propia en cada local (la hamburguesería como una barra larga, la braserí con la brasa en el centro). Obliga a revisar las zonas táctiles, el modo de dos lados y la cocina ampliada en cada uno.
 - Más locales (cafetería, sushi) con la misma receta: estaciones nuevas en las casillas y un tema.
-- Medir los fps en la pantalla de la mesa (en 4K, el navegador de pruebas sin gráfica llega a unos 48 fps; con gráfica debería ir a 60).
-- Música propia por nivel y voces de los comensales.
+- Voces de los comensales y un ambiente de fondo por local (la freidora, el murmullo del comedor).
+- Animación por fotogramas de las llamas y el vapor (ahora son piezas fijas animadas).

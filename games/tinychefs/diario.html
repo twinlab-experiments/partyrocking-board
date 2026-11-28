@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Chefs · diario de partidas</title>
+<link rel="stylesheet" href="/lib/mesa.css">
+<style>
+  body { margin: 0; padding: 32px 40px 60px 110px; background: #f6efe4; color: #4a3a30; font: 18px/1.4 "Trebuchet MS", "Segoe UI", sans-serif; overflow: auto; }
+  h1 { margin: 0 0 4px; font-size: 40px; }
+  p { margin: 4px 0 18px; max-width: 1100px; }
+  .botones { display: flex; gap: 14px; margin: 0 0 22px; flex-wrap: wrap; }
+  .boton { padding: 12px 22px; border-radius: 18px; background: #fff; font-weight: 800; box-shadow: inset 0 -5px 0 rgba(120, 80, 50, 0.15); cursor: pointer; user-select: none; }
+  .boton.verde { background: #5cbf5c; color: #fff; }
+  .boton.rojo { background: #e86a5a; color: #fff; }
+  table { border-collapse: collapse; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(60, 30, 10, 0.12); }
+  th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #f0e4d4; }
+  th { background: #4a3a30; color: #fff; font-weight: 700; position: sticky; top: 0; }
+  td:first-child, th:first-child, td.texto { text-align: left; }
+  td.consejo { color: #b0562a; font-weight: 700; text-align: left; }
+  .vacio { padding: 30px; background: #fff; border-radius: 16px; display: inline-block; }
+</style>
+</head>
+<body>
+<h1>🍳 Diario de partidas</h1>
+<p>Cada partida terminada de un nivel (no las de la cocina libre ni las de «Mis niveles») queda apuntada en este navegador. Aquí se resumen por nivel y por cuántos jugaban, para ajustar estrellas, paciencia y tiempos después de probar en la mesa. Los números de las columnas de la derecha son <b>por partida</b>.</p>
+<div class="botones">
+  <div class="boton" id="volver">⌂ Volver al juego</div>
+  <div class="boton verde" id="csv">Descargar CSV</div>
+  <div class="boton verde" id="json">Descargar JSON</div>
+  <div class="boton rojo" id="borrar">Borrar el diario</div>
+</div>
+<div id="tabla"></div>
+
+<script src="/lib/catalogo.js"></script>
+<script src="/lib/piezas.js"></script>
+<script src="/lib/mesa.js"></script>
+<script src="js/config.js"></script>
+<script src="js/locales.js"></script>
+<script src="js/niveles.js"></script>
+<script src="js/diario.js"></script>
+<script>
+  "use strict";
+  const mesa = new Mesa();
+  let almacen;
+  try { almacen = localStorage; } catch {}
+  const diario = new TCDiario(almacen || undefined);
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const nombre = (id) => (TCNiveles.find((n) => n.id === id) || { nombre: id }).nombre;
+  const icono = (l) => (TCLocales.LOCALES[l] || {}).icono || "";
+
+  function pintar() {
+    const fichas = diario.fichas(), filas = TCDiario.resumen(fichas);
+    if (!filas.length) { $("tabla").innerHTML = `<div class="vacio">Aún no hay partidas terminadas.</div>`; return; }
+    const orden = TCNiveles.map((n) => n.id);
+    filas.sort((a, b) => orden.indexOf(a.nivel) - orden.indexOf(b.nivel) || a.jugadores - b.jugadores);
+    $("tabla").innerHTML = `<table><tr>
+      <th>Nivel</th><th>Jugadores</th><th>Partidas</th><th>Estrellas</th><th>Puntos</th><th>Servidos</th><th>Espera media</th><th>Peor espera</th><th>Propina</th>
+      <th>Perdidos</th><th>Quemados</th><th>Tirados</th><th>Equivocados</th><th>Consejo</th></tr>` +
+      filas.map((f) => `<tr><td>${icono(f.local)} ${esc(nombre(f.nivel))}</td><td>${f.jugadores}</td><td>${f.partidas}</td><td>${f.estrellas} ★</td><td>${f.puntos}</td>
+        <td>${f.servidos} %</td><td>${f.espera} s</td><td>${f.esperaMax} s</td><td>${f.propina} %</td><td>${f.perdidos}</td><td>${f.quemados}</td><td>${f.tirados}</td><td>${f.rechazos}</td>
+        <td class="consejo">${esc(f.consejo)}</td></tr>`).join("") + `</table><p>${fichas.length} partidas apuntadas.</p>`;
+  }
+
+  function descargar(texto, nombreFichero, tipo) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
+    a.download = nombreFichero; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const hoy = () => new Date().toISOString().slice(0, 10);
+  mesa.alTocar($("volver"), () => { location.href = "./"; });
+  mesa.alTocar($("csv"), () => descargar(TCDiario.csv(diario.fichas()), `tinychefs-diario-${hoy()}.csv`, "text/csv"));
+  mesa.alTocar($("json"), () => descargar(JSON.stringify(diario.fichas(), null, 1), `tinychefs-diario-${hoy()}.json`, "application/json"));
+  let confirmar = 0;
+  mesa.alTocar($("borrar"), () => {       // (dos toques seguidos, para no borrarlo sin querer)
+    if (Date.now() - confirmar > 3000) { confirmar = Date.now(); $("borrar").textContent = "¿Seguro? Toca otra vez"; return; }
+    diario.borrar(); $("borrar").textContent = "Borrar el diario"; pintar();
+  });
+  pintar();
+</script>
+</body>
+</html>

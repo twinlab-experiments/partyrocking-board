@@ -14,13 +14,31 @@
     completo: { base: 392, bajo: 98, paso: 0.21, escala: [0, 2, 4, 7, 9, 12, 14, 16] },
     libre: { base: 466, bajo: 117, paso: 0.34, escala: [0, 2, 4, 7, 9, 12, 14, 16] },
   };
+  // El carácter de cada local (locales.js): el timbre y la escala; cada nivel pone su tono y su tempo.
+  const LOCAL = {
+    casera: { tipo: "triangle", escala: [0, 2, 4, 7, 9, 12, 14, 16], vol: 0.045 },                 // pentatónica tranquila
+    hamburgueseria: { tipo: "square", escala: [0, 3, 5, 6, 7, 10, 12, 15], vol: 0.022, paso: 0.2 }, // blues de diner
+    pizzeria: { tipo: "triangle", escala: [0, 2, 4, 5, 7, 9, 11, 12], vol: 0.045, paso: 0.19 },     // mayor, ágil
+    braseria: { tipo: "sine", escala: [0, 2, 3, 5, 7, 9, 10, 12], base: 330, bajo: 82, vol: 0.055, paso: 0.32 },   // dórico, cálido
+    restaurante: {},
+  };
   // Al servir, cada receta con su arpegio.
-  const SERVIDO = { ensalada: [659, 784, 988, 1319], hamburguesa: [523, 659, 784, 1047], pizza: [587, 740, 880, 1175], pasta: [698, 880, 1047, 1397], tortilla: [784, 988, 1175, 1568] };
+  const SERVIDO = {
+    ensalada: [659, 784, 988, 1319], hamburguesa: [523, 659, 784, 1047], pizza: [587, 740, 880, 1175], pasta: [698, 880, 1047, 1397], tortilla: [784, 988, 1175, 1568],
+    bocadillo: [587, 698, 880, 1175], crep: [880, 1047, 1319, 1760], crema: [523, 622, 784, 1047], tostadas: [659, 830, 988, 1319],
+    patatas: [494, 622, 740, 988], batido: [988, 1245, 1480, 1976], perrito: [440, 554, 659, 880], tallarines: [622, 784, 932, 1245],
+    chuleton: [392, 494, 587, 784], pescado: [554, 698, 831, 1109], escalivada: [466, 587, 698, 932],
+  };
 
   class Sonido extends raiz.MesaSonido {
     constructor() { super("tinychefs.silencio", { esperas: ESPERA, musica: { base: 440, bajo: 110, paso: 0.26, vol: 0.04, tipo: "triangle" } }); }
 
-    musicaDe(id) { this._musicaNivel = MUSICA[id] || {}; this.musica({ ...this._musicaNivel }); }
+    musicaDe(id, local) {
+      // (el local manda en el timbre y la escala; el nivel, en el tono y el tempo)
+      const L = LOCAL[local] || {}, N = MUSICA[id] || {};
+      this._musicaNivel = { base: 440, bajo: 110, paso: 0.26, vol: 0.04, tipo: "triangle", ...N, ...L, ...(N.base && !L.base ? { base: N.base, bajo: N.bajo } : {}), ...(N.paso && !L.paso ? { paso: N.paso } : {}) };
+      this.musica({ ...this._musicaNivel });
+    }
     prisa(si) { const m = this._musicaNivel || {}; this.musica({ paso: (m.paso || 0.26) * (si ? 0.7 : 1) }); }
     campana() { if (this.activo) [1568, 1319, 1568, 1319].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.25, vol: 0.08, retraso: i * 0.13 })); }
     racha(n) { if (this.activo) [0, 4, 7, 12].forEach((s, i) => this._tono({ tipo: "sine", f0: 880 * Math.pow(2, (s + Math.min(n, 8)) / 12), dur: 0.12, vol: 0.06, retraso: 0.5 + i * 0.05 })); }

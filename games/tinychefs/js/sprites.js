@@ -1,7 +1,8 @@
 // Tiny Chefs: imágenes de los gráficos (sprites), con el dibujo por código como respaldo.
 //
 // Lee assets/manifest.json: la lista de ficheros que hay en assets/ (rutas relativas, por ejemplo
-// "ingredients/raw/tomate.png"). Solo se piden los que están en la lista, así no hay errores 404
+// "ingredients/raw/tomate.webp"). El juego los pide siempre por su nombre .png: el fichero puede
+// ser un WebP (lo que genera la fábrica: pesa unas 7 veces menos) o un PNG. Solo se piden los que están en la lista, así no hay errores 404
 // por las imágenes que aún no existen. Si una imagen no está (o no ha cargado todavía), las
 // funciones de dibujo usan su dibujo por código.
 //
@@ -30,7 +31,7 @@
       .then((lista) => Promise.all((Array.isArray(lista) ? lista : []).map((ruta) => new Promise((ok) => {
         const img = new Image();
         // decodificada antes de usarla (así el primer dibujo no da tirones)
-        img.onload = () => (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => { imagenes.set(ruta, img); ok(); });
+        img.onload = () => (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => { imagenes.set(ruta.replace(/\.webp$/, ".png"), img); ok(); });
         img.onerror = () => ok();
         img.src = base + ruta;
       }))))

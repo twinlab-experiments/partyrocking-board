@@ -55,6 +55,9 @@
   eventosEntrada.empezar = () => { empezar(); ui && ui.ocultarPista(); };   // el primer toque quita el mensaje
   const entrada = new TCEntrada({ superficie: canvas, escena, cocina, partida, aMundo, eventos: eventosEntrada });
   TCEfectos.conectar({ cocina, comensales, partida, escena, sonido, C });
+  // el diario de partidas (diario.html): para ajustar los niveles tras jugar en la mesa
+  const diario = raiz.TCDiario && !enEditor ? new TCDiario(almacen || undefined) : null;
+  if (diario) diario.seguir({ cocina, comensales, partida });
   TCEfectos.musica({ partida, escena, sonido });
   // Utensilios físicos (fase 2): llegan como pieza:puesta/movida/quitada de la mesa.
   new TCAdaptadorUtensilios({ mesa, cocina, escena, aMundo, entrada, alUsar: (u, est) => { if (est === "tabla") sonido.corte(); } });

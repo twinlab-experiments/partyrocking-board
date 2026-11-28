@@ -1,4 +1,4 @@
-// Tiny Chefs: escribe games/tinychefs/assets/manifest.json con los PNG que hay en assets/.
+// Tiny Chefs: escribe games/tinychefs/assets/manifest.json con los sprites (WebP o PNG) de assets/.
 // El juego (js/sprites.js) solo pide los que están en la lista. Formato: un array de rutas
 // relativas, ordenado.  node tools/tinychefs-assets/generar-manifest.js
 const fs = require("fs");
@@ -11,7 +11,7 @@ function pngs(dir, base = "") {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const rel = base ? base + "/" + e.name : e.name;
     if (e.isDirectory()) out.push(...pngs(path.join(dir, e.name), rel));
-    else if (e.name.endsWith(".png")) out.push(rel);
+    else if (/\.(png|webp)$/.test(e.name)) out.push(rel);
   }
   return out;
 }

@@ -15,7 +15,7 @@ El juego **no** depende de nada de esto: solo usa los PNG y `manifest.json`. Ble
 
 ```bash
 cd tools/tinychefs-assets
-BLENDER=/ruta/a/blender ./fabricar.sh                          # los 140 (unos 4 min con una RTX 3050)
+BLENDER=/ruta/a/blender ./fabricar.sh                          # los 150 (unos 5 min con una RTX 3050)
 BLENDER=/ruta/a/blender ./fabricar.sh --categoria estaciones   # una categoría
 BLENDER=/ruta/a/blender ./fabricar.sh --solo ingredientes/pan estaciones/horno
 "$BLENDER" --background --factory-startup --python generar.py -- --lista   # solo catalogo.json
@@ -27,8 +27,9 @@ node validar-assets.js                                         # lo mismo que co
 
 1. Blender renderiza lo pedido con `generar.py` y escribe la lista en `salida/generados.txt`.
 2. `procesar.py sombras` quita el velo gris que deja el *shadow catcher* y refuerza la sombra de contacto. Se aplica una sola vez a cada imagen recién generada.
-3. `generar-manifest.js` reescribe `games/tinychefs/assets/manifest.json` con todos los PNG.
-4. `procesar.py revisar` comprueba cada PNG: que sea RGBA, que tenga transparencia, que no esté vacío y que no esté cortado por un borde.
+3. `procesar.py webp` pasa cada PNG recién generado a WebP (calidad 90, transparencia sin pérdida) y borra el PNG: pesan unas 7 veces menos y no se distingue. (Con 256 colores, PNG8, salían bandas en las sombras.)
+4. `generar-manifest.js` reescribe `games/tinychefs/assets/manifest.json` con todos los sprites (WebP o PNG).
+5. `procesar.py revisar` comprueba cada sprite: que sea RGBA, que tenga transparencia, que no esté vacío y que no esté cortado por un borde.
 
 ## Ficheros
 
@@ -42,7 +43,7 @@ node validar-assets.js                                         # lo mismo que co
 | `utensilios.py` | 6 sprites: cuchillo, batidor, espátula, cuchara, molinillo y esponja. |
 | `estaciones.py` | 13 sprites: las 10 estaciones y las capas que se mueven (`sarten-sarten`, `olla-olla`, `papelera-tapa`). |
 | `mobiliario.py` | 3 sprites: despensa, mesa con sillas y maceta. |
-| `comensales.py` | 10 capas en gris claro que el juego tiñe y superpone: cuerpo, brazo, mano, cabeza, cinco peinados y gorra. Comparten cámara (45°, más de lado) y encuadre con el dibujo por código del comensal. |
+| `comensales.py` | 20 capas en gris claro que el juego tiñe y superpone: cuerpo, brazo, mano, cabeza, cinco peinados y gorra, y las mismas mirando a la izquierda (el modelo reflejado, para que la luz venga del mismo lado). Comparten cámara (45°, más de lado) y encuadre con el dibujo por código del comensal. |
 | `efectos.py` | 7 piezas que el juego anima: tres nubes (vapor y humo), la llama del fogón, la del horno, un corazón y un destello. |
 | `fondos.py` | 3 sprites: la pared con el toldo, la mata de hojas de las esquinas y la pizarra. |
 | `temas.py` | 12 sprites de los locales: la pared y las mesas de cada uno (casera, hamburguesería, pizzería, braserí) y las decoraciones de las casillas sin estación. |

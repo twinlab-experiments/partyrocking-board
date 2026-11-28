@@ -226,9 +226,11 @@
       // (con sprites: capas en gris teñidas con sus colores, con el lienzo de x −60…60, y −80…50;
       // miran a la derecha y se reflejan para el otro lado de la mesa)
       const capa = (ruta, color, dy = 0) => {
-        const img = S.tenida(ruta, color);
+        // los que miran a la izquierda tienen su propia capa (con la luz bien); si no, se refleja
+        const izq = lado < 0 && S.tenida(ruta.replace(".png", "-izq.png"), color);
+        const img = izq || S.tenida(ruta, color);
         if (!img) return;
-        ctx.save(); ctx.scale(lado, 1); ctx.drawImage(img, -60, -80 + dy, 120, 130); ctx.restore();
+        ctx.save(); if (!izq) ctx.scale(lado, 1); ctx.drawImage(img, -60, -80 + dy, 120, 130); ctx.restore();
       };
       if (conSprites) {
         capa("customers/cuerpo.png", c.ropa);

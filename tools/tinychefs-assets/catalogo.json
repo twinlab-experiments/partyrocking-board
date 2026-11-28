@@ -1416,6 +1416,126 @@
   "notas": "gorra (encima del pelo corto), se tiñe con la ropa oscurecida"
  },
  {
+  "id": "comensales/cuerpo-izq",
+  "ruta": "customers/cuerpo-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/brazo-izq",
+  "ruta": "customers/brazo-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/mano-izq",
+  "ruta": "customers/mano-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/cabeza-izq",
+  "ruta": "customers/cabeza-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/pelo-corto-izq",
+  "ruta": "customers/pelo-corto-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/pelo-flequillo-izq",
+  "ruta": "customers/pelo-flequillo-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/pelo-rizos-izq",
+  "ruta": "customers/pelo-rizos-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/pelo-mono-izq",
+  "ruta": "customers/pelo-mono-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/pelo-coleta-izq",
+  "ruta": "customers/pelo-coleta-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
+  "id": "comensales/gorra-izq",
+  "ruta": "customers/gorra-izq.png",
+  "tam": [
+   240,
+   260
+  ],
+  "categoria": "comensales",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/tinychefs-assets)",
+  "notas": "mirando a la izquierda (con la luz de siempre)"
+ },
+ {
   "id": "efectos/nube-1",
   "ruta": "effects/nube-1.png",
   "tam": [

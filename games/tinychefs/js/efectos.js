@@ -60,7 +60,7 @@
 
   // Hora punta (y la música del nivel).
   function musica({ partida, escena, sonido }) {
-    partida.on("nivel", ({ nivel }) => sonido.musicaDe(nivel.id));
+    partida.on("nivel", ({ nivel }) => sonido.musicaDe(nivel.id, raiz.TCLocales ? raiz.TCLocales.de(nivel) : "restaurante"));
     partida.on("horaPunta", ({ empieza }) => {
       sonido.prisa(empieza);
       if (empieza) { escena.anunciar("¡Hora punta!"); sonido.campana(); }

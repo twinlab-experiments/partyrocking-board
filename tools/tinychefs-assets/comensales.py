@@ -170,3 +170,25 @@ def gorra():
     v.rotation_euler[1] = math.radians(12)
     E.esfera("boton", 0.025, (0, 0, CABEZA_Z + CABEZA_R + 0.03), gris("gorra", 0.6), sub=2)
     camara()
+
+
+# ---------------------------------------------------------------- mirando a la izquierda
+#
+# Los del lado derecho de la mesa miran a la izquierda. Reflejar la imagen en el juego también
+# reflejaría la luz (vendría de la derecha): por eso se renderizan aparte, con el modelo reflejado
+# (la cámara y la luz no cambian). El juego usa <capa>-izq.png si está; si no, refleja la normal.
+
+def _izquierda(montar):
+    def reflejado():
+        montar()
+        for o in E.bpy.data.objects:
+            if o.type in ("MESH", "CURVE") and o.name != "suelo":
+                o.location.x *= -1
+                o.scale.x *= -1
+    return reflejado
+
+
+for _nombre, _fn in [("cuerpo", cuerpo), ("brazo", brazo), ("mano", mano), ("cabeza", cabeza), ("pelo-corto", pelo_corto),
+                     ("pelo-flequillo", pelo_flequillo), ("pelo-rizos", pelo_rizos), ("pelo-mono", pelo_mono),
+                     ("pelo-coleta", pelo_coleta), ("gorra", gorra)]:
+    recurso(f"comensales/{_nombre}-izq", f"customers/{_nombre}-izq.png", TAM, "procedural", notas="mirando a la izquierda (con la luz de siempre)")(_izquierda(_fn))

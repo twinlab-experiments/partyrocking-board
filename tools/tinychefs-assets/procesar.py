@@ -79,7 +79,7 @@ def limpiar_todo(carpeta=ASSETS):
     for base, _, fs in os.walk(carpeta):
         for f in fs:
             if f.endswith(".png"):
-                limpiar_sombra(os.path.join(base, f)); n += 1
+                limpiar_sombra(os.path.join(base, f)); n += 1     # (solo PNG recién generados)
     print(f"sombras limpias en {n} sprites")
 
 
@@ -117,14 +117,31 @@ def revisar_png(ruta):
     return p
 
 
+def es_sprite(f):
+    return f.endswith(".png") or f.endswith(".webp")
+
+
+def a_webp(ruta, calidad=90):
+    """El PNG recién generado → WebP (con pérdida, calidad 90: no se distingue y ocupa ~7 veces
+    menos; la transparencia se guarda sin pérdida). Borra el PNG."""
+    im = Image.open(ruta).convert("RGBA")
+    destino = ruta[:-4] + ".webp"
+    im.save(destino, "WEBP", quality=calidad, method=6, alpha_quality=100)
+    os.remove(ruta)
+    return destino
+
+
 def revisar():
     malos = 0
     tamanos = {}
     total = 0
     for base, _, ficheros in os.walk(ASSETS):
         for f in sorted(ficheros):
-            if not f.endswith(".png"):
+            if not es_sprite(f):
                 continue
+            if f.endswith(".png") and os.path.exists(os.path.join(base, f[:-4] + ".webp")):
+                print(f"  ✗ {f} está dos veces (PNG y WebP)")
+                malos += 1
             total += 1
             ruta = os.path.join(base, f)
             rel = os.path.relpath(ruta, ASSETS).replace("\\", "/")
@@ -132,7 +149,7 @@ def revisar():
                 print(f"  ✗ {rel}: {prob}")
                 malos += 1
             if rel.startswith("ingredients/"):
-                ing = f[:-4].split("-")[0]
+                ing = f.rsplit(".", 1)[0].split("-")[0]
                 tamanos.setdefault(ing, set()).add(Image.open(ruta).size)
     for ing, ts in tamanos.items():
         if len(ts) > 1:
@@ -149,8 +166,14 @@ if __name__ == "__main__":
         columnas = int(sys.argv[4]) if len(sys.argv) > 4 else 8
         rutas = []
         for base, _, fs in os.walk(carpeta):
-            rutas += [os.path.join(base, f) for f in sorted(fs) if f.endswith(".png")]
+            rutas += [os.path.join(base, f) for f in sorted(fs) if es_sprite(f)]
         print(hoja(sorted(rutas), salida, columnas, titulo=os.path.relpath(carpeta, RAIZ) if carpeta.startswith(RAIZ) else carpeta))
+    elif orden == "webp":
+        n = 0
+        for r_ in [x.strip() for x in sys.argv[2:] if x.strip()]:
+            if r_.endswith(".png") and os.path.exists(r_):
+                a_webp(r_); n += 1
+        print(f"{n} sprites a WebP")
     elif orden == "sombras":
         # (una sola vez por imagen recién generada: limpiar otra vez debilitaría la sombra)
         for r_ in [x.strip() for x in sys.argv[2:] if x.strip()]:

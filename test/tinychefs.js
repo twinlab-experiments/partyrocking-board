@@ -382,6 +382,41 @@ prueba("brasa: se le da la vuelta y, si se saca enseguida, está «al punto» y 
   assert.ok(alPunto - pasado >= C.puntos.punto - 1, `al punto ${alPunto}, pasado ${pasado}`);
 });
 
+prueba("diario: apunta cada partida terminada (servidos, esperas, quemados, rechazos) y la resume por nivel", () => {
+  const Diario = require(R + "diario.js");
+  const almacen = Diario.memoria();
+  const nivel = { ...NIVELES.find((n) => n.id === "hamburgueseria"), llegadas: { primera: 0.2, cada: [99, 99] }, duracion: 30 };
+  const k = new Cocina(C), cm = new Comensales(C);
+  const p = new Partida(k, cm, new GestorNiveles([nivel], undefined, "x"), C);
+  const d = new Diario(almacen);
+  d.seguir({ cocina: k, comensales: cm, partida: p });
+  p.cargarNivel(0);
+  correr(p, 1);
+  const mesa = cm.mesas.find((m) => m.estado !== "libre");
+  mesa.pedido = [{ receta: "ensalada", servido: false }];
+  for (const ing of ["lechuga", "tomate"]) {
+    k.coger("m", { tipo: "despensa", ing }); k.soltar("m", { tipo: "estacion", est: "tabla" });
+    for (let n = 0; n < 4; n++) k.tocar("tabla", 0);
+    k.coger("m", { tipo: "hueco", est: "tabla", i: 0 }); k.soltar("m", { tipo: "estacion", est: "emplatado", i: 0 });
+  }
+  k.coger("m", { tipo: "despensa", ing: "carne" }); k.soltar("m", { tipo: "estacion", est: "emplatado", i: 1 });   // carne cruda al plato: no
+  correr(p, 2);
+  k.coger("m", { tipo: "plato", i: 0 }); assert.ok(k.soltar("m", { tipo: "mesa", mesa: mesa.i }).ok);
+  correr(p, 40);
+  const [f] = d.fichas();
+  assert.ok(f, "la partida terminada queda apuntada");
+  assert.strictEqual(f.nivel, "hamburgueseria"); assert.strictEqual(f.local, "hamburgueseria");
+  assert.deepStrictEqual(f.servidosPor, { ensalada: 1 });
+  assert.ok(f.esperas.length === 1 && f.esperas[0] >= 2, "la espera: desde que llegaron");
+  assert.ok(Object.values(f.rechazos).reduce((a, b) => a + b, 0) >= 1, "el plato que no pega");
+  const [r] = Diario.resumen(d.fichas());
+  assert.strictEqual(r.partidas, 1); assert.strictEqual(r.servidos, 100);
+  assert.match(Diario.csv(d.fichas()).split(String.fromCharCode(10))[1], /^.+;hamburgueseria;hamburgueseria;/);
+  // las partidas que no se acaban no cuentan
+  p.cargarNivel(0); correr(p, 3); p.cargarNivel(0);
+  assert.strictEqual(d.fichas().length, 1);
+});
+
 prueba("comensales: llegan, piden con dibujos, se les acaba la paciencia y se van (si el nivel lo dice)", () => {
   const nivel = { ...NIVELES[1], llegadas: { primera: 0.5, cada: [1, 1] }, paciencia: 10, duracion: 100 };
   const { cm, p } = montar([nivel]);
