@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Tiny Rescue</title>
+<link rel="stylesheet" href="/lib/mesa.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<!-- Todo el juego va en #juego, para poder girarlo 180° de una vez (jugar desde el otro lado de la mesa) -->
+<div id="juego">
+<canvas id="lienzo"></canvas>
+
+<!-- Barra de arriba: nivel, estrellas, tinis a salvo y controles -->
+<div id="barra">
+  <div class="grupo">
+    <div class="pastilla" id="nivel-nombre">Nivel 1</div>
+    <div class="mejores" id="mejores"></div>
+    <div class="raya"></div>
+    <div class="contador" id="contador"><canvas id="icono-tini"></canvas><span id="rescatados">0 / 0</span><span class="objetivo" id="objetivo"></span></div>
+    <div class="contador bayas"><canvas id="icono-baya"></canvas><span id="bayas">0 / 0</span></div>
+  </div>
+  <div class="grupo">
+    <div class="redondo lila" id="b-niveles" title="Niveles"></div>
+    <div class="redondo azul" id="b-coop" title="Cooperativo: un inventario a cada lado de la mesa"></div>
+    <div class="redondo azul" id="b-girar" title="Girar para el otro lado de la mesa (G)"></div>
+    <div class="redondo rosa" id="b-carrera" title="Carrera para dos: media pantalla para cada lado de la mesa"></div>
+    <div class="redondo rosa" id="b-vaciar" title="Quitar todas las piezas"></div>
+    <div class="redondo azul" id="b-velocidad" title="Velocidad normal o rápida (F)"></div>
+    <div class="redondo azul" id="b-sonido" title="Sonido (M)"></div>
+    <div class="redondo lila" id="b-reiniciar" title="Otra vez: los tinis vuelven a casa (R)"></div>
+    <div class="redondo verde grande" id="b-jugar" title="¡Adelante! / Pausa (espacio)"></div>
+  </div>
+</div>
+
+<!-- Inventario lateral: se arrastran las piezas al escenario; para quitar una, se devuelve aquí -->
+<div id="inventario" class="inventario"></div>
+<!-- Cooperativo: el inventario del otro lado de la mesa (girado hacia ese jugador) -->
+<div id="inventario-b" class="inventario"></div>
+
+<div id="pista"></div>
+
+<div id="fin">
+  <div class="tarjeta">
+    <h1 id="fin-titulo">¡Rescatados!</h1>
+    <div class="estrellas" id="fin-estrellas"></div>
+    <div class="texto" id="fin-texto"></div>
+    <div class="fin-bayas" id="fin-bayas"></div>
+    <div class="fila">
+      <div class="redondo lila grande" id="b-otra" title="Otra vez"></div>
+      <div class="redondo verde grande" id="b-siguiente" title="Siguiente nivel"></div>
+    </div>
+  </div>
+</div>
+
+<div id="selector"><div class="rejilla" id="rejilla"></div></div>
+</div>
+
+<!-- SDK de la mesa -->
+<script src="/lib/catalogo.js"></script>
+<script src="/lib/piezas.js"></script>
+<script src="/lib/mesa.js"></script>
+<!-- Reglas y datos (también funcionan en Node: test/tinyrescue.js) -->
+<script src="js/config.js"></script>
+<script src="js/piezas.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/gestor-piezas.js"></script>
+<script src="js/criaturas.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/prevision.js"></script>
+<script src="js/niveles.js"></script>
+<script src="js/gestor-niveles.js"></script>
+<script src="js/editor-nivel.js"></script>
+<!-- Navegador -->
+<script src="js/render-piezas.js"></script>
+<script src="js/render.js"></script>
+<script src="js/efectos.js"></script>
+<script src="js/arrastre.js"></script>
+<script src="js/entrada-mesa.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/tutorial.js"></script>
+<!-- Carrera para dos (?modo=carrera) -->
+<script src="js/niveles-carrera.js"></script>
+<script src="js/carrera.js"></script>
+<!-- Editor de niveles (?modo=editor) -->
+<script src="js/editor.js"></script>
+<script src="js/juego.js"></script>
+</body>
+</html>

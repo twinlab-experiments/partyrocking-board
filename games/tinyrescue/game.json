@@ -1,0 +1,9 @@
+{
+  "name": "Tiny Rescue",
+  "icon": "🐣",
+  "order": 20,
+  "description": "Los tinis andan solos: coloca puentes, rampas, escaleras, trampolines y ventiladores para llevarlos a casa.",
+  "minPlayers": 1,
+  "maxPlayers": 4,
+  "pieces": []
+}

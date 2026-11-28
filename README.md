@@ -45,6 +45,7 @@ npm test         # pruebas sin navegador (reconocimiento de piezas + servidor)
 | Juego | Jugadores | De qué va |
 |---|---|---|
 | ✏️ **Paper Ball Physics** | 1–4 | Lo que dibujas cobra vida: rampas, puentes, barreras y pesos con físicas reales (Matter.js) para meter una bola de papel en la papelera. Chinchetas para clavar dibujos, estrellas según los dibujos usados y una ayuda que aparece si te atascas. 15 niveles en 3 mundos (cuaderno, máquinas y noche) con trampolines, cintas, ventiladores, botones, compuertas y una papelera que se mueve, un modo libre sin objetivo, un duelo para dos jugadores enfrentados (cada uno en su mitad de la pantalla, orientada hacia él) y un editor de niveles. Varios jugadores pueden dibujar a la vez, cada uno con su cera, y la vista se gira 180° para el otro lado de la mesa. Detalles en [`games/paperball/README.md`](games/paperball/README.md). |
+| 🐣 **Tiny Rescue** | 1–4 | Los tinis salen de casa y andan solos: hay que colocar piezas (puente, rampa, escalera, barrera, trampolín, ventilador, flecha, colchón, globo y portal) para llevarlos a la meta. 14 niveles con dificultad progresiva y varias soluciones, botones que abren puertas, cintas, charcos, erizos dormidos y tinis de colores que van cada uno a su casa, un modo cooperativo con un inventario a cada lado de la mesa, una carrera para dos con la pantalla partida (11 niveles, gana quien lleva antes sus tinis a casa en 3 rondas), un editor de niveles (se prueban, graban su solución y se juegan en «Mis niveles»), la vista que se gira 180°, inventario lateral con arrastrar y soltar, bayas para la tercera estrella, una línea de puntos que enseña por dónde irán y una mano que enseña en los primeros niveles. Pensado para piezas físicas: toda la entrada pasa por un gestor de piezas (`colocar`, `mover`, `rotar`, `quitar`) y ya escucha los sucesos `pieza:*` de la mesa. Detalles en [`games/tinyrescue/README.md`](games/tinyrescue/README.md). |
 | 🏠 **Cada una a su casa** | 1–4 | Ejemplo y plantilla de fichas en pantalla: lleva cada ficha a su casa. |
 | 🔍 **Detector de piezas** | — | Herramienta para la fase 2: toques, piezas reconocidas y calibración. |
 
@@ -297,6 +298,11 @@ El valor se guarda en el navegador (`localStorage`, `mesa.mmPorPx`) y lo usan to
     - los elementos de los niveles (trampolín, cinta, ventilador, botón, compuerta, papelera móvil) y el modo libre;
     - las operaciones del editor de niveles;
     - que cada nivel (también los del duelo) no se gane sin dibujar y sí con sus soluciones.
+  - Tiny Rescue:
+    - el catálogo de piezas y el gestor de piezas (colocar, mover, girar, quitar, pérdida de contacto);
+    - el comportamiento de los tinis con cada pieza;
+    - que cada nivel (también los de la carrera) no se supere sin piezas y sí con sus soluciones;
+    - las operaciones del editor de niveles y «Mis niveles».
 - A mano: los juegos con el ratón o en una pantalla táctil, y el Detector, con el simulador o con piezas de verdad.
 
 ## Estructura
@@ -313,12 +319,14 @@ public/lib/
 games/
   _menu/                menú principal
   paperball/            ✏️ Paper Ball Physics (js/ módulos, vendor/ Matter.js, README.md propio)
+  tinyrescue/           🐣 Tiny Rescue (js/ módulos, README.md propio)
   ejemplo/              🏠 Cada una a su casa: juego de ejemplo y plantilla
   detector/             diagnóstico de piezas físicas y calibración
 test/
   piezas.js             pruebas del reconocimiento y el seguimiento
   servidor.js           pruebas del servidor
   paperball.js          pruebas de Paper Ball Physics (físicas, reglas y niveles)
+  tinyrescue.js         pruebas de Tiny Rescue (piezas, tinis y niveles)
 ```
 
 ## Hoja de ruta
@@ -330,6 +338,8 @@ test/
   - [x] Paper Ball: chinchetas, borrar un dibujo concreto, estrellas y ayuda progresiva.
   - [x] Paper Ball: 15 niveles en 3 mundos con máquinas, modo libre, estuche de ceras, vista girada 180°, música y un sonido por color.
   - [x] Paper Ball: duelo para dos jugadores enfrentados y editor de niveles.
+  - [x] Segundo juego: 🐣 Tiny Rescue (personajes autónomos y piezas que se colocan, 14 niveles, cooperativo, carrera para dos con la pantalla partida, editor de niveles, vista girada, preparado para piezas físicas).
+  - [ ] Tiny Rescue: probarlo en la pantalla de 24" (también el sonido), editor con varias casas y niveles de carrera, niveles cooperativos con la pantalla partida, ascensor, gráficos generados y piezas físicas propias (detalle en «Propuestas pendientes» de su README).
   - [ ] Paper Ball: gráficos generados (bola, papelera, texturas, decoración, personajes-cera).
   - [ ] Probar Paper Ball Physics en la pantalla táctil de 24" y ajustar trazos y botones.
   - [ ] Girar fichas con el dedo (ahora solo con la rueda del ratón).

@@ -12,7 +12,7 @@ El usuario escribe en **español**. Mantén los textos de la interfaz, los comen
 
 ```bash
 npm start   # http://localhost:8080/  (?sim=1 o F2: simulador con ratón)
-npm test    # test/piezas.js (reconocimiento y seguimiento) + test/servidor.js
+npm test    # test/piezas.js (reconocimiento y seguimiento) + test/servidor.js + los juegos
 ```
 
 ## Dónde está cada cosa
@@ -24,6 +24,7 @@ npm test    # test/piezas.js (reconocimiento y seguimiento) + test/servidor.js
 - `public/lib/fichas.js`: `MesaFicha`, las fichas en pantalla (fase 1). Sucesos `pieza:cogida/movida/tocada/soltada`, y `cogida` y `soltada` siempre van en pareja. Lo que el juego hace por código (`mover`, `quitar`) no emite sucesos. Los elementos con `data-ficha` quedan fuera de los toques de la mesa.
 - `public/lib/simulador.js`: piezas físicas virtuales con el ratón. Los elementos con `data-sim` quedan fuera de los toques de la mesa.
 - `games/paperball/`: ✏️ Paper Ball Physics. Lee su `README.md` antes de tocarlo. Las reglas, los datos y la física (`config`, `geometria`, `niveles`, `niveles-duelo`, `gestor-niveles`, `elementos`, `fisica`, `partida`, `dibujo`, `editor-nivel`) son UMD y sin DOM, y `test/paperball.js` los prueba en Node. Si cambias un nivel o un parámetro de `config.js`, `npm test` dice si los niveles siguen teniendo solución y si se pueden ganar sin dibujar. Matter.js y poly-decomp están copiados en `vendor/`.
+- `games/tinyrescue/`: 🐣 Tiny Rescue. Lee su `README.md` antes de tocarlo. Las reglas, los datos y las colisiones (`config`, `piezas`, `mundo`, `gestor-piezas`, `criaturas`, `partida`, `prevision`, `niveles`, `niveles-carrera`, `gestor-niveles`, `editor-nivel`) son UMD y sin DOM, y `test/tinyrescue.js` los prueba en Node. La carrera para dos (`?modo=carrera`, `carrera.js`) monta dos juegos completos, uno en cada mitad de la pantalla, en un mundo más bajo (1600 × 560). El editor (`?modo=editor`, `editor.js`) guarda «Mis niveles» en `localStorage` (`tinyrescue.mios`), que el juego añade detrás de los de la aventura. Toda la entrada (arrastre, piezas físicas) pasa por el gestor de piezas: no cambies piezas por otro camino.
 - `games/<id>/index.html` + `game.json`: un juego. `games/_menu/` es el menú (las carpetas con `_` no se listan). `games/ejemplo/` es la plantilla de un juego con fichas, y `games/detector/` la herramienta de piezas físicas.
 
 ## Reglas (no romperlas)
