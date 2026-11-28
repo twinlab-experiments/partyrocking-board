@@ -1,32 +1,33 @@
-# Tiny Chefs, fábrica de sprites: genera los PNG del juego con Blender.
+# Fábrica de sprites: genera los PNG de un juego con Blender.
 #
-#   blender --background --factory-startup --python-exit-code 1 --python generar.py -- [opciones]
-#     (sin opciones)          todos los recursos
+#   blender --background --factory-startup --python-exit-code 1 --python nucleo/generar.py -- --juego <id> [opciones]
+#     (sin opciones)          todos los recursos del juego
 #     --solo id1,id2,…        solo esos (ids del catálogo, p. ej. ingredientes/tomate)
 #     --categoria platos      solo una categoría
-#     --lista                 escribe catalogo.json y no renderiza
+#     --lista                 escribe el catálogo (juegos/<id>/catalogo.json) y no renderiza
 #
-# Cada recurso está registrado por su módulo (ingredientes.py, estaciones.py, platos.py…) con su
-# ruta dentro de games/tinychefs/assets/, su tamaño, su fuente (Kenney CC0 o procedural) y una
-# función que monta la escena. Este fichero solo los recorre: limpia, monta, encuadra y renderiza.
-# Después: node generar-manifest.js (actualiza assets/manifest.json) y python procesar.py revisar.
+# Cada recurso lo registra un módulo del juego (juegos/<id>/*.py, los de «modulos» en su
+# juego.json) con su ruta dentro de la carpeta de sprites del juego, su tamaño, su fuente (Kenney
+# CC0 o procedural) y una función que monta la escena. Este fichero solo los recorre: limpia,
+# monta, encuadra y renderiza. Después (fabricar.sh): sombras, WebP, manifest y revisión.
+import importlib
 import json
 import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+NUCLEO = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, NUCLEO)
+import juego as JG  # noqa: E402
+J = JG.cargar(JG.nombre_de(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []))
+sys.path.insert(0, J["dir"])                       # (los módulos del juego importan estilo y registro)
 import estilo as E  # noqa: E402
 import registro as REG  # noqa: E402
-import ingredientes  # noqa: E402,F401  (registran sus recursos al importarse)
-import estaciones  # noqa: E402,F401
-import platos  # noqa: E402,F401
-import utensilios  # noqa: E402,F401
-import mobiliario  # noqa: E402,F401
-import comensales  # noqa: E402,F401
-import efectos  # noqa: E402,F401
-import fondos  # noqa: E402,F401
-import temas  # noqa: E402,F401
+E.configurar(J)
+if J.get("kenney"):
+    REG.LICENCIAS["kenney"] = f"CC0 1.0 (Kenney, {J['kenney']['nombre']}, {J['kenney']['url']})"
+for _m in J["modulos"]:
+    importlib.import_module(_m)                    # (registran sus recursos al importarse)
 
 
 def opciones():
@@ -34,7 +35,9 @@ def opciones():
     op = {"solo": None, "categoria": None, "lista": False}
     i = 0
     while i < len(args):
-        if args[i] == "--solo":
+        if args[i] == "--juego":
+            i += 1
+        elif args[i] == "--solo":
             op["solo"] = set(args[i + 1].split(",")); i += 1
         elif args[i] == "--categoria":
             op["categoria"] = args[i + 1]; i += 1
@@ -46,7 +49,7 @@ def opciones():
 
 def catalogo():
     datos = [{k: v for k, v in r.items() if k != "montar"} for r in REG.RECURSOS]
-    with open(os.path.join(E.AQUI, "catalogo.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(J["dir"], "catalogo.json"), "w", encoding="utf-8") as f:
         json.dump(datos, f, ensure_ascii=False, indent=1)
 
 
@@ -76,7 +79,8 @@ def main():
         hechas.append(destino)
     print(f"generados {hechos} sprites en {time.time() - t0:.0f} s")
     # la lista de lo generado, para limpiar sus sombras una sola vez (procesar.py sombras)
-    with open(os.path.join(E.AQUI, "salida", "generados.txt"), "w", encoding="utf-8") as f:
+    os.makedirs(J["salida"], exist_ok=True)
+    with open(os.path.join(J["salida"], "generados.txt"), "w", encoding="utf-8") as f:
         f.write(chr(10).join(hechas))
 
 

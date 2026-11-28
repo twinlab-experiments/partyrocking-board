@@ -19,7 +19,7 @@ from registro import recurso
 # repiten aquí): las de las casillas, en la primera casilla de su clase (el sprite solo depende del
 # tamaño, que es el mismo en todas las casillas de la clase); las fijas, en su sitio.
 def _geometria():
-    cfg = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "games", "tinychefs", "js", "config.js")
+    cfg = os.path.join(E.RAIZ, "games", "tinychefs", "js", "config.js")
     js = ("const C=require(process.argv[1]);const o={};"
           "for(const[id,f]of Object.entries(C.formas)){const c=Object.values(C.casillas).find(k=>k.clase===f.clase);"
           "o[id]=[[c.x,c.y,c.w,c.h],f.huecos.map(([dx,dy])=>[c.x+dx,c.y+dy])]}"

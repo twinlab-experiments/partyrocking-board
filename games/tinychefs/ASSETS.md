@@ -1,6 +1,6 @@
 # Tiny Chefs: inventario de gráficos
 
-Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites 3D low-poly renderizados** (153 imágenes en `assets/`, con lo propio de cada local). Los genera la fábrica de [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md): modelos de Kenney (CC0) y modelos propios hechos por código en Blender, con el mismo estilo de luz, cámara y materiales. Se siguen dibujando por código la interfaz, los suelos (mosaicos planos) y las caras de los comensales (para que conserven sus gestos).
+Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites 3D low-poly renderizados** (153 imágenes en `assets/`, con lo propio de cada local). Los genera la fábrica de [`tools/fabrica-sprites/`](../../tools/fabrica-sprites/README.md): modelos de Kenney (CC0) y modelos propios hechos por código en Blender, con el mismo estilo de luz, cámara y materiales. Se siguen dibujando por código la interfaz, los suelos (mosaicos planos) y las caras de los comensales (para que conserven sus gestos).
 
 **Siempre queda el dibujo por código.** `js/sprites.js` solo pide las imágenes que están en `assets/manifest.json`. Si una falta, no carga o se abre el juego con `?sprites=0`, cada cosa se dibuja como antes, con la misma lógica y las mismas zonas.
 
@@ -8,13 +8,13 @@ Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los mueble
 
 - Carpeta `assets/<categoría>/`. **WebP** con transparencia (calidad 90; o PNG RGBA, que también vale) a **2×** del tamaño en pantalla (el escenario mide 1920 × 1080 y las pantallas de la mesa pueden ser 4K). En el juego y en este inventario se nombran siempre con `.png`: `sprites.js` busca el fichero real en el manifest.
 - Sin texto en las imágenes (los textos los pone la interfaz). Un estado es un fichero: `<ing>.png` en `raw/` y `<ing>-<estado>.png` en `prepared/`.
-- `assets/manifest.json` es un array de rutas relativas. No se edita a mano: lo escribe `tools/tinychefs-assets/generar-manifest.js`.
-- `npm test` comprueba con `tools/tinychefs-assets/validar-assets.js`:
+- `assets/manifest.json` es un array de rutas relativas. No se edita a mano: lo escribe `tools/fabrica-sprites/generar-manifest.js tinychefs`.
+- `npm test` comprueba con `tools/fabrica-sprites/validar-assets.js` (con `juegos/tinychefs/validar.js`):
   - que el manifest y los ficheros coinciden;
   - el formato RGBA;
   - el tamaño de cada familia y el de cada estación (según su rectángulo de `config.js`);
   - que cada sprite tiene licencia en `catalogo.json`.
-- Estilo: cocina de juguete low-poly 2.5D, formas redondeadas, materiales mate, luz suave desde arriba a la izquierda y sombra de contacto suave. Las hojas de contacto y las capturas de antes y después están en `tools/tinychefs-assets/revision/`.
+- Estilo: cocina de juguete low-poly 2.5D, formas redondeadas, materiales mate, luz suave desde arriba a la izquierda y sombra de contacto suave. Las hojas de contacto y las capturas de antes y después están en `tools/fabrica-sprites/juegos/tinychefs/revision/`.
 
 ## Hechos (V2.1)
 
@@ -38,7 +38,7 @@ Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los mueble
 
 ## Licencias
 
-`tools/tinychefs-assets/catalogo.json` dice la fuente y la licencia de cada sprite.
+`tools/fabrica-sprites/juegos/tinychefs/catalogo.json` dice la fuente y la licencia de cada sprite.
 
 - **Kenney, Food Kit 2.0, CC0 1.0** (<https://kenney.nl/assets/food-kit>). Se usan estos modelos, a veces recoloreados o recortados:
   - tomato, tomato-slice, cabbage, meat-patty, mushroom, onion, carrot, paprika, paprika-slice, egg, burger-cheese;

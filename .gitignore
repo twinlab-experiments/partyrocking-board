@@ -3,7 +3,7 @@ capturas/
 .DS_Store
 Thumbs.db
 
-# Tiny Chefs: descargas de recursos externos y temporales de la fábrica de sprites
-tools/tinychefs-assets/descargas/
-tools/tinychefs-assets/salida/
+# Fábrica de sprites: descargas de recursos externos y temporales
+tools/fabrica-sprites/descargas/
+tools/fabrica-sprites/salida/
 __pycache__/

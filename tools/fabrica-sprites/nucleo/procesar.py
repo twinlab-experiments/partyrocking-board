@@ -1,11 +1,13 @@
-# Tiny Chefs, fábrica de sprites: procesado de los PNG con Pillow.
+# Fábrica de sprites: procesado con Pillow.
 #
-#   python procesar.py hoja <carpeta> <salida.png> [columnas]   hoja de contacto (fondo claro y oscuro)
-#   python procesar.py revisar                                  revisa los sprites del juego (assets/)
+#   python nucleo/procesar.py <juego> sombras <ficheros…>          limpia la sombra de los recién generados
+#   python nucleo/procesar.py <juego> webp <ficheros…>             PNG → WebP (y borra el PNG)
+#   python nucleo/procesar.py <juego> revisar                       revisa los sprites del juego
+#   python nucleo/procesar.py <juego> hoja <carpeta> <salida.png> [columnas]   hoja de contacto
 #
-# La revisión comprueba, para cada PNG de games/tinychefs/assets/: que es RGBA, que tiene
-# transparencia y algo visible, que lo visible no toca el borde (no está recortado), que no está
-# casi vacío, y que las variantes de un mismo ingrediente tienen el mismo tamaño. Devuelve un
+# La revisión comprueba, para cada sprite del juego: que tiene transparencia y algo visible, que
+# lo visible no toca el borde (no está recortado), que no está casi vacío, y que las variantes de
+# una misma cosa miden lo mismo (con las excepciones de «revision» en su juego.json). Devuelve un
 # código de error si algo falla.
 import json
 import io as _io
@@ -17,9 +19,13 @@ from PIL import Image, ImageDraw, ImageFont
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
-RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
-ASSETS = os.path.join(RAIZ, "games", "tinychefs", "assets")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import juego as JG  # noqa: E402
+
+RAIZ = JG.RAIZ
+J = None              # el juego (lo pone el principio de __main__)
+ASSETS = None
+REV = {}
 
 
 def fuente(tam=14):
@@ -74,7 +80,7 @@ def limpiar_sombra(ruta, umbral=32, ganancia=1.25):
     Image.merge("RGBA", (r, g, b, a)).save(ruta, optimize=True)
 
 
-def limpiar_todo(carpeta=ASSETS):
+def limpiar_todo(carpeta):
     n = 0
     for base, _, fs in os.walk(carpeta):
         for f in fs:
@@ -104,15 +110,18 @@ def revisar_png(ruta):
     if caja:
         w, h = im.size
         x0, y0, x1, y1 = caja
-        if "backgrounds" not in ruta and "furniture" not in ruta and (x0 <= 0 or y0 <= 0 or x1 >= w or y1 >= h):
+        rel = ruta.replace("\\", "/")
+        libre = any(f"/{c}/" in rel or rel.startswith(c + "/") for c in REV.get("borde_libre", []))
+        if not libre and (x0 <= 0 or y0 <= 0 or x1 >= w or y1 >= h):
             # ¿lo que toca el borde es el objeto o solo una sombra tenue? (negro y poco opaco)
             borde = [(x, 0) for x in range(w)] + [(x, h - 1) for x in range(w)] + [(0, y) for y in range(h)] + [(w - 1, y) for y in range(h)]
             objeto = [q for q in borde if im.getpixel(q)[3] > 24 and (max(im.getpixel(q)[:3]) > 40 or im.getpixel(q)[3] > 110)]
             if objeto:
                 p.append(f"lo visible toca el borde {caja} en {im.size} (¿recortado?)")
         visible = sum(1 for v in a.getdata() if v > 24) / (w * h)
-        # (las capas de los comensales comparten lienzo: la mano ocupa poco)
-        if visible < (0.003 if "customers" in ruta.replace("\\", "/") else 0.02):
+        # (p. ej. las capas que comparten lienzo ocupan poco: «poco_visible» en juego.json)
+        minimo = next((v for c, v in REV.get("poco_visible", {}).items() if f"/{c}/" in rel or rel.startswith(c + "/")), 0.02)
+        if visible < minimo:
             p.append(f"casi vacío ({visible:.1%})")
     return p
 
@@ -148,7 +157,7 @@ def revisar():
             for prob in revisar_png(ruta):
                 print(f"  ✗ {rel}: {prob}")
                 malos += 1
-            if rel.startswith("ingredients/"):
+            if REV.get("variantes_iguales") and rel.startswith(REV["variantes_iguales"] + "/"):
                 ing = f.rsplit(".", 1)[0].split("-")[0]
                 tamanos.setdefault(ing, set()).add(Image.open(ruta).size)
     for ing, ts in tamanos.items():
@@ -160,7 +169,12 @@ def revisar():
 
 
 if __name__ == "__main__":
-    orden = sys.argv[1] if len(sys.argv) > 1 else "revisar"
+    if len(sys.argv) < 3:
+        raise SystemExit("uso: procesar.py <juego> sombras|webp|revisar|hoja …")
+    J = JG.cargar(sys.argv[1])
+    ASSETS, REV = J["assets_abs"], J["revision"]
+    sys.argv = sys.argv[1:]          # (lo demás, como antes: orden y argumentos)
+    orden = sys.argv[1]
     if orden == "hoja":
         carpeta, salida = sys.argv[2], sys.argv[3]
         columnas = int(sys.argv[4]) if len(sys.argv) > 4 else 8

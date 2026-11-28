@@ -575,9 +575,9 @@ prueba("gestor de niveles compartido: progreso por juego (clave propia) y Cocina
 
 // ---------------------------------------------------------------- sprites (assets/)
 
-prueba("sprites: manifest, tamaños, transparencia y licencias de cada imagen (tools/tinychefs-assets)", () => {
-  const { validar } = require("../tools/tinychefs-assets/validar-assets.js");
-  assert.deepStrictEqual(validar(), []);
+prueba("sprites: manifest, tamaños, transparencia y licencias de cada imagen (tools/fabrica-sprites)", () => {
+  const { validar } = require("../tools/fabrica-sprites/validar-assets.js");
+  assert.deepStrictEqual(validar("tinychefs"), []);
 });
 
 // ---------------------------------------------------------------- editor de niveles

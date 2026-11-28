@@ -1,15 +1,15 @@
-# Tiny Chefs, fábrica de sprites: el registro de recursos (lo rellenan los módulos de cada categoría).
+# Fábrica de sprites: el registro de recursos (lo rellenan los módulos de cada juego al importarse).
 #
 #   @recurso("ingredientes/tomate", "ingredients/raw/tomate.png", (180, 180), fuente="kenney:tomato")
 #   def tomate(): …monta la escena y la cámara…
 #
 # `fuente` dice de dónde sale el modelo (para el inventario de licencias de ASSETS.md):
-#   "kenney:<modelo>"   Food Kit de Kenney, CC0 (https://kenney.nl/assets/food-kit)
+#   "kenney:<modelo>"   el pack de Kenney del juego, CC0 (juego.json, «kenney»)
 #   "procedural"        hecho con primitivas en estos scripts (propio)
 RECURSOS = []
 LICENCIAS = {
-    "kenney": "CC0 1.0 (Kenney, Food Kit 2.0, https://kenney.nl/assets/food-kit)",
-    "procedural": "propio (scripts de tools/tinychefs-assets)",
+    "kenney": "CC0 1.0 (Kenney)",                       # (generar.py pone el nombre y la web del pack del juego)
+    "procedural": "propio (scripts de tools/fabrica-sprites)",
 }
 
 

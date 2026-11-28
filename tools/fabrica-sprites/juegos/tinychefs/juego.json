@@ -1,0 +1,13 @@
+{
+ "nombre": "Tiny Chefs",
+ "assets": "games/tinychefs/assets",
+ "modulos": ["ingredientes", "estaciones", "platos", "utensilios", "mobiliario", "comensales", "efectos", "fondos", "temas"],
+ "kenney": { "pack": "food-kit", "nombre": "Food Kit 2.0", "url": "https://kenney.nl/assets/food-kit" },
+ "camara": { "elevacion": 70.0, "ingredientes": 42.0, "platos": 55.0, "utensilios": 50.0, "estaciones": 70.0 },
+ "tamanos": { "ingredients": [180, 180], "dishes": [360, 360], "tools": [220, 220], "customers": [240, 260] },
+ "revision": {
+  "borde_libre": ["backgrounds", "furniture"],
+  "poco_visible": { "customers": 0.003 },
+  "variantes_iguales": "ingredients"
+ }
+}

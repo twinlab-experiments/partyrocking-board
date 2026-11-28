@@ -214,7 +214,7 @@ Además, a mano con Playwright, se han probado con el ratón las cinco recetas y
 
 ## Gráficos
 
-Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites low-poly 2.5D renderizados en 3D** (150 sprites WebP en `assets/`, con las estaciones, la pared y las mesas de cada local). Los produce una fábrica reproducible, [`tools/tinychefs-assets/`](../../tools/tinychefs-assets/README.md):
+Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los muebles, los comensales, los efectos y los detalles del fondo son **sprites low-poly 2.5D renderizados en 3D** (153 sprites WebP en `assets/`, con las estaciones, la pared y las mesas de cada local). Los produce una fábrica reproducible, [`tools/fabrica-sprites/`](../../tools/fabrica-sprites/README.md):
 - con Blender sin ventana: modelos CC0 de Kenney y modelos propios hechos por código;
 - con Pillow: sombras, revisión y hojas de contacto.
 
@@ -233,7 +233,7 @@ Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los mueble
   | Desayuno | 0,63 ms | 0,51 ms |
 
   Todo a 60 fps, y también en **4K (3840 × 2160)** con gráfica (probado con una Intel UHD integrada; en el nivel más lleno la calidad adaptativa baja la resolución interna al 80 %). Sin gráfica, en 4K, el navegador se queda en unos 24 fps: lo lento es componer la página, no el juego.
-- **Peso:** los sprites se guardan en **WebP** con calidad 90 (no se distingue del PNG y pesa unas 7 veces menos; la transparencia, sin pérdida): los 150 ocupan 1,8 MB (en PNG eran 13 MB). El juego los pide por su nombre `.png` y `sprites.js` carga el fichero que diga el manifest. Se probó también reducirlos a 256 colores (PNG8): pesan aún menos, pero salen bandas en las sombras y los degradados.
+- **Peso:** los sprites se guardan en **WebP** con calidad 90 (no se distingue del PNG y pesa unas 7 veces menos; la transparencia, sin pérdida): los 153 ocupan 1,8 MB (en PNG eran 13 MB). El juego los pide por su nombre `.png` y `sprites.js` carga el fichero que diga el manifest. Se probó también reducirlos a 256 colores (PNG8): pesan aún menos, pero salen bandas en las sombras y los degradados.
 - **Los comensales del lado derecho** tienen sus propias capas mirando a la izquierda (`-izq`), renderizadas con el modelo reflejado: así la luz les viene del mismo lado que a los demás.
 - **Limitaciones:**
   - no hay animación por fotogramas: las llamas, las nubes y los brazos se animan moviendo y escalando piezas fijas; las burbujas del agua, los cortes y el confeti siguen siendo dibujos;

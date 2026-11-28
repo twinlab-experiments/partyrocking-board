@@ -198,6 +198,7 @@ El software ya tolera parte de esto: una pieza puede perder contacto 250 ms sin 
 - **`public/lib/simulador.js`**: las piezas virtuales con el ratón. Generan sus tres toques en la posición exacta de sus patas, así que pasan por el mismo reconocedor que las reales.
 - **`public/lib/mesa.css`**: los estilos comunes (pantalla completa, sin selección, sin zoom ni scroll con los dedos).
 - **`public/lib/gestor-niveles.js`** (`MesaGestorNiveles`, sin DOM): orden, desbloqueo y mejores estrellas de los niveles de un juego, guardados en `localStorage` con la clave de cada juego. Lo usan Tiny Rescue y Tiny Chefs.
+- **`public/lib/sprites.js`** (`MesaSprites`): las imágenes de un juego, del `manifest.json` de su carpeta `assets/` (WebP o PNG, que los juegos piden siempre por su nombre `.png`), decodificadas antes de usarse, con `?sprites=0` para verlas apagadas, `enRect` para las hechas con el encuadre de un rectángulo del escenario y `tenida` para las capas en gris que se tiñen de un color. Si una imagen no está, cada juego usa su dibujo por código. Las genera la **fábrica de sprites** (`tools/fabrica-sprites/`: Blender sin ventana y Pillow, con un núcleo común y un módulo por juego). La usa Tiny Chefs.
 - **`public/lib/sonido.js`** (`MesaSonido`): sintetizador con WebAudio (tonos, ruido filtrado, tiempo mínimo entre repeticiones, silencio guardado y una musiquilla pentatónica que se puede cambiar sobre la marcha con `musica({base, escala, paso…})`). Cada juego lo extiende con sus efectos. Lo usan Tiny Rescue y Tiny Chefs.
 - **`games/<id>/`**: un juego, formado por `index.html` y `game.json`. El servidor lista solo cualquier carpeta que tenga `index.html`.
 - **`games/_menu/`**: el menú principal. Las carpetas que empiezan por `_` no salen en la lista.
@@ -222,7 +223,7 @@ Las decisiones que comparten la plataforma y los juegos. Si una cambia, se actua
 | Lenguaje | **JavaScript sin compilar** (ES2020+), sin TypeScript ni bundler | Se abre el fichero y se edita: sin paso de compilación, sin `node_modules` y sin configuración. |
 | Dependencias | **Ninguna** (`package.json` sin `dependencies`) | La mesa funciona sin internet y sin instalar nada. Si hace falta una librería, se copia en `games/<id>/vendor/` (Matter.js en Paper Ball). |
 | Servidor | `server.js` con Node 18+ y solo módulos de Node | Sirve ficheros y la lista de juegos. Nada más. |
-| Gráficos | **Canvas 2D** (dibujos por código) + HTML/CSS para la interfaz | Sin motor de juegos: ni Phaser, ni Pixi, ni Three.js. Los juegos son 2D o 2.5D y el Canvas basta para 60 fps. Los gráficos se pueden cambiar por imágenes sin tocar la lógica. Tiny Chefs usa sprites 3D prerenderizados (con Blender y Pillow, fuera del navegador, en `tools/`) y vuelve al dibujo por código si falta alguno. |
+| Gráficos | **Canvas 2D** (dibujos por código) + HTML/CSS para la interfaz | Sin motor de juegos: ni Phaser, ni Pixi, ni Three.js. Los juegos son 2D o 2.5D y el Canvas basta para 60 fps. Los gráficos se pueden cambiar por imágenes sin tocar la lógica. Los sprites 3D prerenderizados los hace la fábrica común (`tools/fabrica-sprites/`, Blender y Pillow fuera del navegador) y los carga `public/lib/sprites.js`; si falta alguno, se vuelve al dibujo por código. Ahora los usa Tiny Chefs. |
 | Físicas | Solo donde hacen falta: **Matter.js** en Paper Ball | Tiny Rescue tiene sus propias colisiones sencillas y Tiny Chefs no necesita físicas (zonas, estados y temporizadores). |
 | Entrada | **Pointer Events** (ratón, dedos y lápiz, varios a la vez) a través de `mesa.js` | Un mismo código para ratón y pantalla táctil, con un `pointerId` por dedo. |
 | Sonido | **WebAudio sintetizado** (`public/lib/sonido.js`), sin ficheros de audio | Todo local y ligero. |
@@ -286,7 +287,7 @@ Propias de cada juego:
 |---|---|
 | ✏️ **Paper Ball Physics** | Lo dibujado se convierte en **cuerpos dinámicos** de Matter.js (`fisica.js` envuelve Matter.js y es lo único que lo conoce). Mundo de 1920 × 1080 con subpasos para que nada atraviese los trazos finos. Cada nivel guarda sus soluciones como trazos. Todavía usa su propio gestor de niveles y su sonido (pasarlos a los comunes está en la hoja de ruta). |
 | 🐣 **Tiny Rescue** | **Toda la entrada pasa por el gestor de piezas** (`colocar`, `mover`, `rotar`, `quitar`): arrastre, piezas físicas y editor. Mundo de 1600 × 1000 con rejilla de 20, y de 1600 × 560 en la carrera (dos mundos, uno en cada mitad de la pantalla). Los tinis andan solos: la partida solo cambia por las piezas. Una línea de puntos prevé el recorrido con las mismas reglas. |
-| 🍳 **Tiny Chefs** | **Operaciones semánticas** de la cocina (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`), cada una con su `quien` (una mano: un puntero o una pieza), así varias personas cocinan a la vez sin pisarse y nada se duplica. Recetas **solo como datos** (transformaciones, montajes, requisitos y extras): la guía y el recetario salen del plan de cada receta. Escenario de 1920 × 1080 escalado entero (HTML y Canvas juntos). Las estrellas se calibran con cocineros de prueba (`js/cocinero.js`) y se escalan según cuántos juegan. Sprites low-poly renderizados con una fábrica reproducible (`tools/tinychefs-assets/`: Blender sin ventana, Kenney CC0 y modelos propios), con el mismo encuadre que las zonas de `config.js`, `manifest.json` generado y el dibujo por código de reserva (`?sprites=0`). Inventario y licencias en `ASSETS.md`. |
+| 🍳 **Tiny Chefs** | **Operaciones semánticas** de la cocina (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`), cada una con su `quien` (una mano: un puntero o una pieza), así varias personas cocinan a la vez sin pisarse y nada se duplica. Recetas **solo como datos** (transformaciones, montajes, requisitos y extras): la guía y el recetario salen del plan de cada receta. Escenario de 1920 × 1080 escalado entero (HTML y Canvas juntos). Las estrellas se calibran con cocineros de prueba (`js/cocinero.js`) y se escalan según cuántos juegan. Sprites low-poly renderizados con una fábrica reproducible (`tools/fabrica-sprites/`: Blender sin ventana, Kenney CC0 y modelos propios), con el mismo encuadre que las zonas de `config.js`, `manifest.json` generado y el dibujo por código de reserva (`?sprites=0`). Inventario y licencias en `ASSETS.md`. |
 
 ## SDK de la mesa
 
@@ -409,6 +410,7 @@ public/lib/
   mesa.css              estilos comunes
   gestor-niveles.js     niveles, desbloqueo y estrellas guardadas (lo comparten los juegos)
   sonido.js             sintetizador WebAudio (lo comparten los juegos)
+  sprites.js            cargador de sprites con su dibujo por código de respaldo (lo comparten los juegos)
 games/
   _menu/                menú principal
   paperball/            ✏️ Paper Ball Physics (js/ módulos, vendor/ Matter.js, README.md propio)
@@ -418,7 +420,7 @@ games/
   detector/             diagnóstico de piezas físicas y calibración
 ejemplos/               imágenes de referencia de diseño de los juegos (ver su README.md)
 tools/
-  tinychefs-assets/     fábrica de sprites de Tiny Chefs (Blender + Pillow; no la usa el navegador, ver su README.md)
+  fabrica-sprites/      fábrica de sprites de los juegos (Blender + Pillow; nucleo/ común y juegos/<juego>/; no la usa el navegador, ver su README.md)
 test/
   piezas.js             pruebas del reconocimiento y el seguimiento
   servidor.js           pruebas del servidor
@@ -440,7 +442,7 @@ test/
   - [x] Segundo juego: 🐣 Tiny Rescue (personajes autónomos y piezas que se colocan, 14 niveles, cooperativo, carrera para dos con la pantalla partida, editor de niveles, vista girada, preparado para piezas físicas).
   - [ ] Tiny Rescue: probarlo en la pantalla de 24" (también el sonido), editor con varias casas y niveles de carrera, niveles cooperativos con la pantalla partida, ascensor, gráficos generados y piezas físicas propias (detalle en «Propuestas pendientes» de su README).
   - [x] Tercer juego: 🍳 Tiny Chefs (cocina cooperativa multitáctil, 5 recetas, 6 niveles, cocina libre, utensilios, preparado para utensilios físicos) y piezas comunes en `public/lib/` (gestor de niveles y sintetizador).
-  - [x] Tiny Chefs V2.1: sprites low-poly 2.5D de comida, platos, utensilios, estaciones, muebles, comensales (capas teñidas), efectos y fondos con una fábrica reproducible (`tools/tinychefs-assets/`).
+  - [x] Tiny Chefs V2.1: sprites low-poly 2.5D de comida, platos, utensilios, estaciones, muebles, comensales (capas teñidas), efectos y fondos con una fábrica reproducible (`tools/fabrica-sprites/`).
   - [x] Tiny Chefs: tres recetas más (bocadillo, crep y crema de zanahoria) y el nivel 7, Merendero.
   - [x] Tiny Chefs V2.3: una forma de cocina por local (línea de plancha en la hamburguesería, horno grande al fondo en la pizzería, la brasa en el centro del braserí), con sprites a medida que genera la fábrica.
   - [x] Tiny Chefs V2.2 (lo que no necesita la mesa): sprites en WebP (de 13 a 1,8 MB), 60 fps en 4K con gráfica, música con el carácter de cada local, comensales del lado derecho con su luz y un diario de partidas (`games/tinychefs/diario.html`) para ajustar los niveles tras la prueba en la mesa.
@@ -458,6 +460,7 @@ test/
 - [ ] **Fase 3: plataforma.**
   - zonas de jugador por borde y textos orientados hacia cada jugador;
   - sonido: el sintetizador común (`public/lib/sonido.js`) ya lo usan Tiny Rescue y Tiny Chefs; falta pasar Paper Ball;
+  - sprites: la fábrica común (`tools/fabrica-sprites/`) y el cargador (`public/lib/sprites.js`) ya los usa Tiny Chefs; siguen Tiny Rescue (tinis, piezas de madera de juguete, casas, paisajes y texturas del terreno; los modelos de las piezas podrían exportarse a STL para imprimir las físicas) y Paper Ball (papel recortado: la bola de papel, la papelera y las máquinas; los trazos de cera siguen por código);
   - elegir juego desde el menú poniendo una pieza en vez de tocando;
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.

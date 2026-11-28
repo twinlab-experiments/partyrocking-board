@@ -1,7 +1,8 @@
-# Tiny Chefs, fábrica de sprites: el estilo común (cámara, luces, materiales y render).
+# Fábrica de sprites de PartyRocking Board: el estilo común (cámara, luces, materiales y render).
 #
-# Todo lo que decide el aspecto está aquí, para que los sprites de todas las categorías (y los de
-# otros juegos que reutilicen la fábrica) salgan coherentes:
+# Todo lo que decide el aspecto está aquí, para que los sprites de todas las categorías y de todos
+# los juegos salgan coherentes (cada juego ajusta lo suyo en su juego.json: las cámaras por
+# categoría y el pack de Kenney; ver configurar()):
 #   - cámara ortográfica casi cenital (70° sobre el suelo), mirando "hacia arriba de la pantalla";
 #   - luz suave desde arriba a la izquierda, relleno cálido y una sombra de contacto suave
 #     (un plano "shadow catcher" de Cycles: en el PNG solo queda la sombra, con transparencia);
@@ -15,17 +16,19 @@ import bpy
 import mathutils
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
-DESCARGAS = os.path.join(AQUI, "descargas")
+FABRICA = os.path.dirname(AQUI)
+RAIZ = os.path.abspath(os.path.join(FABRICA, "..", ".."))
+DESCARGAS = os.path.join(FABRICA, "descargas")
+# (lo de cada juego: lo pone configurar())
 KENNEY = os.path.join(DESCARGAS, "kenney-food-kit", "Models", "GLB format")
-SALIDA_JUEGO = os.path.join(RAIZ, "games", "tinychefs", "assets")
+SALIDA_JUEGO = None
+JUEGO = None
 
 # ---------------------------------------------------------------- parámetros del estilo
 
-# Elevación de la cámara por categoría (grados sobre el suelo; 90 = cenital). Las estaciones y los
-# muebles, casi cenitales (70°), como el tablero; los ingredientes y los platos, más de lado (como en
-# la despensa de la imagen de referencia), para que se reconozcan por su silueta.
-CAMARA = {"elevacion": 70.0, "ingredientes": 42.0, "platos": 55.0, "utensilios": 50.0, "estaciones": 70.0}
+# Elevación de la cámara (grados sobre el suelo; 90 = cenital): la de por defecto, casi cenital
+# como el tablero; cada juego añade las de sus categorías (juego.json, «camara»).
+CAMARA = {"elevacion": 70.0}
 LUZ = {
     "sol": {"fuerza": 1.7, "angulo": 35.0, "desde": (-0.7, 0.8, 3.0), "color": (1.0, 0.97, 0.92)},
     "relleno": {"fuerza": 50.0, "desde": (1.6, -2.2, 2.0), "tam": 3.0, "color": (1.0, 0.95, 0.9)},
@@ -42,6 +45,18 @@ PALETA = {
     "ceramica": "#f7f4ee", "rojo": "#e0574a", "ladrillo": "#d4664a", "piedra": "#d8d2c8",
     "crema": "#fff6e8", "verde": "#5cbf4f", "azul_bol": "#a9cfe9", "marmol": "#f1ece4",
 }
+
+
+def configurar(J):
+    """Lo propio de un juego (nucleo/juego.py: cargar): adónde van sus sprites, sus cámaras por
+    categoría y su pack de Kenney."""
+    global KENNEY, SALIDA_JUEGO, JUEGO
+    JUEGO = J
+    SALIDA_JUEGO = J["assets_abs"]
+    CAMARA.update(J.get("camara", {}))
+    pack = (J.get("kenney") or {}).get("pack")
+    if pack:
+        KENNEY = os.path.join(DESCARGAS, f"kenney-{pack}", "Models", "GLB format")
 
 
 def srgb(hexa, alfa=1.0):
@@ -184,7 +199,7 @@ def unir(objs, nombre):
 
 
 def kenney(nombre, suave=2):
-    """Importa un modelo del Food Kit de Kenney (CC0) como un solo objeto, con materiales mate y
+    """Importa un modelo del pack de Kenney del juego (CC0) como un solo objeto, con materiales mate y
     colores más vivos. `suave`: niveles de subdivisión (los modelos son muy facetados; redondeados
     parecen de juguete)."""
     ruta = os.path.join(KENNEY, nombre + ".glb")
