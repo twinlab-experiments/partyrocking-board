@@ -115,11 +115,11 @@ Plataforma de la mesa: JavaScript sin compilar, sin frameworks ni dependencias (
 | Character Controller | `js/criaturas.js` | La máquina de estados de los tinis. |
 | Game Engine + Game State | `js/partida.js` | Salida de tinis, paso fijo, recuento, bayas, atascos, fin de ronda y estrellas. |
 | Previsualización | `js/prevision.js` | Simula un tini fantasma con las piezas puestas (o arrastradas) y devuelve su camino y dónde acaba. |
-| Level Manager | `js/niveles.js` + `js/gestor-niveles.js` | Los niveles como datos, el desbloqueo y las mejores estrellas (`localStorage`). |
+| Level Manager | `js/niveles.js` + `js/gestor-niveles.js` | Los niveles como datos, el desbloqueo y las mejores estrellas (`localStorage`). El gestor es el común de la plataforma (`public/lib/gestor-niveles.js`) con la clave de Tiny Rescue. |
 | Renderer | `js/render.js` + `js/render-piezas.js` | El paisaje (pintado una vez por nivel), las piezas, los tinis y las partículas. |
 | Input Adapter + Drag and Drop | `js/arrastre.js` | Pointer Events → operaciones del gestor de piezas. Varios punteros a la vez. |
 | Piezas de la mesa | `js/entrada-mesa.js` | Los sucesos `pieza:*` de la plataforma → las mismas operaciones. |
-| Audio Manager | `js/audio.js` | Sonidos sintetizados (con un mínimo entre repeticiones) y una musiquilla suave. |
+| Audio Manager | `js/audio.js` | Los efectos de Tiny Rescue sobre el sintetizador común (`public/lib/sonido.js`: tonos, ruido, un mínimo entre repeticiones y una musiquilla suave). |
 | Interfaz | `js/ui.js` + `estilo.css` | Barra, inventario, fin de ronda y selector de niveles. |
 | Mano que enseña | `js/tutorial.js` | La mano del tutorial de los primeros niveles. |
 | Efectos | `js/efectos.js` | Sonidos y partículas de los sucesos de la partida y del arrastre (los comparten el juego normal y la carrera). |

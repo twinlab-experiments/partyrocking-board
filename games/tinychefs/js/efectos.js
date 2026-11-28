@@ -1,0 +1,84 @@
+// Tiny Chefs: efectos (sonidos, partículas y animaciones) de lo que pasa en la cocina, el comedor
+// y la partida. La lógica emite sucesos; aquí se decide cómo se ven y cómo suenan.
+//
+//   TCEfectos.conectar({ cocina, comensales, partida, escena, sonido })
+//   TCEfectos.entrada(escena, sonido, cocina) → los `eventos` para TCEntrada
+(function (raiz) {
+  "use strict";
+  const R = raiz.TCRecetas;
+
+  function conectar({ cocina, comensales, partida, escena, sonido, C }) {
+    const Z = C.zonas.estaciones;
+    const hueco = (est, i = 0) => { const h = Z[est].huecos[i] || Z[est].huecos[0]; return { x: h[0], y: h[1] }; };
+    const color = (a) => (R.INGREDIENTES[a.ing] || {}).color || "#fff";
+
+    cocina.on("corte", ({ est, i, item }) => {
+      sonido.corte();
+      escena.golpe(est, "golpe");
+      const p = hueco(est, i);
+      escena.trozos(p.x, p.y - 10, color(item), 6);
+    });
+    cocina.on("transformado", ({ est, i, item }) => {
+      const p = hueco(est, i);
+      sonido.listo();
+      escena.chispas(p.x, p.y - 20, 12);
+      if (est === "olla") escena.vapor(p.x, p.y - 30, 4);
+      if (est === "horno") { escena.vapor(p.x, p.y - 30, 3); sonido.horno(); }
+    });
+    cocina.on("voltear", ({ est, i }) => { sonido.aviso(); });
+    cocina.on("volteado", ({ est, i }) => { sonido.voltear(); escena.golpe(est + i, "voltear"); const p = hueco(est, i); escena.chispas(p.x, p.y, 6, "#ffcf8a"); });
+    cocina.on("salteado", ({ est, i }) => { sonido.saltear(); escena.golpe(est, "saltear"); const p = hueco(est, i); escena.trozos(p.x, p.y - 20, "#ffd27a", 3); });
+    cocina.on("aviso", () => sonido.aviso());
+    cocina.on("quemado", ({ est, i }) => { sonido.quemado(); const p = hueco(est, i); for (let k = 0; k < 6; k++) escena.particula({ tipo: "humo", x: p.x + (Math.random() - 0.5) * 60, y: p.y - 10, vx: (Math.random() - 0.5) * 30, vy: -70, color: "rgba(60,60,60,0.6)", tam: 18, vida: 2 }); });
+    cocina.on("montaje", ({ est, completo }) => { sonido.soltar(); const p = hueco(est); escena.chispas(p.x, p.y, completo ? 14 : 5); if (completo) sonido.horno(); });
+    cocina.on("plato", ({ i, receta }) => {
+      const p = hueco("emplatado", i);
+      if (receta) { sonido.completo(); escena.chispas(p.x, p.y - 20, 18); }
+      else { sonido.plato(); escena.chispas(p.x, p.y - 10, 4); }
+    });
+    cocina.on("sazonado", ({ i }) => { const p = hueco("emplatado", i); escena.chispas(p.x, p.y - 30, 10, "#e5d4ff"); sonido.completo(); });
+    cocina.on("tirado", () => { sonido.tirar(); const p = hueco("papelera"); escena.trozos(p.x, p.y - 30, "#7cc88b", 6); });
+    cocina.on("fregado", () => { sonido.fregado(); const p = hueco("fregadero"); escena.gotas(p.x, p.y - 20, 10); escena.chispas(C.zonas.platosLimpios.x + 64, C.zonas.platosLimpios.y - 10, 6); });
+
+    comensales.on("llegan", ({ mesa }) => { sonido.llegan(); const [x, y] = C.zonas.mesas[mesa.i]; escena.chispas(x, y - 40, 8, "#ffffff"); });
+    comensales.on("seVan", ({ mesa, contentos }) => {
+      const [x, y] = C.zonas.mesas[mesa.i];
+      if (contentos) { sonido.contentos(); escena.corazones(x, y - 60, 4); }
+      else { sonido.tristes(); escena.particula({ tipo: "humo", x, y: y - 80, vy: -30, color: "rgba(150,160,175,0.6)", tam: 24, vida: 1.6 }); }
+    });
+    partida.on("puntos", ({ mesa, puntos }) => {
+      const [x, y] = C.zonas.mesas[mesa];
+      sonido.servido();
+      escena.confeti(x, y - 40, 36);
+      escena.corazones(x, y - 50, 3);
+      escena.texto(x, y - 120, "+" + puntos);
+    });
+  }
+
+  // Lo que se ve y se oye al usar la entrada (ratón o dedos).
+  const entrada = (escena, sonido, cocina) => ({
+    empezar: () => sonido.iniciar(),
+    coger: () => sonido.coger(),
+    soltar: (r, ag, destino, x, y) => {
+      if (r.ok) {
+        if (destino && destino.tipo === "estacion" && (destino.est === "sarten" || destino.est === "parrilla")) sonido.chisporroteo();
+        else if (destino && destino.est === "olla") sonido.burbujas();
+        else if (!destino || destino.est !== "papelera") sonido.soltar();
+        if (ag && ag.clase !== "plato") escena.particula({ tipo: "vapor", x, y, vy: -20, color: "rgba(255,255,255,0.8)", tam: 14, vida: 0.5 });
+        return;
+      }
+      if (r.motivo === "fuera" || r.motivo === "nada") return;   // se suelta en el suelo: vuelve sin más
+      sonido.no();
+      if (destino && destino.tipo === "estacion") escena.golpe(destino.est, "no");
+      if (destino && destino.tipo === "mesa") escena.mesaNo.set(destino.mesa, escena.t);
+    },
+    tocar: (est, i, r, mantener) => {
+      if (est === "fregadero" && r.ok) { sonido.fregar(); escena.golpe("fregadero", "golpe"); const h = escena.Z.estaciones.fregadero.huecos[0]; escena.gotas(h[0], h[1], 4); }
+      else if (!r.ok && !mantener && cocina.item(est, i)) escena.golpe(est, "no");
+    },
+    utensilio: (u, est) => { if (est === "fregadero") sonido.fregar(); else if (u === "batidor") sonido.batir(); },
+    elegir: (u) => { escena.seleccionado = escena.seleccionado === u ? null : u; sonido.boton(); },
+  });
+
+  raiz.TCEfectos = { conectar, entrada };
+})(typeof self !== "undefined" ? self : this);

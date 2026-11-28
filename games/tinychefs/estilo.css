@@ -1,0 +1,119 @@
+/* Tiny Chefs: interfaz de cocina de juguete (pastillas crema y chocolate, botones redondos). */
+
+:root {
+  --tinta: #3b2f2a;
+  --crema: #fff8ee;
+  --chocolate: #4a3a32;
+  --verde: #5cbf4f;
+  --naranja: #f19a3e;
+  --lila: #8d7ad8;
+  --letra: "Baloo 2", "Nunito", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+html, body { overscroll-behavior: none; }
+body { background: #2e231d; font-family: var(--letra); color: var(--tinta); touch-action: none; }
+
+/* El escenario: 1920 × 1080 px lógicos, escalado desde juego.js */
+#escenario { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
+#lienzo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; touch-action: none; }
+
+/* ---------------------------------------------------------------- barra de arriba */
+.pastilla {
+  position: absolute; top: 12px; height: 66px; padding: 0 26px; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  font-weight: 800; font-size: 34px; white-space: nowrap;
+  background: var(--crema); color: var(--tinta); border-radius: 33px;
+  box-shadow: inset 0 -5px 0 rgba(120, 80, 50, 0.18), 0 4px 10px rgba(40, 20, 10, 0.3);
+}
+.pastilla.oscura { background: var(--chocolate); color: #fff; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.25), 0 4px 10px rgba(40, 20, 10, 0.3); }
+.ico { display: inline-grid; width: 44px; height: 44px; }
+.ico svg { width: 100%; height: 100%; }
+.logo { left: 88px; padding-left: 16px; }
+#nivel { left: 450px; }
+.marcador { left: 700px; min-width: 380px; justify-content: center; }
+.estrellas { font-size: 40px; letter-spacing: 2px; color: rgba(255, 255, 255, 0.28); }
+.estrellas .si { color: #ffcb3d; text-shadow: 0 2px 0 #d89a16; }
+.estrellas.bote { animation: bote 0.5s; }
+@keyframes bote { 40% { transform: scale(1.25); } }
+.reloj { left: 1112px; min-width: 200px; justify-content: center; }
+.reloj.prisa { background: #d9483b; animation: latido 0.9s ease-in-out infinite; }
+
+.botones { position: absolute; top: 12px; right: 16px; display: flex; gap: 12px; z-index: 10; }
+.redondo {
+  width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--crema);
+  box-shadow: inset 0 -5px 0 rgba(120, 80, 50, 0.2), 0 4px 10px rgba(40, 20, 10, 0.3);
+  transition: transform 0.1s;
+}
+.redondo svg { width: 64%; height: 64%; }
+.redondo.grande { width: 104px; height: 104px; }
+.redondo.enorme { width: 150px; height: 150px; }
+.redondo.verde { background: var(--verde); }
+.redondo.naranja { background: var(--naranja); }
+.redondo.lila { background: var(--lila); }
+.redondo.verde svg path[fill="#3b2f2a"] { fill: #fff; stroke: #fff; }
+.redondo:active { transform: translateY(2px); }
+.redondo.apagado { opacity: 0.4; }
+@keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* El ⌂ de la plataforma, a juego con la barra */
+.mesa-casa {
+  top: 12px; left: 12px; width: 62px; height: 62px; opacity: 1;
+  background: var(--crema); color: var(--tinta); border: none; font-size: 32px;
+  box-shadow: inset 0 -5px 0 rgba(120, 80, 50, 0.2), 0 4px 10px rgba(40, 20, 10, 0.3);
+}
+
+/* ---------------------------------------------------------------- pista */
+#pista {
+  position: absolute; left: 835px; top: 96px; transform: translate(-50%, -10px); z-index: 10;
+  max-width: 940px; padding: 14px 28px; border-radius: 26px;
+  background: rgba(59, 47, 42, 0.92); color: #fff; font-size: 27px; font-weight: 700; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s, transform 0.4s;
+}
+#pista.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------------------------------------------------------- capas: pausa, fin, selector */
+.capa {
+  position: absolute; inset: 0; z-index: 30; display: grid; place-items: center;
+  background: rgba(46, 35, 29, 0.55); opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.capa.visible { opacity: 1; pointer-events: auto; }
+.tarjeta {
+  min-width: 560px; padding: 34px 54px 40px; border-radius: 40px; text-align: center;
+  background: var(--crema); box-shadow: inset 0 -10px 0 rgba(120, 80, 50, 0.15), 0 20px 50px rgba(0, 0, 0, 0.4);
+  transform: scale(0.85); transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.capa.visible .tarjeta, .capa.visible .panel { transform: scale(1); }
+.tarjeta h1 { margin: 0 0 12px; font-size: 56px; }
+#pausa .tarjeta { display: grid; place-items: center; gap: 10px; }
+.estrellas-fin { font-size: 110px; line-height: 1.1; }
+.estrellas-fin span { display: inline-block; opacity: 0; animation: estrella 0.5s forwards; }
+.estrellas-fin .ganada { color: #ffcb3d; text-shadow: 0 5px 0 #d89a16; }
+.estrellas-fin .vacia { color: #e6d8c8; }
+@keyframes estrella { 0% { opacity: 0; transform: scale(0.2) rotate(-40deg); } 70% { opacity: 1; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+.texto { font-size: 32px; margin: 10px 0 26px; }
+.texto small { font-size: 24px; opacity: 0.7; }
+.fila { display: flex; justify-content: center; gap: 24px; }
+
+#selector .panel {
+  width: 1500px; padding: 26px 40px 40px; border-radius: 40px; background: var(--crema);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); transform: scale(0.9); transition: transform 0.35s;
+}
+.cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.cabecera h1 { margin: 0; font-size: 52px; }
+.rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.nivel-carta {
+  padding: 18px 16px; border-radius: 28px; text-align: center; background: #fff;
+  box-shadow: inset 0 -6px 0 rgba(120, 80, 50, 0.12), 0 4px 10px rgba(60, 30, 10, 0.15);
+  transition: transform 0.1s;
+}
+.nivel-carta .num { font-size: 46px; font-weight: 900; color: var(--naranja); line-height: 1; }
+.nivel-carta .nom { font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
+.nivel-carta .platos { width: 230px; height: 64px; }
+.nivel-carta .est { font-size: 34px; color: #e6d8c8; }
+.nivel-carta .est .si { color: #ffcb3d; }
+.nivel-carta.actual { outline: 6px solid var(--verde); }
+.nivel-carta.cerrado { opacity: 0.45; filter: grayscale(0.6); }
+.nivel-carta.libre { background: #eaf7e4; }
+.nivel-carta.libre .num { color: var(--verde); }
+.nivel-carta.libre .est { font-size: 22px; color: #5a8a4f; font-weight: 700; }

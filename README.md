@@ -14,7 +14,8 @@ Ya está hecho:
 
 - servidor local sin dependencias;
 - SDK de la mesa (`mesa.js`), con **fichas en pantalla** (`fichas.js`) para arrastrar y soltar;
-- el primer juego de verdad: ✏️ **Paper Ball Physics** (ver [Juegos](#juegos));
+- tres juegos: ✏️ **Paper Ball Physics**, 🐣 **Tiny Rescue** y 🍳 **Tiny Chefs** (ver [Juegos](#juegos));
+- piezas comunes para los juegos: gestor de niveles y progreso (`gestor-niveles.js`) y sintetizador de sonido (`sonido.js`);
 - un juego de ejemplo (🏠 **Cada una a su casa**) que sirve de plantilla;
 - menú principal;
 - para la fase 2, ya preparado:
@@ -46,6 +47,7 @@ npm test         # pruebas sin navegador (reconocimiento de piezas + servidor)
 |---|---|---|
 | ✏️ **Paper Ball Physics** | 1–4 | Lo que dibujas cobra vida: rampas, puentes, barreras y pesos con físicas reales (Matter.js) para meter una bola de papel en la papelera. Chinchetas para clavar dibujos, estrellas según los dibujos usados y una ayuda que aparece si te atascas. 15 niveles en 3 mundos (cuaderno, máquinas y noche) con trampolines, cintas, ventiladores, botones, compuertas y una papelera que se mueve, un modo libre sin objetivo, un duelo para dos jugadores enfrentados (cada uno en su mitad de la pantalla, orientada hacia él) y un editor de niveles. Varios jugadores pueden dibujar a la vez, cada uno con su cera, y la vista se gira 180° para el otro lado de la mesa. Detalles en [`games/paperball/README.md`](games/paperball/README.md). |
 | 🐣 **Tiny Rescue** | 1–4 | Los tinis salen de casa y andan solos: hay que colocar piezas (puente, rampa, escalera, barrera, trampolín, ventilador, flecha, colchón, globo y portal) para llevarlos a la meta. 14 niveles con dificultad progresiva y varias soluciones, botones que abren puertas, cintas, charcos, erizos dormidos y tinis de colores que van cada uno a su casa, un modo cooperativo con un inventario a cada lado de la mesa, una carrera para dos con la pantalla partida (11 niveles, gana quien lleva antes sus tinis a casa en 3 rondas), un editor de niveles (se prueban, graban su solución y se juegan en «Mis niveles»), la vista que se gira 180°, inventario lateral con arrastrar y soltar, bayas para la tercera estrella, una línea de puntos que enseña por dónde irán y una mano que enseña en los primeros niveles. Pensado para piezas físicas: toda la entrada pasa por un gestor de piezas (`colocar`, `mover`, `rotar`, `quitar`) y ya escucha los sucesos `pieza:*` de la mesa. Detalles en [`games/tinyrescue/README.md`](games/tinyrescue/README.md). |
+| 🍳 **Tiny Chefs** | 1–4 | Cocina cooperativa sin personajes que manejar: los comensales piden platos con dibujos y los jugadores tocan la cocina directamente. Se arrastran ingredientes de la despensa a las estaciones, se corta con toques, se bate y se remueve manteniendo pulsado, y la sartén, la olla, la parrilla y el horno cocinan solos (y se queman si se olvidan). Cinco recetas (ensalada, hamburguesa, pizza montada en el horno, pasta y tortilla) con extras, platos que vuelven sucios al fregadero, utensilios opcionales (cuchillo, batidor, espátula, cuchara, molinillo y esponja), 6 niveles que abren las estaciones poco a poco, una cocina libre sin prisas, la vista que se gira 180° y varias manos a la vez. Toda la entrada pasa por operaciones semánticas (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`) que ya escuchan también los utensilios físicos. Detalles en [`games/tinychefs/README.md`](games/tinychefs/README.md). |
 | 🏠 **Cada una a su casa** | 1–4 | Ejemplo y plantilla de fichas en pantalla: lleva cada ficha a su casa. |
 | 🔍 **Detector de piezas** | — | Herramienta para la fase 2: toques, piezas reconocidas y calibración. |
 
@@ -194,6 +196,8 @@ El software ya tolera parte de esto: una pieza puede perder contacto 250 ms sin 
 - **`public/lib/fichas.js`** (`MesaFicha`): las fichas en pantalla de la fase 1. Se crean con `mesa.ficha()`. Los toques sobre una ficha (`data-ficha`) los gestiona ella y no cuentan como dedos de la mesa.
 - **`public/lib/simulador.js`**: las piezas virtuales con el ratón. Generan sus tres toques en la posición exacta de sus patas, así que pasan por el mismo reconocedor que las reales.
 - **`public/lib/mesa.css`**: los estilos comunes (pantalla completa, sin selección, sin zoom ni scroll con los dedos).
+- **`public/lib/gestor-niveles.js`** (`MesaGestorNiveles`, sin DOM): orden, desbloqueo y mejores estrellas de los niveles de un juego, guardados en `localStorage` con la clave de cada juego. Lo usan Tiny Rescue y Tiny Chefs.
+- **`public/lib/sonido.js`** (`MesaSonido`): sintetizador con WebAudio (tonos, ruido filtrado, tiempo mínimo entre repeticiones, silencio guardado y una musiquilla pentatónica). Cada juego lo extiende con sus efectos. Lo usan Tiny Rescue y Tiny Chefs.
 - **`games/<id>/`**: un juego, formado por `index.html` y `game.json`. El servidor lista solo cualquier carpeta que tenga `index.html`.
 - **`games/_menu/`**: el menú principal. Las carpetas que empiezan por `_` no salen en la lista.
 
@@ -303,6 +307,12 @@ El valor se guarda en el navegador (`localStorage`, `mesa.mmPorPx`) y lo usan to
     - el comportamiento de los tinis con cada pieza;
     - que cada nivel (también los de la carrera) no se supere sin piezas y sí con sus soluciones;
     - las operaciones del editor de niveles y «Mis niveles».
+  - Tiny Chefs:
+    - que cada receta se puede preparar y que cada nivel tiene sus estaciones e ingredientes;
+    - cada estación (cortar, batir, voltear, saltear, hervir, hornear, quemarse), los platos, el fregadero y la papelera;
+    - varias manos a la vez sin duplicar nada;
+    - comensales, paciencia, puntos, estrellas y modos;
+    - unos cocineros de prueba que juegan cada nivel con las operaciones semánticas: uno solo saca ★★ y dos a la vez, ★★★.
 - A mano: los juegos con el ratón o en una pantalla táctil, y el Detector, con el simulador o con piezas de verdad.
 
 ## Estructura
@@ -316,10 +326,13 @@ public/lib/
   catalogo.js           piezas que existen
   simulador.js          piezas físicas virtuales con el ratón
   mesa.css              estilos comunes
+  gestor-niveles.js     niveles, desbloqueo y estrellas guardadas (lo comparten los juegos)
+  sonido.js             sintetizador WebAudio (lo comparten los juegos)
 games/
   _menu/                menú principal
   paperball/            ✏️ Paper Ball Physics (js/ módulos, vendor/ Matter.js, README.md propio)
   tinyrescue/           🐣 Tiny Rescue (js/ módulos, README.md propio)
+  tinychefs/            🍳 Tiny Chefs (js/ módulos, README.md e inventario de gráficos ASSETS.md)
   ejemplo/              🏠 Cada una a su casa: juego de ejemplo y plantilla
   detector/             diagnóstico de piezas físicas y calibración
 test/
@@ -327,6 +340,7 @@ test/
   servidor.js           pruebas del servidor
   paperball.js          pruebas de Paper Ball Physics (físicas, reglas y niveles)
   tinyrescue.js         pruebas de Tiny Rescue (piezas, tinis y niveles)
+  tinychefs.js          pruebas de Tiny Chefs (recetas, estaciones, comensales y niveles con cocineros de prueba)
 ```
 
 ## Hoja de ruta
@@ -340,6 +354,8 @@ test/
   - [x] Paper Ball: duelo para dos jugadores enfrentados y editor de niveles.
   - [x] Segundo juego: 🐣 Tiny Rescue (personajes autónomos y piezas que se colocan, 14 niveles, cooperativo, carrera para dos con la pantalla partida, editor de niveles, vista girada, preparado para piezas físicas).
   - [ ] Tiny Rescue: probarlo en la pantalla de 24" (también el sonido), editor con varias casas y niveles de carrera, niveles cooperativos con la pantalla partida, ascensor, gráficos generados y piezas físicas propias (detalle en «Propuestas pendientes» de su README).
+  - [x] Tercer juego: 🍳 Tiny Chefs (cocina cooperativa multitáctil, 5 recetas, 6 niveles, cocina libre, utensilios, preparado para utensilios físicos) y piezas comunes en `public/lib/` (gestor de niveles y sintetizador).
+  - [ ] Tiny Chefs: probarlo en la pantalla de 24" con varios jugadores, gráficos generados (`games/tinychefs/ASSETS.md`), utensilios físicos y más recetas (detalle en «Propuestas pendientes» de su README).
   - [ ] Paper Ball: gráficos generados (bola, papelera, texturas, decoración, personajes-cera).
   - [ ] Probar Paper Ball Physics en la pantalla táctil de 24" y ajustar trazos y botones.
   - [ ] Girar fichas con el dedo (ahora solo con la rueda del ratón).
@@ -351,7 +367,7 @@ test/
   - generador de plantillas de piezas (SVG/STL).
 - [ ] **Fase 3: plataforma.**
   - zonas de jugador por borde y textos orientados hacia cada jugador;
-  - sonido (adaptar `sonido.js` de partyrocking-web);
+  - sonido: el sintetizador común (`public/lib/sonido.js`) ya lo usan Tiny Rescue y Tiny Chefs; falta pasar Paper Ball;
   - elegir juego desde el menú poniendo una pieza en vez de tocando;
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.
