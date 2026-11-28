@@ -15,7 +15,7 @@ body { background: #2e231d; font-family: var(--letra); color: var(--tinta); touc
 
 /* El escenario: 1920 × 1080 px lógicos, escalado desde juego.js */
 #escenario { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
-#lienzo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; touch-action: none; }
+#fondo, #lienzo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; touch-action: none; }
 
 /* ---------------------------------------------------------------- barra de arriba */
 .pastilla {
@@ -30,6 +30,7 @@ body { background: #2e231d; font-family: var(--letra); color: var(--tinta); touc
 .ico svg { width: 100%; height: 100%; }
 .logo { left: 88px; padding-left: 16px; }
 #nivel { left: 450px; }
+#nivel-texto { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .marcador { left: 700px; min-width: 380px; justify-content: center; }
 .estrellas { font-size: 40px; letter-spacing: 2px; color: rgba(255, 255, 255, 0.28); }
 .estrellas .si { color: #ffcb3d; text-shadow: 0 2px 0 #d89a16; }
@@ -64,13 +65,35 @@ body { background: #2e231d; font-family: var(--letra); color: var(--tinta); touc
 }
 
 /* ---------------------------------------------------------------- pista */
+/* abajo, sobre la barra de utensilios: no tapa ninguna estación (y se quita al tocar) */
 #pista {
-  position: absolute; left: 835px; top: 96px; transform: translate(-50%, -10px); z-index: 10;
+  position: absolute; left: 840px; top: 926px; transform: translate(-50%, 10px); z-index: 10;
   max-width: 940px; padding: 14px 28px; border-radius: 26px;
   background: rgba(59, 47, 42, 0.92); color: #fff; font-size: 27px; font-weight: 700; text-align: center;
   opacity: 0; pointer-events: none; transition: opacity 0.4s, transform 0.4s;
 }
 #pista.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------------------------------------------------------- dos lados de la mesa
+   Los de arriba leen la barra (girada 180°) y los de abajo, un marcador bajo la despensa. */
+body.dos-lados .logo, body.dos-lados #nivel, body.dos-lados .marcador, body.dos-lados .reloj { transform: rotate(180deg); }
+.marcador-b { display: none; left: 16px; top: 984px; width: 304px; padding: 0 16px; gap: 8px; font-size: 28px; justify-content: center; }
+.marcador-b .estrellas { font-size: 30px; }
+.marcador-b .ico { width: 32px; height: 32px; margin-left: 6px; }
+body.dos-lados .marcador-b { display: flex; }
+#pista-b {
+  position: absolute; left: 840px; top: 96px; transform: translate(-50%, 0) rotate(180deg); z-index: 10;
+  max-width: 940px; padding: 14px 28px; border-radius: 26px;
+  background: rgba(59, 47, 42, 0.92); color: #fff; font-size: 27px; font-weight: 700; text-align: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.4s;
+}
+body.dos-lados #pista-b.visible { opacity: 1; }
+body.dos-lados #fin { grid-auto-flow: row; align-content: center; gap: 26px; }
+body.dos-lados #fin .tarjeta { padding: 18px 44px 24px; }
+body.dos-lados #fin .estrellas-fin { font-size: 80px; }
+.tarjeta.copia { display: none; }
+body.dos-lados .tarjeta.copia { display: block; rotate: 180deg; }
+.redondo.encendido { background: #ffd98a; }
 
 /* ---------------------------------------------------------------- capas: pausa, fin, selector */
 .capa {
@@ -101,6 +124,15 @@ body { background: #2e231d; font-family: var(--letra); color: var(--tinta); touc
 }
 .cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .cabecera h1 { margin: 0; font-size: 52px; }
+.jugadores { display: flex; align-items: center; gap: 10px; margin-left: auto; margin-right: 24px; }
+.jugadores .ico { width: 54px; height: 54px; }
+.jugadores > div {
+  width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 32px; font-weight: 900; background: #fff; box-shadow: inset 0 -5px 0 rgba(120, 80, 50, 0.15), 0 3px 8px rgba(60, 30, 10, 0.15);
+}
+.jugadores > div.si { background: var(--verde); color: #fff; }
+.jugadores-hud { display: inline-flex; align-items: center; gap: 2px; font-size: 24px; color: #8a7a70; }
+.jugadores-hud svg { width: 30px; height: 30px; }
 .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
 .nivel-carta {
   padding: 18px 16px; border-radius: 28px; text-align: center; background: #fff;
@@ -117,3 +149,71 @@ body { background: #2e231d; font-family: var(--letra); color: var(--tinta); touc
 .nivel-carta.libre { background: #eaf7e4; }
 .nivel-carta.libre .num { color: var(--verde); }
 .nivel-carta.libre .est { font-size: 22px; color: #5a8a4f; font-weight: 700; }
+.nivel-carta .num svg { width: 46px; height: 46px; }
+.nivel-carta.mio { background: #fff6e8; }
+.nivel-carta.editar { background: #fdf1e2; outline: 3px dashed #f0c99a; }
+.nivel-carta.editar .est { font-size: 22px; color: #b07a3a; font-weight: 700; }
+.titulo-mios { grid-column: 1 / -1; font-size: 30px; font-weight: 900; margin: 8px 0 -6px; }
+#selector .panel { max-height: 1040px; overflow: hidden; }
+
+/* ---------------------------------------------------------------- editor de niveles
+   Un panel a la derecha (la cocina de la izquierda enseña qué estaciones abre el nivel). */
+body.editor .logo, body.editor #b-niveles { display: none; }
+#editor .ed-panel {
+  position: absolute; left: 996px; top: 90px; width: 910px; bottom: 12px; z-index: 25;
+  padding: 18px 26px; border-radius: 34px; background: var(--crema);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; gap: 10px;
+}
+body.probando #editor .ed-panel { display: none; }
+#editor h1 { margin: 0; font-size: 38px; }
+#editor h2 { margin: 0 0 6px; font-size: 21px; color: #8a6a50; font-weight: 800; }
+.ed-cabecera { display: flex; align-items: center; gap: 18px; }
+.ed-nombre {
+  flex: 1; font: inherit; font-size: 28px; font-weight: 800; color: var(--tinta);
+  padding: 6px 16px; border-radius: 18px; border: 3px solid #eadbc8; background: #fff; outline: none;
+}
+.ed-recetas { display: flex; gap: 12px; }
+.ed-receta {
+  flex: 1; display: grid; justify-items: center; padding: 6px 4px 8px; border-radius: 22px; background: #fff;
+  box-shadow: inset 0 -5px 0 rgba(120, 80, 50, 0.12); opacity: 0.45; filter: grayscale(0.7);
+}
+.ed-receta canvas { width: 90px; height: 90px; }
+.ed-receta span { font-size: 19px; font-weight: 800; }
+.ed-receta.si { opacity: 1; filter: none; outline: 5px solid var(--verde); }
+.ed-rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; }
+.ed-ajuste.ancho { grid-column: span 2; }
+.ed-opciones { display: flex; gap: 8px; }
+.ed-opcion, .ed-mas, .ed-boton, .ed-interruptor, .ed-mio span {
+  padding: 8px 16px; border-radius: 999px; background: #fff; font-size: 21px; font-weight: 800; text-align: center;
+  box-shadow: inset 0 -4px 0 rgba(120, 80, 50, 0.15), 0 2px 6px rgba(60, 30, 10, 0.12);
+}
+.ed-opcion { flex: 1; white-space: nowrap; }
+.ed-opcion.si { background: var(--verde); color: #fff; }
+.ed-contador { display: flex; align-items: center; gap: 10px; }
+.ed-contador span { min-width: 74px; text-align: center; font-size: 26px; font-weight: 900; }
+.ed-mas { width: 52px; padding: 6px 0; font-size: 26px; }
+.ed-interruptores { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-interruptor { display: flex; align-items: center; gap: 10px; }
+.ed-interruptor i { width: 40px; height: 24px; border-radius: 12px; background: #e6d8c8; position: relative; transition: background 0.2s; }
+.ed-interruptor i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left 0.2s; }
+.ed-interruptor.si i { background: var(--verde); }
+.ed-interruptor.si i::after { left: 19px; }
+.ed-interruptor.apagado { opacity: 0.4; }
+.ed-estrellas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px; border-radius: 22px; background: #fff7e8; }
+.ed-umbrales { display: flex; align-items: center; gap: 18px; font-size: 25px; font-weight: 800; flex-wrap: wrap; }
+.ed-umbrales b { color: #e8a512; }
+.ed-umbrales small { font-size: 18px; font-weight: 600; color: #8a7a70; }
+.ed-boton.verde { background: var(--verde); color: #fff; }
+.ed-boton.naranja { background: var(--naranja); color: #fff; }
+.ed-boton.lila { background: var(--lila); color: #fff; }
+.ed-avisos { min-height: 28px; font-size: 19px; color: #b4572f; font-weight: 700; }
+.ed-avisos .bien { color: #3f8f3a; }
+.ed-acciones { display: flex; gap: 10px; }
+.ed-acciones .ed-boton { flex: 1; }
+.ed-mios { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ed-mios h2 { margin: 0 6px 0 0; }
+.ed-mio { display: flex; align-items: center; gap: 4px; }
+.ed-mio.si span { outline: 4px solid var(--naranja); }
+.ed-mio i { font-style: normal; font-size: 26px; font-weight: 900; color: #b4572f; padding: 0 8px; }
+.ed-editar { display: none; position: absolute; left: 88px; top: 12px; z-index: 12; padding: 16px 26px; }
+body.probando .ed-editar { display: block; }

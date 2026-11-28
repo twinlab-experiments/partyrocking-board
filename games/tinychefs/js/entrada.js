@@ -8,9 +8,11 @@
 //   mantener pulsada una estación                            → empezarAccion … terminarAccion (batir, remover, fregar)
 //   arrastrar un utensilio hasta su estación y moverlo       → utensilio (toques) o acción (mantener)
 //   un toque en un utensilio                                 → lo elige (para piezas físicas sin identificar)
+//   un toque en el bocadillo de un pedido                    → el recetario (los pasos en dibujos)
 //
-// En las estaciones que se mantienen, la acción empieza al bajar el dedo; si el dedo se mueve
-// enseguida, se convierte en arrastre (así se puede sacar lo que hay en el bol con un gesto rápido).
+// En las estaciones que se mantienen, la acción empieza al bajar el dedo si lo que hay aún está por
+// hacer; si el dedo se mueve enseguida, se convierte en arrastre. Si ya está hecho (o no hay nada
+// que hacerle), pulsar siempre es coger: se puede arrastrar tan despacio como se quiera.
 // Mientras se arrastra, la escena resalta los destinos válidos.
 (function (raiz) {
   "use strict";
@@ -18,7 +20,7 @@
   const PASO_TOQUE = 70;          // px de movimiento de un utensilio de "toques" = un toque
 
   class Entrada {
-    // eventos: {empezar(), coger(ag, x, y), soltar(r, ag, destino, x, y), tocar(est, i, r), utensilio(u, est, i, r), elegir(u)}
+    // eventos: {empezar(), coger(ag, x, y), soltar(r, ag, destino, x, y), tocar(est, i, r), utensilio(u, est, i, r), elegir(u), recetario(b)}
     constructor({ superficie, escena, cocina, partida, aMundo, eventos = {} }) {
       Object.assign(this, { superficie, escena, cocina, partida, aMundo, eventos });
       this.C = escena.C;
@@ -36,6 +38,11 @@
       this.eventos.empezar && this.eventos.empezar();
       if (this.partida.estado !== "jugando") return;
       const p = this.aMundo(e.clientX, e.clientY), q = this._q(e.pointerId);
+      // el recetario abierto: un toque encima lo cierra (y no hace nada más)
+      const rec = this.escena.recetario;
+      if (rec) { this.escena.recetario = null; if (rec.rect && this.escena.dentro(rec.rect, p.x, p.y)) { e.preventDefault(); return; } }
+      const b = this.escena.bocadilloEn(p.x, p.y);
+      if (b) { e.preventDefault(); if (!rec || rec.mesa !== b.mesa || rec.j !== b.j) this.eventos.recetario && this.eventos.recetario({ ...b, x: p.x, y: p.y }); return; }
       const o = this.escena.origenEn(p.x, p.y);
       if (!o) return;
       e.preventDefault();
@@ -50,8 +57,10 @@
         this.eventos.coger && this.eventos.coger(ag, p.x, p.y);
       } else {
         Object.assign(g, { modo: "pendiente", est: o.est, i: o.i, origen: o.origen });
-        // estaciones que se mantienen: la acción empieza ya
-        if (this.cocina.empezarAccion(q, o.est, o.i)) g.manteniendo = true;
+        // estaciones que se mantienen: la acción empieza ya, si queda algo por hacer
+        const a = o.origen && o.origen.tipo === "hueco" ? this.cocina.item(o.est, o.i) : null;
+        const porHacer = !a || (a.objetivo && a.hecho !== o.est && a.estado !== "quemado");
+        if (porHacer && this.cocina.empezarAccion(q, o.est, o.i)) g.manteniendo = true;
       }
       this.gestos.set(e.pointerId, g);
       this._pintar();
@@ -145,6 +154,11 @@
     }
 
     cancelarTodo() { for (const id of [...this.gestos.keys()]) this._cancelar(id); }
+
+    // Gestos cerca de un punto del escenario (para el adaptador de utensilios físicos: las patas de
+    // una pieza también llegan como Pointer Events).
+    gestosCerca(x, y, r) { return [...this.gestos.values()].filter((g) => Math.hypot(g.x - x, g.y - y) < r).map((g) => ({ id: g.id, movido: g.movido, edad: performance.now() - g.t0 })); }
+    cancelarGesto(id) { this._cancelar(id); }
 
     // Cada fotograma: un utensilio de mantener que se queda quieto deja de hacer efecto.
     actualizar() {

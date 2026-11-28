@@ -23,7 +23,7 @@
     bol:       { nombre: "Bol", accion: "mantener", segundos: 3, huecos: 1, utensilio: "batidor" },
     sarten:    { nombre: "Sartén", accion: "coccion", segundos: 7, quemar: 8, toque: 0.6, huecos: 1, utensilio: "espatula" },
     olla:      { nombre: "Olla", accion: "coccion", segundos: 8, quemar: 10, remover: 2.5, huecos: 1, utensilio: "cuchara" },
-    horno:     { nombre: "Horno", accion: "montaje", segundos: 8, quemar: 9, huecos: 1 },
+    horno:     { nombre: "Horno", accion: "montaje", segundos: 8, quemar: 9, arranque: 3, huecos: 1 },   // arranque: s para añadir extras (o un toque para hornear ya)
     parrilla:  { nombre: "Parrilla", accion: "coccion", segundos: 7, quemar: 8, voltear: 0.5, huecos: 2, utensilio: "espatula" },
     emplatado: { nombre: "Emplatado", accion: "platos", huecos: 2, sazonar: 1, utensilio: "molinillo" },
     fregadero: { nombre: "Fregadero", accion: "fregar", toques: 5, segundos: 1.6, utensilio: "esponja" },
@@ -55,16 +55,17 @@
       horno:     { x: 344, y: 96, w: 250, h: 262, huecos: [[469, 298]] },
       parrilla:  { x: 626, y: 112, w: 304, h: 246, huecos: [[718, 262], [838, 262]] },
       fregadero: { x: 962, y: 128, w: 198, h: 230, huecos: [[1061, 250]] },
-      tabla:     { x: 350, y: 408, w: 292, h: 202, huecos: [[496, 500]] },
+      tabla:     { x: 350, y: 408, w: 292, h: 202, huecos: [[496, 500]], variantes: { 2: [[436, 500], [556, 500]] } },
       bol:       { x: 680, y: 408, w: 288, h: 202, huecos: [[824, 500]] },
       encimera:  { x: 1006, y: 408, w: 300, h: 202, huecos: [[1076, 500], [1156, 500], [1236, 500]] },
       sarten:    { x: 350, y: 650, w: 292, h: 212, huecos: [[488, 748]] },
       olla:      { x: 680, y: 650, w: 288, h: 212, huecos: [[818, 748]] },
-      emplatado: { x: 1006, y: 650, w: 316, h: 212, huecos: [[1092, 752], [1236, 752]] },
+      emplatado: { x: 1006, y: 650, w: 316, h: 212, huecos: [[1092, 752], [1236, 752]], variantes: { 3: [[1062, 752], [1164, 752], [1266, 752]] } },
       papelera:  { x: 1206, y: 902, w: 122, h: 150, huecos: [[1267, 977]] },
     },
     platosLimpios: { x: 1170, y: 196 },       // la pila de platos limpios, junto al fregadero
     utensilios: { x: 360, y: 902, w: 836, h: 150, orden: ["cuchillo", "batidor", "espatula", "cuchara", "molinillo", "esponja"] },
+    // (variantes: dónde van los huecos si una estación tiene más de los normales; ver `ampliar`)
     // Mesas del comedor (centro de la mesa). El bocadillo del pedido va encima.
     mesas: [[1640, 272], [1640, 508], [1640, 744], [1640, 980]],
   };
@@ -79,5 +80,13 @@
     comer: 5,                   // segundos que tardan en comer
     irse: 1.2,                  // segundos que tardan en levantarse e irse
     puntos: { extra: 5, sazonado: 5, propina: 15 },   // propina: con toda la paciencia (proporcional)
+    // Racha: platos servidos seguidos sin que nadie se vaya sin comer. Desde el 3.º, +5 por plato
+    // (como mucho +20).
+    racha: { desde: 3, paso: 5, max: 20 },
+    // Estrellas según cuántos cocinan: los umbrales de cada nivel están pensados para dos.
+    jugadores: { 1: 0.75, 2: 1, 3: 1, 4: 1 },
+    // Con 3 o 4 jugadores la cocina se amplía para que no se esperen unos a otros: más huecos en
+    // algunas estaciones (un nivel puede dar los suyos con `huecos`) y un plato limpio más.
+    ampliar: { desde: 3, huecos: { tabla: 2, emplatado: 3 }, platos: 1 },
   };
 });

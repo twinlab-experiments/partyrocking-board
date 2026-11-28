@@ -364,8 +364,47 @@
     ctx.restore();
   }
 
+  // Si hay imagen para algo (TCSprites, assets/), se dibuja la imagen en vez del dibujo por código.
+  function sprite(ctx, ruta, x, y, lado) {
+    const S = raiz.TCSprites, img = S && S.imagen(ruta);
+    if (!img) return false;
+    const k = lado / Math.max(img.width, img.height);
+    ctx.drawImage(img, x - (img.width * k) / 2, y - (img.height * k) / 2, img.width * k, img.height * k);
+    return true;
+  }
+
+  // ---------------------------------------------------------------- caché de dibujos
+  //
+  // Los alimentos y los platos llevan degradados y muchas formas: dibujarlos en cada fotograma
+  // cuesta, sobre todo en pantallas 4K. Se dibujan una vez en un lienzo aparte (a la escala de la
+  // pantalla, redondeada) y luego se copian. Como mucho CACHE_MAX lienzos (los menos usados se tiran).
+  const CACHE = new Map(), CACHE_MAX = 120;
+  let usarCache = typeof document !== "undefined";
+  function cacheado(ctx, clave, x, y, s, lado, dibujar) {
+    const m = ctx.getTransform(), k = Math.hypot(m.a, m.b) * s;
+    const kq = Math.max(0.1, Math.round(k * 20) / 20), id = clave + "@" + kq;
+    let c = CACHE.get(id);
+    if (c) { CACHE.delete(id); CACHE.set(id, c); }
+    else {
+      const px = Math.max(2, Math.ceil(lado * kq));
+      c = document.createElement("canvas"); c.width = c.height = px;
+      const g = c.getContext("2d");
+      g.setTransform(kq, 0, 0, kq, px / 2, px / 2);
+      dibujar(g);
+      if (CACHE.size >= CACHE_MAX) CACHE.delete(CACHE.keys().next().value);
+      CACHE.set(id, c);
+    }
+    ctx.drawImage(c, x - (lado * s) / 2, y - (lado * s) / 2, lado * s, lado * s);
+  }
+
   function comida(ctx, a, x, y, s = 1, t = 0) {
     if (!a) return;
+    if (!(a.partes && a.partes.length > 3) && raiz.TCSprites && sprite(ctx, raiz.TCSprites.rutaComida(a), x, y, 92 * s)) return;
+    if (usarCache) return cacheado(ctx, `c:${a.ing}.${a.estado}.${(a.partes || []).join("+")}.${a.antes || ""}`, x, y, s, 124, (g) => comidaDirecta(g, a, 0, 0, 1));
+    comidaDirecta(ctx, a, x, y, s);
+  }
+
+  function comidaDirecta(ctx, a, x, y, s = 1, t = 0) {
     ctx.save();
     ctx.translate(x, y); ctx.scale(s, s);
     if (a.estado === "quemado") quemado(ctx, a, t);
@@ -434,6 +473,12 @@
   };
 
   function receta(ctx, id, x, y, s = 1, extras = []) {
+    if (sprite(ctx, `dishes/${id}.png`, x, y, 100 * s)) return;
+    if (usarCache) return cacheado(ctx, `r:${id}.${extras.join("+")}`, x, y, s, 136, (g) => recetaDirecta(g, id, 0, 0, 1, extras));
+    recetaDirecta(ctx, id, x, y, s, extras);
+  }
+
+  function recetaDirecta(ctx, id, x, y, s = 1, extras = []) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     RECETA[id](ctx, extras);
     ctx.restore();
@@ -516,6 +561,7 @@
   };
 
   function utensilio(ctx, id, x, y, s = 1, angulo = -0.6) {
+    if (sprite(ctx, `tools/${id}.png`, x, y, 100 * s)) return;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     sombra(ctx, 4, 22, 40, 8, 0.2);
     ctx.rotate(angulo);
@@ -523,5 +569,5 @@
     ctx.restore();
   }
 
-  raiz.TCDibujo = { rr, circulo, elipse, sombra, bola, brillo, hash, comida, receta, plato, vajilla, utensilio, TAU };
+  raiz.TCDibujo = { cache: { usar: (si) => { usarCache = si; }, tam: () => CACHE.size, vaciar: () => CACHE.clear() }, sprite, rr, circulo, elipse, sombra, bola, brillo, hash, comida, receta, plato, vajilla, utensilio, TAU };
 })(typeof self !== "undefined" ? self : this);

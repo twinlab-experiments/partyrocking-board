@@ -20,7 +20,11 @@
 // hasta que se suelta en un destino válido: nunca se duplica ni se pierde nada.
 //
 // Orígenes: {tipo: "despensa", ing} · {tipo: "hueco", est, i} (un alimento de una estación)
-//           {tipo: "plato", i} (un plato del emplatado)
+//           {tipo: "plato", i} (un plato del emplatado) · {tipo: "montaje", est} (lo montado en el
+//           horno, que solo se puede tirar a la papelera)
+//
+// El horno: al completar el montaje espera `arranque` segundos antes de hornear; mientras, se
+// pueden añadir extras, y un toque lo mete ya.
 // Destinos: {tipo: "estacion", est, i?} (i: el hueco o el plato preferido) · {tipo: "mesa", mesa}
 //
 // Sucesos (on): cambio, transformado ({est, i, item}), corte ({est, i, item}), aviso ({est, i}),
@@ -43,7 +47,7 @@
     on(evento, fn) { (this.oyentes[evento] = this.oyentes[evento] || []).push(fn); }
     _emitir(evento, dato) { for (const fn of this.oyentes[evento] || []) fn(dato); }
 
-    // nivel: {estaciones: [ids], ingredientes: [ids], recetas: [ids], platos, quemar}
+    // nivel: {estaciones: [ids], ingredientes: [ids], recetas: [ids], platos, quemar, huecos: {est: n}}
     cargar(nivel) {
       const C = this.C;
       this.nivel = nivel;
@@ -52,8 +56,10 @@
       this.recetas = nivel.recetas || Object.keys(R.RECETAS);
       this.quemar = !!nivel.quemar;
       this.huecos = {};
-      for (const [id, def] of Object.entries(C.estaciones)) this.huecos[id] = Array.from({ length: def.huecos || 0 }, () => null);
+      const huecos = nivel.huecos || {};
+      for (const [id, def] of Object.entries(C.estaciones)) this.huecos[id] = Array.from({ length: huecos[id] ?? def.huecos ?? 0 }, () => null);
       this.montaje = [];                       // lo que se está juntando en el horno
+      this.montajeAgarrado = null;             // quien lleva lo montado (para tirarlo)
       this.pila = nivel.platos ?? C.platos;    // platos limpios
       this.sucios = 0;                         // platos en el fregadero
       this.fregado = 0;                        // progreso del plato que se está fregando (0..1)
@@ -94,6 +100,7 @@
 
     coger(quien, origen) {
       this.cancelar(quien);
+      if (!origen) return null;
       let ag = null;
       if (origen.tipo === "despensa") {
         if (!this.ingredientes.has(origen.ing)) return null;
@@ -103,6 +110,10 @@
         if (!a || a.agarrado || origen.est === "emplatado") return null;
         a.agarrado = quien;
         ag = { clase: "item", item: a, origen };
+      } else if (origen.tipo === "montaje") {
+        if (!this.montaje.length || this.montajeAgarrado) return null;
+        this.montajeAgarrado = quien;
+        ag = { clase: "montaje", contenido: this.montaje, origen };
       } else if (origen.tipo === "plato") {
         const p = this.item("emplatado", origen.i);
         if (!p || p.agarrado) return null;
@@ -121,6 +132,7 @@
       this.agarres.delete(quien);
       const o = ag.item || ag.plato;
       if (o && o.agarrado === quien) o.agarrado = null;
+      if (ag.clase === "montaje" && this.montajeAgarrado === quien) this.montajeAgarrado = null;
       this._emitir("cambio");
     }
 
@@ -155,6 +167,10 @@
       const est = d.est, def = this.C.estaciones[est];
       const quitar = () => this._quitarDeOrigen(ag);
 
+      if (ag.clase === "montaje") {
+        if (def.accion !== "tirar") return no("montaje");
+        return { ok: true, hacer: () => { const antes = this.montaje; this.montaje = []; this._emitir("tirado", { montaje: antes }); } };
+      }
       if (def.accion === "tirar") {
         if (ag.clase === "plato") {
           if (!ag.plato.contenido.length) return no("vacio");
@@ -189,6 +205,14 @@
 
       if (def.accion === "fregar") return no("fregadero");
 
+      // Horno con la pizza recién montada: aún se le pueden poner extras
+      const h0 = def.accion === "montaje" ? this.huecos[est][0] : null;
+      if (h0 && h0.espera > 0 && !h0.agarrado && h0.partes) {
+        const m = R.montajeDe(est);
+        if (m.extras.some(([ing, e]) => ing === a.ing && e === a.estado) && !h0.partes.includes(a.ing)) {
+          return { ok: true, hacer: () => { quitar(); h0.partes.push(a.ing); this._emitir("montaje", { est, item: a, extra: true }); } };
+        }
+      }
       // Estaciones que transforman: ¿qué sale de este alimento aquí?
       const hasta = R.transformacion(a, est);
       if (hasta) {
@@ -196,7 +220,7 @@
         if (i < 0 || (est === "horno" && this.montaje.length)) return no("ocupada");
         return { ok: true, hacer: () => { quitar(); this._poner(est, i, a, hasta); } };
       }
-      if (def.accion === "montaje" && !this.huecos[est][0] && R.cabeEnMontaje(est, this.montaje, a)) {
+      if (def.accion === "montaje" && !this.huecos[est][0] && !this.montajeAgarrado && R.cabeEnMontaje(est, this.montaje, a)) {
         return { ok: true, hacer: () => {
           quitar();
           this.montaje.push(this._limpio(a));
@@ -204,6 +228,7 @@
           if (nuevo) {
             this.montaje = [];
             this._poner(est, 0, { ...nuevo, id: this.siguienteId++ }, R.transformacion(nuevo, est));
+            this.huecos[est][0].espera = this.C.estaciones[est].arranque || 0;
           }
           this._emitir("montaje", { est, item: a, completo: !!nuevo });
         } };
@@ -264,6 +289,11 @@
       if (!this.activa(est)) return { ok: false };
       const def = this.C.estaciones[est];
       if (est === "fregadero") return this._fregar(1 / def.toques);
+      if (def.accion === "montaje") {     // un toque mete ya la pizza en el horno
+        const a = this.huecos[est][0];
+        if (a && a.espera > 0 && !a.agarrado) { a.espera = 0; this._emitir("alHorno", { est }); this._emitir("cambio"); return { ok: true }; }
+        return { ok: false };
+      }
       const huecos = this.huecos[est] || [];
       const orden = i !== undefined ? [i, ...[...huecos.keys()].filter((k) => k !== i)] : [...huecos.keys()];
       for (const k of orden) {
@@ -361,6 +391,7 @@
           if (!a || a.agarrado) return;
           if (a.objetivo && a.hecho !== est) {
             if (a.bloqueado) return;
+            if (a.espera > 0) { a.espera = Math.max(0, a.espera - dt); if (!a.espera) this._emitir("alHorno", { est }); return; }
             a.progreso = Math.min(1, a.progreso + (dt * factor) / def.segundos);
             if (def.voltear && !a.volteado && a.progreso >= def.voltear) { a.progreso = def.voltear; a.bloqueado = true; this._emitir("voltear", { est, i: k }); this._emitir("cambio"); return; }
             if (a.progreso >= 1) this._hecho(est, k, a);

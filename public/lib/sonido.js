@@ -43,7 +43,7 @@
         this.ruido = this.ctx.createBuffer(1, n, n);
         const d = this.ruido.getChannelData(0);
         for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-        if (this.opMusica) this._musica(this.opMusica);
+        if (this.opMusica) this._musica();
       }
       if (this.ctx.state === "suspended") this.ctx.resume();
     }
@@ -77,14 +77,19 @@
       s.connect(fl).connect(g).connect(this.maestro); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
     }
 
-    // Musiquilla: notas sueltas de marimba sobre una pentatónica, muy bajito.
-    _musica({ base = 392, bajo = 98, escala = [0, 2, 4, 7, 9, 12, 14, 16], paso = 0.3, vol = 0.05, tipo = "sine" } = {}) {
+    // Cambia la musiquilla sobre la marcha (otra escala, otro tempo…): se mezcla con lo que había.
+    musica(op) { this.opMusica = { ...(this.opMusica || {}), ...op }; }
+
+    // Musiquilla: notas sueltas de marimba sobre una pentatónica, muy bajito. Lee `opMusica` en
+    // cada nota, así que `musica()` la cambia sin cortarla.
+    _musica() {
       this.volMusica = this.ctx.createGain();
       this.volMusica.gain.value = 0.5;
       this.volMusica.connect(this.maestro);
       let proxima = this.ctx.currentTime + 0.5, n = 0, grado = 3;
       setInterval(() => {
         if (this.ctx.state !== "running" || document.hidden) { proxima = this.ctx.currentTime + 0.2; return; }
+        const { base = 392, bajo = 98, escala = [0, 2, 4, 7, 9, 12, 14, 16], paso = 0.3, vol = 0.05, tipo = "sine" } = this.opMusica || {};
         while (proxima < this.ctx.currentTime + 0.6) {
           if (n % 2 === 0 || Math.random() < 0.35) {
             grado = Math.max(0, Math.min(escala.length - 1, grado + Math.round((Math.random() - 0.5) * 3)));

@@ -15,6 +15,7 @@
 //   platos                   platos limpios al empezar
 //   semilla                  el azar del nivel (siempre llegan los mismos comensales)
 //   guia                     una mano enseña el siguiente paso (primeros niveles)
+//   horaPunta                {desde, dura, prisa}: a los `desde` s, durante `dura` s, llegan `prisa` veces más deprisa
 //
 // `npm test` comprueba que cada nivel tiene todo lo que hacen falta sus recetas y que un
 // cocinero de prueba (que hace una cosa cada vez) consigue las tres estrellas.
@@ -34,7 +35,7 @@
       estaciones: ["tabla", ...BASE],
       mesas: 3, llegadas: { primera: 1.5, cada: [12, 16] }, paciencia: 100, platosMesa: 1,
       abandonan: false, quemar: false, objetivo: 4, platos: 4, semilla: 11, guia: true,
-      estrellas: [80, 105, 125],
+      estrellas: [90, 120, 145],
     },
     {
       id: "hamburgueseria", nombre: "Hamburguesería",
@@ -44,7 +45,7 @@
       estaciones: ["tabla", "parrilla", ...BASE],
       mesas: 3, llegadas: { primera: 2, cada: [14, 20] }, paciencia: 80, platosMesa: 1,
       abandonan: true, quemar: true, duracion: 180, platos: 5, semilla: 21, guia: true,
-      estrellas: [130, 260, 440],
+      estrellas: [170, 340, 560],
     },
     {
       id: "pizzeria", nombre: "Pizzería",
@@ -54,7 +55,7 @@
       estaciones: ["tabla", "bol", "horno", "fregadero", ...BASE],
       mesas: 3, llegadas: { primera: 2, cada: [14, 20] }, paciencia: 85, platosMesa: 1,
       abandonan: true, quemar: true, duracion: 210, platos: 3, semilla: 31,
-      estrellas: [110, 220, 370],
+      estrellas: [140, 280, 465],
     },
     {
       id: "pasta", nombre: "Pasta italiana",
@@ -64,7 +65,8 @@
       estaciones: ["tabla", "bol", "olla", "horno", "sarten", "fregadero", ...BASE],
       mesas: 4, llegadas: { primera: 2, cada: [13, 18] }, paciencia: 90, platosMesa: 1,
       abandonan: true, quemar: true, duracion: 240, platos: 4, semilla: 41,
-      estrellas: [170, 350, 600],
+      horaPunta: { desde: 120, dura: 40, prisa: 2 },
+      estrellas: [235, 470, 780],
     },
     {
       id: "desayuno", nombre: "Desayuno divertido",
@@ -74,7 +76,8 @@
       estaciones: ["tabla", "bol", "sarten", "fregadero", ...BASE],
       mesas: 4, llegadas: { primera: 2, cada: [11, 16] }, paciencia: 80, platosMesa: 2,
       abandonan: true, quemar: true, duracion: 210, platos: 4, semilla: 51,
-      estrellas: [140, 280, 480],
+      horaPunta: { desde: 100, dura: 35, prisa: 2 },
+      estrellas: [200, 400, 670],
     },
     {
       id: "completo", nombre: "Restaurante completo",
@@ -84,7 +87,8 @@
       estaciones: ["tabla", "bol", "horno", "parrilla", "sarten", "olla", "fregadero", ...BASE],
       mesas: 4, llegadas: { primera: 2, cada: [12, 17] }, paciencia: 100, platosMesa: 2,
       abandonan: true, quemar: true, duracion: 300, platos: 5, semilla: 61,
-      estrellas: [220, 450, 780],
+      horaPunta: { desde: 150, dura: 50, prisa: 2 },
+      estrellas: [330, 660, 1100],
     },
     {
       id: "libre", nombre: "Cocina libre", libre: true, abierto: true,

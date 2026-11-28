@@ -11,6 +11,8 @@ const Cocina = require(R + "cocina.js");
 const Comensales = require(R + "comensales.js");
 const Partida = require(R + "partida.js");
 const NIVELES = require(R + "niveles.js");
+const Cocinero = require(R + "cocinero.js");
+const Editor = require(R + "editor-nivel.js");
 const GestorNiveles = require("../public/lib/gestor-niveles.js");
 
 let pruebas = 0;
@@ -176,11 +178,43 @@ prueba("pizza: masa, salsa y queso se montan en el horno (con extras) y se horne
   assert.ok(llevar(k, "queso", "horno").ok);
   assert.strictEqual(k.item("horno", 0).ing, "pizza");
   assert.strictEqual(k.montaje.length, 0);
-  assert.strictEqual(llevar(k, "pimiento", "horno").ok, false, "ya está cerrada");
+  // unos segundos para añadir extras antes de hornear (sin repetir, y nada que no sea un extra)
+  pasar(k, C.estaciones.horno.arranque / 2);
+  assert.strictEqual(k.progreso("horno", 0), 0, "aún no hornea");
+  llevar(k, "pimiento", "tabla"); cortar(k);
+  assert.ok(mover(k, "tabla", 0, "horno").ok, "pimiento de última hora");
+  llevar(k, "champi", "tabla"); cortar(k);
+  assert.strictEqual(mover(k, "tabla", 0, "horno").ok, false, "el champiñón ya lo lleva");
+  assert.strictEqual(llevar(k, "queso", "horno").ok, false);
+  // un toque la mete ya en el horno
+  assert.ok(k.tocar("horno").ok);
+  assert.strictEqual(k.item("horno", 0).espera, 0);
+  llevar(k, "cebolla", "tabla", 0);
   pasar(k, C.estaciones.horno.segundos + 0.1);
   assert.strictEqual(k.item("horno", 0).estado, "horneado");
   assert.ok(mover(k, "horno", 0, "emplatado", 0).ok);
-  assert.deepStrictEqual(Recetas.recetaDe(k.item("emplatado", 0).contenido), { id: "pizza", extras: 1 });
+  assert.deepStrictEqual(Recetas.recetaDe(k.item("emplatado", 0).contenido), { id: "pizza", extras: 2 });
+  // sin tocar, empieza sola al acabar la espera
+  const k2 = cocina();
+  k2.montaje = [{ ing: "harina", estado: "batido" }, { ing: "tomate", estado: "batido" }];
+  llevar(k2, "queso", "horno");
+  pasar(k2, C.estaciones.horno.arranque + 1);
+  assert.ok(k2.progreso("horno", 0) > 0);
+});
+
+prueba("lo montado en el horno a medias se puede tirar (y solo a la papelera)", () => {
+  const k = cocina();
+  llevar(k, "harina", "bol"); batir(k); mover(k, "bol", 0, "horno");
+  assert.strictEqual(k.montaje.length, 1);
+  assert.ok(k.coger("a", { tipo: "montaje", est: "horno" }));
+  assert.strictEqual(k.coger("b", { tipo: "montaje", est: "horno" }), null, "ya lo lleva a");
+  assert.strictEqual(llevar(k, "queso", "horno", 0, "c").ok, false, "mientras se lleva, no se añade nada");
+  assert.strictEqual(k.soltar("a", E("encimera")).ok, false);
+  assert.strictEqual(k.montaje.length, 1, "vuelve al horno");
+  k.coger("a", { tipo: "montaje", est: "horno" });
+  assert.ok(k.soltar("a", E("papelera")).ok);
+  assert.strictEqual(k.montaje.length, 0);
+  assert.ok(llevar(k, "queso", "horno").ok, "el horno vuelve a estar libre");
 });
 
 prueba("varias manos: un alimento no lo cogen dos, un hueco no lo ocupan dos y nada se duplica", () => {
@@ -332,6 +366,72 @@ prueba("partida: el reloj acaba la ronda con estrellas por puntos; el primer niv
   assert.strictEqual(primero.p.tiempo, null, "el primero no tiene reloj");
 });
 
+prueba("racha: desde el tercer plato seguido, puntos de más; se rompe si alguien se va sin comer", () => {
+  const { p, cm } = montar(NIVELES, 1);
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 8].map((n) => p.extraRacha(n)), [0, 0, 5, 10, 15, 20]);
+  const sucesos = [];
+  p.on("puntos", (e) => sucesos.push(e.racha + ":" + e.extraRacha));
+  p.on("racha", (e) => sucesos.push("rota"));
+  const plato = { contenido: [], sazonado: 0 };
+  for (let n = 0; n < 3; n++) {
+    const m = cm.mesas[n % cm.mesas.length];
+    Object.assign(m, { estado: "esperando", pedido: [{ receta: "ensalada", servido: false }], max: 50, paciencia: 50 });
+    p._servir(plato, { id: "ensalada", extras: 0 }, m.i);
+  }
+  assert.deepStrictEqual(sucesos, ["1:0", "2:0", "3:5"]);
+  cm._emitir("seVan", { mesa: cm.mesas[0], contentos: false, platos: 0 });
+  assert.strictEqual(p.racha, 0);
+  assert.strictEqual(sucesos.at(-1), "rota");
+  assert.strictEqual(p.mejorRacha, 3);
+});
+
+prueba("hora punta: durante un rato llegan comensales el doble de deprisa", () => {
+  const nivel = NIVELES.find((n) => n.horaPunta);
+  const { p, cm } = montar(NIVELES, NIVELES.indexOf(nivel));
+  const sucesos = [];
+  p.on("horaPunta", (e) => sucesos.push(e.empieza));
+  correr(p, nivel.horaPunta.desde - 1);
+  assert.strictEqual(cm.prisa, 1);
+  correr(p, 2);
+  assert.strictEqual(cm.prisa, nivel.horaPunta.prisa);
+  correr(p, nivel.horaPunta.dura);
+  assert.strictEqual(cm.prisa, 1);
+  assert.deepStrictEqual(sucesos, [true, false]);
+  // en la cocina libre, no hay hora punta
+  const libre = montar([{ ...NIVELES.find((n) => n.libre), horaPunta: { desde: 1, dura: 5 } }]);
+  correr(libre.p, 3);
+  assert.strictEqual(libre.cm.prisa, 1);
+});
+
+prueba("estrellas según cuántos cocinan: con uno solo, umbrales más bajos", () => {
+  const { p } = montar(NIVELES, 1);
+  assert.deepStrictEqual(p.umbrales, NIVELES[1].estrellas, "pensados para dos");
+  p.jugadores = 1;
+  assert.ok(p.umbrales.every((u, i) => u < NIVELES[1].estrellas[i] && u % 5 === 0));
+  assert.strictEqual(p.estrellasDe(p.umbrales[2]), 3);
+  p.jugadores = 4;
+  assert.deepStrictEqual(p.umbrales, NIVELES[1].estrellas);
+});
+
+prueba("con 3 o 4 jugadores la cocina se amplía: dos tablas, tres platos y uno más limpio", () => {
+  const { k, p } = montar(NIVELES, 5);
+  assert.strictEqual(k.huecos.tabla.length, 1);
+  assert.strictEqual(k.huecos.emplatado.filter(Boolean).length, 2);
+  p.jugadores = 3; p.reiniciar();
+  assert.strictEqual(k.huecos.tabla.length, 2);
+  assert.strictEqual(k.huecos.emplatado.filter(Boolean).length, 3);
+  assert.strictEqual(k.pila + 3, NIVELES[5].platos + 1);
+  // dos manos cortan a la vez, cada una en su tabla
+  llevar(k, "lechuga", "tabla", 0, "a"); llevar(k, "tomate", "tabla", 1, "b");
+  for (let n = 0; n < 4; n++) { k.tocar("tabla", 0); k.tocar("tabla", 1); }
+  assert.deepStrictEqual([k.item("tabla", 0).estado, k.item("tabla", 1).estado], ["cortado", "cortado"]);
+  // un nivel puede dar sus propios huecos
+  const k2 = cocina({ ...TODO, huecos: { bol: 2 } });
+  assert.strictEqual(k2.huecos.bol.length, 2);
+  // las zonas tienen sitio para los huecos de más
+  for (const [est, n] of Object.entries(C.ampliar.huecos)) assert.strictEqual(C.zonas.estaciones[est].variantes[n].length, n);
+});
+
 prueba("gestor de niveles compartido: progreso por juego (clave propia) y Cocina libre siempre abierta", () => {
   const almacen = GestorNiveles.memoria();
   const g = new GestorNiveles(NIVELES, almacen, "tinychefs.progreso");
@@ -344,138 +444,77 @@ prueba("gestor de niveles compartido: progreso por juego (clave propia) y Cocina
   assert.strictEqual(new GestorNiveles(NIVELES, almacen, "otro.progreso").estrellas(0), 0);
 });
 
+// ---------------------------------------------------------------- editor de niveles
+
+const CLASES = { Cocina, Comensales, Partida, GestorNiveles };
+
+prueba("editor: las recetas deciden las estaciones y la despensa (con sus extras)", () => {
+  const n = Editor.nuevo();
+  assert.deepStrictEqual(n.recetas, ["ensalada"]);
+  assert.ok(n.estaciones.includes("tabla") && !n.estaciones.includes("horno"));
+  assert.ok(n.ingredientes.includes("zanahoria"), "los extras de la ensalada");
+  Editor.receta(n, "pizza", true);
+  assert.ok(["horno", "bol"].every((e) => n.estaciones.includes(e)));
+  assert.ok(n.ingredientes.includes("harina") && n.ingredientes.includes("champi"));
+  Editor.receta(n, "ensalada", false); Editor.receta(n, "pizza", false);
+  assert.deepStrictEqual(n.recetas, ["pizza"], "siempre queda al menos una");
+  Editor.opcion(n, "fregadero", false);
+  assert.ok(!n.estaciones.includes("fregadero"));
+  // todo nivel del editor cumple lo mismo que los de la aventura
+  for (const r of n.recetas) for (const e of Recetas.estacionesDe(r)) assert.ok(n.estaciones.includes(e));
+});
+
+prueba("editor: límites, ritmo, sin reloj y hora punta", () => {
+  const n = Editor.nuevo();
+  for (let k = 0; k < 30; k++) Editor.paciencia(n, 10);
+  assert.strictEqual(n.paciencia, 150);
+  Editor.ritmo(n, "rapido");
+  assert.deepStrictEqual(n.llegadas.cada, Editor.RITMOS.rapido);
+  Editor.opcion(n, "horaPunta", true);
+  assert.deepStrictEqual(n.horaPunta, { desde: 90, dura: 30, prisa: 2 });
+  Editor.duracion(n, null);
+  assert.strictEqual(n.horaPunta, false, "sin reloj no hay hora punta");
+  const e = Editor.exportar(n, { paraFichero: true });
+  assert.ok(!("duracion" in e) && e.objetivo === 5 && !("mio" in e) && !("horaPunta" in e));
+  Editor.nombre(n, "   ");
+  assert.strictEqual(n.nombre, "Mi restaurante");
+});
+
+prueba("editor: un cocinero de prueba juega el nivel y propone las estrellas (y se puede ganar)", () => {
+  const n = Editor.nuevo();
+  Editor.receta(n, "hamburguesa", true);
+  assert.ok(Editor.revisar(n).some((a) => /estrellas/.test(a)));
+  const e = Editor.calcularEstrellas(n, CLASES, C);
+  assert.ok(e[0] < e[1] && e[1] < e[2] && e.every((u) => u % 5 === 0), e.join("/"));
+  assert.deepStrictEqual(Editor.revisar(n), []);
+  // con esas estrellas, el nivel se juega en una partida normal y un cocinero solo saca ★★★
+  const { p } = montar([Editor.exportar(n)]);
+  assert.strictEqual(Cocinero.jugar(p, 1).estrellas, 3);
+  // cambiar algo borra las estrellas (hay que volver a calcularlas)
+  Editor.mesas(n, 4);
+  assert.strictEqual(n.estrellas, null);
+  // Mis niveles: siempre abiertos, detrás de la aventura
+  const g = new GestorNiveles([...NIVELES, Editor.exportar(n)], undefined, "x");
+  assert.ok(g.desbloqueado(NIVELES.length));
+  assert.strictEqual(g.inicial(), 0);
+});
+
 // ---------------------------------------------------------------- cocineros de prueba
-//
-// Cada cocinero hace una cosa cada vez: arrastrar (DRAG s), tocar (TOQUE s) o mantener, y espera
-// a que se cueza lo suyo (sin aprovechar ese rato para otra cosa). Atiende primero a la mesa con
-// menos paciencia. Varios cocineros a la vez se reparten los pedidos y los platos.
-
-const DRAG = 1.1, TOQUE = 0.25;
-
-function* esperar(s) { let t = 0; while (t < s) t += yield; }
-function* hasta(cond, max = 60) { let t = 0; while (!cond() && t < max) t += yield; return cond(); }
-
-function cocinero(p, nombre, compartido) {
-  const k = p.cocina, cm = p.comensales;
-  const q = (s) => nombre + s;
-
-  function* arrastrar(origen, destino) {
-    yield* esperar(DRAG);
-    if (!k.coger(q("m"), origen)) return false;
-    return k.soltar(q("m"), destino).ok;
-  }
-
-  function* hueco(est) {
-    let i = -1;
-    yield* hasta(() => (i = k.huecos[est].findIndex((x) => !x)) >= 0 && !(est === "horno" && k.montaje.length && compartido.horno !== nombre));
-    return i;
-  }
-
-  // Lleva un componente desde la despensa por sus estaciones; devuelve dónde ha quedado.
-  function* preparar(c) {
-    let origen = { tipo: "despensa", ing: c.ing };
-    for (const est of c.pasos) {
-      let i = -1;
-      for (let intento = 0; intento < 20; intento++) {
-        i = yield* hueco(est);
-        if (yield* arrastrar(origen, E(est, i))) break;
-        i = -1;
-      }
-      if (i < 0) return null;
-      const def = C.estaciones[est];
-      const a = k.item(est, i);
-      if (def.accion === "toques") for (let n = 0; n < def.toques; n++) { yield* esperar(TOQUE); k.tocar(est, i); }
-      else if (def.accion === "mantener" || def.remover) {
-        k.empezarAccion(q("h"), est, i);
-        yield* hasta(() => a.hecho === est);
-        k.terminarAccion(q("h"));
-      } else {
-        while (a.hecho !== est) {
-          yield* hasta(() => a.hecho === est || a.bloqueado);
-          if (a.bloqueado) { yield* esperar(TOQUE); k.tocar(est, i); }
-        }
-      }
-      origen = { tipo: "hueco", est, i };
-    }
-    return origen;
-  }
-
-  function* plato() {
-    let i = -1;
-    yield* hasta(() => {
-      i = k.huecos.emplatado.findIndex((pl, j) => pl && !pl.contenido.length && !compartido.platos.has(j));
-      if (i >= 0) return true;
-      if (k.sucios) { k.tocar("fregadero"); }        // (cuenta como el rato de fregar)
-      return false;
-    }, 120);
-    if (i >= 0) compartido.platos.add(i);
-    return i;
-  }
-
-  function* cocinar(receta) {
-    const i = yield* plato();
-    if (i < 0) return null;
-    for (const c of Recetas.plan(receta)) {
-      if (c.montaje) {
-        yield* hasta(() => !k.item("horno", 0) && !k.montaje.length && !compartido.horno, 120);
-        compartido.horno = nombre;
-        for (const parte of c.partes) {
-          const o = yield* preparar(parte);
-          yield* arrastrar(o, E("horno"));
-        }
-        compartido.horno = null;
-        const a = k.item("horno", 0);
-        yield* hasta(() => a.hecho === "horno");
-        yield* arrastrar({ tipo: "hueco", est: "horno", i: 0 }, E("emplatado", i));
-      } else {
-        const o = yield* preparar(c);
-        yield* arrastrar(o, E("emplatado", i));
-      }
-    }
-    return i;
-  }
-
-  function* trabajo() {
-    for (;;) {
-      const libres = cm.mesas.filter((m) => m.estado === "esperando" || m.estado === "llegando")
-        .flatMap((m) => m.pedido.map((pd, j) => ({ m, pd, clave: m.i + "-" + j })).filter((x) => !x.pd.servido && !compartido.pedidos.has(x.clave)))
-        .sort((a, b) => a.m.paciencia - b.m.paciencia);
-      if (!libres.length) { yield* esperar(0.3); continue; }
-      const { m, pd, clave } = libres[0];
-      compartido.pedidos.add(clave);
-      const i = yield* cocinar(pd.receta);
-      if (i === null) { compartido.pedidos.delete(clave); continue; }
-      // servir: a su mesa o, si se han ido, a otra que lo quiera
-      const destino = cm.quiere(m.i, pd.receta) ? m.i : cm.mesas.findIndex((x) => cm.quiere(x.i, pd.receta));
-      if (destino >= 0) yield* arrastrar({ tipo: "plato", i }, { tipo: "mesa", mesa: destino });
-      if (k.item("emplatado", i) && k.item("emplatado", i).contenido.length) yield* arrastrar({ tipo: "plato", i }, E("papelera"));
-      compartido.platos.delete(i);
-      compartido.pedidos.delete(clave);
-    }
-  }
-  return trabajo();
-}
+// (games/tinychefs/js/cocinero.js: los usa también el editor de niveles para proponer estrellas)
 
 function jugarConCocineros(i, n) {
   const { p } = montar(NIVELES, i);
-  const compartido = { platos: new Set(), pedidos: new Set(), horno: null };
-  const cocineros = Array.from({ length: n }, (_, j) => cocinero(p, "c" + j, compartido));
-  cocineros.forEach((c) => c.next());
-  const dt = 1 / 60;
-  for (let t = 0; t < 400 * 60 && p.estado === "jugando"; t++) {
-    p.actualizar(dt);
-    for (const c of cocineros) c.next(dt);
-  }
-  return p.resultado || { estrellas: 0, puntos: p.puntos };
+  return Cocinero.jugar(p, n);
 }
 
 const informe = [];
-prueba("cada nivel: un cocinero solo consigue ★★ y dos cocineros a la vez, ★★★", () => {
-  const r = NIVELES.map((n, i) => n.libre ? null : { n, uno: jugarConCocineros(i, 1), dos: jugarConCocineros(i, 2) }).filter(Boolean);
-  for (const { n, uno, dos } of r) informe.push(`    ${n.id}: 1 cocinero ${uno.puntos} (${uno.estrellas}★) · 2 cocineros ${dos.puntos} (${dos.estrellas}★) · umbrales ${n.estrellas.join("/")}`);
+prueba("cada nivel: ★★★ con un cocinero solo, con dos a la vez y con tres en la cocina ampliada", () => {
+  const r = NIVELES.map((n, i) => n.libre ? null : { n, uno: jugarConCocineros(i, 1), dos: jugarConCocineros(i, 2), tres: jugarConCocineros(i, 3) }).filter(Boolean);
+  for (const { n, uno, dos, tres } of r) informe.push(`    ${n.id}: 1 cocinero ${uno.puntos} (${uno.estrellas}★) · 2 cocineros ${dos.puntos} (${dos.estrellas}★) · 3 en la cocina ampliada ${tres.puntos} (${tres.estrellas}★) · umbrales ${n.estrellas.join("/")}`);
   if (process.env.INFORME) console.log(informe.join("\n"));
-  for (const { n, uno, dos } of r) {
-    assert.ok(uno.estrellas >= 2, `${n.id}: un cocinero debería sacar ★★ (${uno.puntos})`);
+  for (const { n, uno, dos, tres } of r) {
+    assert.strictEqual(tres.estrellas, 3, `${n.id}: tres cocineros deberían sacar ★★★ (${tres.puntos})`);
+    assert.strictEqual(uno.estrellas, 3, `${n.id}: un cocinero solo debería sacar ★★★ (${uno.puntos})`);
     assert.strictEqual(dos.estrellas, 3, `${n.id}: dos cocineros deberían sacar ★★★ (${dos.puntos})`);
   }
 });

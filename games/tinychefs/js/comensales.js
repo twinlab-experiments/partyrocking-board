@@ -54,6 +54,7 @@
       const ll = nivel.llegadas || { primera: 2, cada: [8, 12] };
       this.proxima = ll.primera;
       this.abierto = true;
+      this.prisa = 1;            // ritmo de llegadas (2 en la hora punta)
       this.mesas = Array.from({ length: nivel.mesas || 0 }, (_, i) => ({ i, estado: "libre", t: 0, espera: 0, clientes: [], pedido: [], paciencia: 0, max: 1 }));
       this._emitir("cambio");
     }
@@ -90,7 +91,7 @@
     actualizar(dt) {
       const ll = this.nivel.llegadas || { cada: [8, 12] };
       if (this.abierto && this.mesas.length) {
-        this.proxima -= dt;
+        this.proxima -= dt * this.prisa;
         if (this.proxima <= 0) {
           const libres = this.mesas.filter((m) => m.estado === "libre" && m.espera <= 0);
           if (libres.length) {

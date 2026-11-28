@@ -4,8 +4,26 @@
   "use strict";
   const ESPERA = { coger: 0.05, soltar: 0.05, no: 0.15, corte: 0.06, batir: 0.14, chisporroteo: 0.6, burbujas: 0.5, listo: 0.2, aviso: 0.4, quemado: 0.3, plato: 0.06, servido: 0.2, llegan: 0.4, contentos: 0.3, tristes: 0.3, fregar: 0.18, tirar: 0.1, voltear: 0.1, saltear: 0.1, tictac: 0.5, horno: 0.5 };
 
+  // La musiquilla de cada nivel: otra escala y otro tempo (en la hora punta, más deprisa).
+  const MUSICA = {
+    "primera-ensalada": { base: 440, bajo: 110, paso: 0.3, escala: [0, 2, 4, 7, 9, 12, 14, 16] },
+    hamburgueseria: { base: 392, bajo: 98, paso: 0.24, escala: [0, 3, 5, 7, 10, 12, 15, 17] },
+    pizzeria: { base: 440, bajo: 110, paso: 0.25, escala: [0, 2, 4, 5, 7, 9, 11, 12] },
+    pasta: { base: 349, bajo: 87, paso: 0.28, escala: [0, 2, 4, 5, 7, 9, 10, 12] },
+    desayuno: { base: 523, bajo: 131, paso: 0.22, escala: [0, 2, 4, 7, 9, 12, 14, 16] },
+    completo: { base: 392, bajo: 98, paso: 0.21, escala: [0, 2, 4, 7, 9, 12, 14, 16] },
+    libre: { base: 466, bajo: 117, paso: 0.34, escala: [0, 2, 4, 7, 9, 12, 14, 16] },
+  };
+  // Al servir, cada receta con su arpegio.
+  const SERVIDO = { ensalada: [659, 784, 988, 1319], hamburguesa: [523, 659, 784, 1047], pizza: [587, 740, 880, 1175], pasta: [698, 880, 1047, 1397], tortilla: [784, 988, 1175, 1568] };
+
   class Sonido extends raiz.MesaSonido {
     constructor() { super("tinychefs.silencio", { esperas: ESPERA, musica: { base: 440, bajo: 110, paso: 0.26, vol: 0.04, tipo: "triangle" } }); }
+
+    musicaDe(id) { this._musicaNivel = MUSICA[id] || {}; this.musica({ ...this._musicaNivel }); }
+    prisa(si) { const m = this._musicaNivel || {}; this.musica({ paso: (m.paso || 0.26) * (si ? 0.7 : 1) }); }
+    campana() { if (this.activo) [1568, 1319, 1568, 1319].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.25, vol: 0.08, retraso: i * 0.13 })); }
+    racha(n) { if (this.activo) [0, 4, 7, 12].forEach((s, i) => this._tono({ tipo: "sine", f0: 880 * Math.pow(2, (s + Math.min(n, 8)) / 12), dur: 0.12, vol: 0.06, retraso: 0.5 + i * 0.05 })); }
 
     coger() { if (this._puede("coger")) this._tono({ f0: 520, f1: 760, dur: 0.07, vol: 0.08 }); }
     soltar() { if (this._puede("soltar")) { this._tono({ tipo: "triangle", f0: 300, f1: 200, dur: 0.09, vol: 0.12 }); this._ruido({ dur: 0.04, vol: 0.06, f0: 1800 }); } }
@@ -20,9 +38,9 @@
     quemado() { if (this._puede("quemado")) { this._ruido({ dur: 0.5, vol: 0.12, f0: 300, f1: 120, q: 0.7 }); this._tono({ f0: 300, f1: 150, dur: 0.4, vol: 0.06 }); } }
     plato() { if (this._puede("plato")) { this._tono({ f0: 2093, dur: 0.12, vol: 0.05 }); this._tono({ f0: 2637, dur: 0.1, vol: 0.03, retraso: 0.02 }); } }
     completo() { if (this._puede("plato")) [784, 988, 1175].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.18, vol: 0.08, retraso: i * 0.07 })); }
-    servido() {
+    servido(receta) {
       if (!this._puede("servido")) return;
-      [659, 784, 1047, 1319].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.22, vol: 0.11, retraso: i * 0.08 }));
+      (SERVIDO[receta] || [659, 784, 1047, 1319]).forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.22, vol: 0.11, retraso: i * 0.08 }));
       [2637, 3136].forEach((f, i) => this._tono({ f0: f, dur: 0.15, vol: 0.04, retraso: 0.35 + i * 0.06 }));   // monedas
     }
     llegan() { if (this._puede("llegan")) [988, 784].forEach((f, i) => this._tono({ f0: f, dur: 0.45, vol: 0.07, retraso: i * 0.22 })); }

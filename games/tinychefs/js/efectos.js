@@ -8,13 +8,13 @@
   const R = raiz.TCRecetas;
 
   function conectar({ cocina, comensales, partida, escena, sonido, C }) {
-    const Z = C.zonas.estaciones;
-    const hueco = (est, i = 0) => { const h = Z[est].huecos[i] || Z[est].huecos[0]; return { x: h[0], y: h[1] }; };
+    // (las zonas de la escena: con muchos jugadores algunas estaciones tienen más huecos)
+    const hueco = (est, i = 0) => { const z = escena.Z.estaciones[est]; const h = z.huecos[i] || z.huecos[0]; return { x: h[0], y: h[1] }; };
     const color = (a) => (R.INGREDIENTES[a.ing] || {}).color || "#fff";
 
     cocina.on("corte", ({ est, i, item }) => {
       sonido.corte();
-      escena.golpe(est, "golpe");
+      escena.golpe(est, "golpe", i);
       const p = hueco(est, i);
       escena.trozos(p.x, p.y - 10, color(item), 6);
     });
@@ -30,7 +30,8 @@
     cocina.on("salteado", ({ est, i }) => { sonido.saltear(); escena.golpe(est, "saltear"); const p = hueco(est, i); escena.trozos(p.x, p.y - 20, "#ffd27a", 3); });
     cocina.on("aviso", () => sonido.aviso());
     cocina.on("quemado", ({ est, i }) => { sonido.quemado(); const p = hueco(est, i); for (let k = 0; k < 6; k++) escena.particula({ tipo: "humo", x: p.x + (Math.random() - 0.5) * 60, y: p.y - 10, vx: (Math.random() - 0.5) * 30, vy: -70, color: "rgba(60,60,60,0.6)", tam: 18, vida: 2 }); });
-    cocina.on("montaje", ({ est, completo }) => { sonido.soltar(); const p = hueco(est); escena.chispas(p.x, p.y, completo ? 14 : 5); if (completo) sonido.horno(); });
+    cocina.on("montaje", ({ est, completo, extra }) => { sonido.soltar(); const p = hueco(est); escena.chispas(p.x, p.y, completo || extra ? 14 : 5); if (extra) sonido.completo(); });
+    cocina.on("alHorno", ({ est }) => { sonido.horno(); const p = hueco(est); escena.chispas(p.x, p.y - 30, 10, "#ffd27a"); escena.vapor(p.x, p.y - 40, 2); });
     cocina.on("plato", ({ i, receta }) => {
       const p = hueco("emplatado", i);
       if (receta) { sonido.completo(); escena.chispas(p.x, p.y - 20, 18); }
@@ -46,12 +47,22 @@
       if (contentos) { sonido.contentos(); escena.corazones(x, y - 60, 4); }
       else { sonido.tristes(); escena.particula({ tipo: "humo", x, y: y - 80, vy: -30, color: "rgba(150,160,175,0.6)", tam: 24, vida: 1.6 }); }
     });
-    partida.on("puntos", ({ mesa, puntos }) => {
+    partida.on("puntos", ({ mesa, puntos, receta, racha, extraRacha }) => {
       const [x, y] = C.zonas.mesas[mesa];
-      sonido.servido();
+      sonido.servido(receta);
+      if (extraRacha) { escena.texto(x, y - 190, `¡Racha ×${racha}!`, "#b46ef0"); sonido.racha(racha); }
       escena.confeti(x, y - 40, 36);
       escena.corazones(x, y - 50, 3);
       escena.texto(x, y - 120, "+" + puntos);
+    });
+  }
+
+  // Hora punta (y la música del nivel).
+  function musica({ partida, escena, sonido }) {
+    partida.on("nivel", ({ nivel }) => sonido.musicaDe(nivel.id));
+    partida.on("horaPunta", ({ empieza }) => {
+      sonido.prisa(empieza);
+      if (empieza) { escena.anunciar("¡Hora punta!"); sonido.campana(); }
     });
   }
 
@@ -73,12 +84,15 @@
       if (destino && destino.tipo === "mesa") escena.mesaNo.set(destino.mesa, escena.t);
     },
     tocar: (est, i, r, mantener) => {
+      if (est === "emplatado") return;          // los platos se arrastran: un toque no es un error
       if (est === "fregadero" && r.ok) { sonido.fregar(); escena.golpe("fregadero", "golpe"); const h = escena.Z.estaciones.fregadero.huecos[0]; escena.gotas(h[0], h[1], 4); }
       else if (!r.ok && !mantener && cocina.item(est, i)) escena.golpe(est, "no");
     },
     utensilio: (u, est) => { if (est === "fregadero") sonido.fregar(); else if (u === "batidor") sonido.batir(); },
+    // en el modo de dos lados, girado hacia quien lo ha tocado (por la mitad de la mesa en que está)
+    recetario: (b) => { escena.recetario = { ...b, t: escena.t, girar: escena.dosLados && b.y < escena.Z.alto / 2 }; sonido.coger(); },
     elegir: (u) => { escena.seleccionado = escena.seleccionado === u ? null : u; sonido.boton(); },
   });
 
-  raiz.TCEfectos = { conectar, entrada };
+  raiz.TCEfectos = { conectar, entrada, musica };
 })(typeof self !== "undefined" ? self : this);

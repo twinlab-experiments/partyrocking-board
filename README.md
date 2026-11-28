@@ -31,7 +31,8 @@ Necesitas [Node.js](https://nodejs.org) 18 o superior. No hay que instalar nada 
 
 ```bash
 npm start        # http://localhost:8080/
-npm test         # pruebas sin navegador (reconocimiento de piezas + servidor)
+npm test         # pruebas sin navegador (reconocimiento de piezas + servidor + los juegos)
+npm run e2e      # pruebas de Tiny Chefs en el navegador (necesita Playwright, ver test/e2e/navegador.js)
 ```
 
 - **En tu ordenador:** abre `http://localhost:8080/` y juega con el ratón: un clic es un toque y arrastrar mueve las fichas. Es todo lo que hace falta en la fase 1.
@@ -47,7 +48,7 @@ npm test         # pruebas sin navegador (reconocimiento de piezas + servidor)
 |---|---|---|
 | ✏️ **Paper Ball Physics** | 1–4 | Lo que dibujas cobra vida: rampas, puentes, barreras y pesos con físicas reales (Matter.js) para meter una bola de papel en la papelera. Chinchetas para clavar dibujos, estrellas según los dibujos usados y una ayuda que aparece si te atascas. 15 niveles en 3 mundos (cuaderno, máquinas y noche) con trampolines, cintas, ventiladores, botones, compuertas y una papelera que se mueve, un modo libre sin objetivo, un duelo para dos jugadores enfrentados (cada uno en su mitad de la pantalla, orientada hacia él) y un editor de niveles. Varios jugadores pueden dibujar a la vez, cada uno con su cera, y la vista se gira 180° para el otro lado de la mesa. Detalles en [`games/paperball/README.md`](games/paperball/README.md). |
 | 🐣 **Tiny Rescue** | 1–4 | Los tinis salen de casa y andan solos: hay que colocar piezas (puente, rampa, escalera, barrera, trampolín, ventilador, flecha, colchón, globo y portal) para llevarlos a la meta. 14 niveles con dificultad progresiva y varias soluciones, botones que abren puertas, cintas, charcos, erizos dormidos y tinis de colores que van cada uno a su casa, un modo cooperativo con un inventario a cada lado de la mesa, una carrera para dos con la pantalla partida (11 niveles, gana quien lleva antes sus tinis a casa en 3 rondas), un editor de niveles (se prueban, graban su solución y se juegan en «Mis niveles»), la vista que se gira 180°, inventario lateral con arrastrar y soltar, bayas para la tercera estrella, una línea de puntos que enseña por dónde irán y una mano que enseña en los primeros niveles. Pensado para piezas físicas: toda la entrada pasa por un gestor de piezas (`colocar`, `mover`, `rotar`, `quitar`) y ya escucha los sucesos `pieza:*` de la mesa. Detalles en [`games/tinyrescue/README.md`](games/tinyrescue/README.md). |
-| 🍳 **Tiny Chefs** | 1–4 | Cocina cooperativa sin personajes que manejar: los comensales piden platos con dibujos y los jugadores tocan la cocina directamente. Se arrastran ingredientes de la despensa a las estaciones, se corta con toques, se bate y se remueve manteniendo pulsado, y la sartén, la olla, la parrilla y el horno cocinan solos (y se queman si se olvidan). Cinco recetas (ensalada, hamburguesa, pizza montada en el horno, pasta y tortilla) con extras, platos que vuelven sucios al fregadero, utensilios opcionales (cuchillo, batidor, espátula, cuchara, molinillo y esponja), 6 niveles que abren las estaciones poco a poco, una cocina libre sin prisas, la vista que se gira 180° y varias manos a la vez. Toda la entrada pasa por operaciones semánticas (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`) que ya escuchan también los utensilios físicos. Detalles en [`games/tinychefs/README.md`](games/tinychefs/README.md). |
+| 🍳 **Tiny Chefs** | 1–4 | Cocina cooperativa sin personajes que manejar: los comensales piden platos con dibujos y los jugadores tocan la cocina directamente. Se arrastran ingredientes de la despensa a las estaciones, se corta con toques, se bate y se remueve manteniendo pulsado, y la sartén, la olla, la parrilla y el horno cocinan solos (y se queman si se olvidan). Cinco recetas (ensalada, hamburguesa, pizza montada en el horno, pasta y tortilla) con extras, platos que vuelven sucios al fregadero, utensilios opcionales (cuchillo, batidor, espátula, cuchara, molinillo y esponja), 6 niveles que abren las estaciones poco a poco, una cocina libre sin prisas, un recetario en dibujos, hora punta y rachas, música por nivel, un editor de niveles, la vista que se gira 180°, un modo para los dos lados de la mesa, estrellas y cocina que se adaptan a cuántos cocinan y varias manos a la vez. Toda la entrada pasa por operaciones semánticas (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`) que ya escuchan también los utensilios físicos. Detalles en [`games/tinychefs/README.md`](games/tinychefs/README.md). |
 | 🏠 **Cada una a su casa** | 1–4 | Ejemplo y plantilla de fichas en pantalla: lleva cada ficha a su casa. |
 | 🔍 **Detector de piezas** | — | Herramienta para la fase 2: toques, piezas reconocidas y calibración. |
 
@@ -197,7 +198,7 @@ El software ya tolera parte de esto: una pieza puede perder contacto 250 ms sin 
 - **`public/lib/simulador.js`**: las piezas virtuales con el ratón. Generan sus tres toques en la posición exacta de sus patas, así que pasan por el mismo reconocedor que las reales.
 - **`public/lib/mesa.css`**: los estilos comunes (pantalla completa, sin selección, sin zoom ni scroll con los dedos).
 - **`public/lib/gestor-niveles.js`** (`MesaGestorNiveles`, sin DOM): orden, desbloqueo y mejores estrellas de los niveles de un juego, guardados en `localStorage` con la clave de cada juego. Lo usan Tiny Rescue y Tiny Chefs.
-- **`public/lib/sonido.js`** (`MesaSonido`): sintetizador con WebAudio (tonos, ruido filtrado, tiempo mínimo entre repeticiones, silencio guardado y una musiquilla pentatónica). Cada juego lo extiende con sus efectos. Lo usan Tiny Rescue y Tiny Chefs.
+- **`public/lib/sonido.js`** (`MesaSonido`): sintetizador con WebAudio (tonos, ruido filtrado, tiempo mínimo entre repeticiones, silencio guardado y una musiquilla pentatónica que se puede cambiar sobre la marcha con `musica({base, escala, paso…})`). Cada juego lo extiende con sus efectos. Lo usan Tiny Rescue y Tiny Chefs.
 - **`games/<id>/`**: un juego, formado por `index.html` y `game.json`. El servidor lista solo cualquier carpeta que tenga `index.html`.
 - **`games/_menu/`**: el menú principal. Las carpetas que empiezan por `_` no salen en la lista.
 
@@ -312,7 +313,8 @@ El valor se guarda en el navegador (`localStorage`, `mesa.mmPorPx`) y lo usan to
     - cada estación (cortar, batir, voltear, saltear, hervir, hornear, quemarse), los platos, el fregadero y la papelera;
     - varias manos a la vez sin duplicar nada;
     - comensales, paciencia, puntos, estrellas y modos;
-    - unos cocineros de prueba que juegan cada nivel con las operaciones semánticas: uno solo saca ★★ y dos a la vez, ★★★.
+    - unos cocineros de prueba que juegan cada nivel con las operaciones semánticas (estrellas ajustadas según cuántos cocinan).
+- `npm run e2e` juega Tiny Chefs en Chromium con el ratón y con dedos (eventos táctiles reales) y comprueba que no hay errores en la consola. Usa Playwright, que **no** es una dependencia del proyecto: `npm i --no-save playwright && npx playwright install chromium`.
 - A mano: los juegos con el ratón o en una pantalla táctil, y el Detector, con el simulador o con piezas de verdad.
 
 ## Estructura
@@ -340,7 +342,8 @@ test/
   servidor.js           pruebas del servidor
   paperball.js          pruebas de Paper Ball Physics (físicas, reglas y niveles)
   tinyrescue.js         pruebas de Tiny Rescue (piezas, tinis y niveles)
-  tinychefs.js          pruebas de Tiny Chefs (recetas, estaciones, comensales y niveles con cocineros de prueba)
+  tinychefs.js          pruebas de Tiny Chefs (recetas, estaciones, comensales, editor y niveles con cocineros de prueba)
+  e2e/                  pruebas en el navegador (npm run e2e): navegador.js (Playwright, servidor) y tinychefs.js
 ```
 
 ## Hoja de ruta

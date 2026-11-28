@@ -17,14 +17,17 @@ Es un diseño propio: toma la idea del género (cocina cooperativa en una pantal
 
 - **Arrastrar:** de la despensa a una estación; de una estación a otra; de una estación a un plato del emplatado; un plato a la mesa que lo ha pedido; cualquier cosa a la papelera. Mientras arrastras, las estaciones donde se puede soltar brillan en verde, y si sueltas donde no vale, vuelve a su sitio.
 - **Tocar:** cortar en la tabla (4 toques), saltear en la sartén, dar la vuelta a la carne en la parrilla y fregar.
-- **Mantener pulsado:** batir en el bol (3 s), remover la olla (hierve 2,5 veces más rápido) y fregar.
+- **Mantener pulsado:** batir en el bol (3 s), remover la olla (hierve 2,5 veces más rápido) y fregar. Si lo que hay ya está hecho, pulsar es coger: se puede sacar del bol o de la olla arrastrando tan despacio como se quiera.
 - **Solo:** sartén, olla, parrilla y horno cocinan solos mientras haces otra cosa. En el modo restaurante, si se dejan demasiado, se queman (primero sale humo y una llama que parpadea).
 - **Utensilios** (barra de abajo, opcionales): arrastra el cuchillo hasta la tabla y muévelo para cortar, o el batidor sobre el bol, la cuchara sobre la olla, la espátula sobre la sartén o la parrilla, la esponja sobre el fregadero y el molinillo sobre un plato (lo sazona: +5 puntos). Un toque en un utensilio lo elige para las piezas físicas sin identificar.
 - **Platos:** el emplatado tiene dos platos. Al servir, los comensales comen, se van contentos y dejan el plato sucio en el fregadero. Sin platos limpios, ¡a fregar! (en los niveles sin fregadero, los platos vuelven limpios solos).
-- **Pedidos:** cada mesa pide uno o dos platos, con dibujos grandes y una barra de paciencia (verde, amarilla y roja). Si llevas un plato que no han pedido, el bocadillo se sacude y el plato vuelve.
-- Arriba: nivel, estrellas y puntos (lo que llevas / lo que hace falta para ★★★), el reloj (en el primer nivel, los platos servidos), **▦** niveles, **⟲** girar para el otro lado de la mesa, sonido, pausa y empezar otra vez.
-- En los dos primeros niveles, una **mano** enseña el siguiente paso del pedido más antiguo (qué coger, dónde llevarlo, cuándo tocar y a qué mesa servirlo). Sale del plan de cada receta, así que vale para cualquier receta nueva.
-- Atajos de teclado: espacio (pausa), R (otra vez), N (siguiente al ganar), M (sonido) y G (girar).
+- **Pedidos:** cada mesa pide uno o dos platos, con dibujos grandes y la paciencia: una carita (contenta, seria o preocupada) y una barra verde, amarilla y roja, que además se vuelve a rayas al final (así no depende solo del color). Si llevas un plato que no han pedido, el bocadillo se sacude, los comensales niegan con la cabeza con un «?» y el plato vuelve.
+- **Comensales:** entran andando hasta su silla (los de la izquierda por el pasillo, los de la derecha por la puerta), comen con su tenedor y se van dando saltitos (o despacio, si se han cansado de esperar). Cada uno con su peinado, ropa y algún detalle (lazo, gafas, pecas).
+- **Recetario:** un toque en el dibujo de un pedido enseña sus pasos en dibujos (ingrediente → estación → resultado → plato, con los extras posibles). Se cierra con otro toque o solo.
+- **Horno:** al completar masa, salsa y queso, la pizza espera 3 s antes de hornearse: en ese rato aún se le pueden poner extras, y un toque la mete ya. Una pizza a medio montar que sobra se arrastra a la papelera.
+- Arriba: nivel (y cuántos cocinan), estrellas y puntos (lo que llevas / lo que hace falta para ★★★), el reloj (en el primer nivel, los platos servidos), **▦** niveles, **dos lados**, **⟲** girar para el otro lado de la mesa, sonido, pausa y empezar otra vez.
+- En los dos primeros niveles, y en cualquier nivel hasta completarlo la primera vez (también en la cocina libre), una **mano** enseña el siguiente paso del pedido más antiguo (qué coger, dónde llevarlo, cuándo tocar y a qué mesa servirlo). Sale del plan de cada receta, así que vale para cualquier receta nueva.
+- Atajos de teclado: espacio (pausa), R (otra vez), N (siguiente al ganar), M (sonido), G (girar) y L (dos lados).
 
 ### Recetas
 
@@ -36,7 +39,9 @@ Es un diseño propio: toma la idea del género (cocina cooperativa en una pantal
 | 🍝 Pasta con tomate | pasta hervida en la olla + salsa de tomate | queso, champiñones salteados |
 | 🍳 Tortilla | huevo batido en el bol y cuajado en la sartén | champiñones o cebolla salteados, pan |
 
-Puntos al servir: los de la receta (20 a 35), +5 por extra, +5 si está sazonado y una propina de hasta +15 según la paciencia que quedaba.
+Puntos al servir: los de la receta (20 a 35), +5 por extra, +5 si está sazonado y una propina de hasta +15 según la paciencia que quedaba. **Racha:** platos servidos seguidos sin que nadie se vaya sin comer; desde el tercero, +5, +10, +15… (como mucho +20 por plato). Si alguien se va sin comer, la racha vuelve a cero.
+
+**Hora punta:** en los niveles 4, 5 y 6, a mitad del servicio suena una campanilla, sale «¡Hora punta!» y durante un rato los comensales llegan el doble de deprisa (y la música va más rápida).
 
 ### Niveles
 
@@ -50,13 +55,16 @@ Puntos al servir: los de la receta (20 a 35), +5 por extra, +5 si está sazonado
 | 6 | Restaurante completo | todo abierto | las cinco | 4 | 5:00 |
 | ∞ | Cocina libre | sin reloj, nada se quema y nadie se va | las cinco | 4 | — |
 
-Cada nivel abre solo las estaciones e ingredientes que necesita; las demás se ven tapadas con un candado. Las estrellas van por puntos y están ajustadas con cocineros de prueba: **uno solo saca al menos ★★ y con dos a la vez se llega a ★★★** (ver [Pruebas](#pruebas)).
+Cada nivel abre solo las estaciones e ingredientes que necesita; las demás se ven tapadas con un candado. Las estrellas van por puntos y dependen de **cuántos cocinan** (se elige en el selector de niveles, de 1 a 4, y se ve junto al nivel): los umbrales de cada nivel están pensados para dos, y con uno solo bajan al 75 % (`C.jugadores`). Están ajustadas con cocineros de prueba (ver [Pruebas](#pruebas)).
 
 ### Modos
 
 - **Restaurante** (los niveles): reloj de 3 a 5 minutos, pedidos a la vez, paciencia limitada, la comida se quema, puntos con propina y de 1 a 3 estrellas.
+- **Mis niveles**: los hechos con el [editor](#editor-de-niveles), detrás de la aventura y siempre abiertos.
 - **Libre** (∞ en el selector): para los más pequeños. Sin reloj, sin quemar, sin que nadie se vaya y sin puntos que conseguir: a experimentar.
 - **Cooperativo local**: siempre. No hay pantalla partida ni personajes: cada mano (dedo o ratón) lleva su propio gesto, así uno corta mientras otro bate, otro arrastra y otro sirve.
+  - **Cuántos cocinan** (en el selector de niveles, de 1 a 4) cambia las estrellas y, con **3 o 4**, amplía la cocina para que nadie espere: dos tablas de cortar, tres platos en el emplatado y un plato limpio más (`C.ampliar`; un nivel puede dar sus propios huecos con `huecos`).
+  - **Dos lados de la mesa** (botón o L): la barra de arriba se gira 180° para los que se sientan arriba, y los de abajo tienen su propio marcador (estrellas, puntos y reloj) bajo la despensa. El mensaje del principio y la tarjeta del final salen dos veces, una para cada lado, y el recetario se abre hacia el lado de la mesa que lo ha pedido (la mitad de arriba o la de abajo).
 
 ## Arquitectura
 
@@ -70,15 +78,18 @@ Mismo enfoque que Tiny Rescue: JavaScript sin compilar, Canvas 2D y módulos UMD
 | Customer Manager + Order Manager | `js/comensales.js` | Llegadas, pedidos, paciencia, comer y marcharse. Azar con semilla: el mismo nivel siempre trae los mismos comensales. |
 | Game State + Score Manager | `js/partida.js` | Reloj, puntos (receta, extras, sazonado y propina), estrellas, modos y fin. |
 | Level Config | `js/niveles.js` | Los 6 niveles y la cocina libre (datos). |
+| Cocineros de prueba | `js/cocinero.js` | Juegan un nivel con las operaciones semánticas, como una persona tranquila: comprueban en las pruebas que cada nivel se puede ganar y proponen las estrellas en el editor. |
+| Editor de niveles | `js/editor-nivel.js` + `js/editor.js` | La lógica sin DOM (las recetas deciden estaciones y despensa; estrellas con un cocinero de prueba) y el panel (`?modo=editor`). |
 | Level/Progress Manager | `public/lib/gestor-niveles.js` | **Compartido** con Tiny Rescue: orden, desbloqueo y mejores estrellas en `localStorage` (`tinychefs.progreso`). |
-| Escena (render) | `js/escena.js` | La cocina en 2.5D. El fondo fijo se pinta una vez en caché; cada fotograma, lo que cambia: alimentos a medio transformar, fuego, vapor, burbujas, comensales, bocadillos, destinos resaltados y partículas. También da la geometría (qué hay en cada punto) a la entrada. |
-| Dibujos | `js/dibujo-comida.js` | Ingredientes en cada estado, platos, recetas y utensilios dibujados por código (gráficos provisionales, fáciles de cambiar por sprites). |
+| Escena (render) | `js/escena.js` + `escena-fondo.js`, `escena-cocina.js`, `escena-comedor.js` | La cocina en 2.5D. `escena.js`: geometría (qué hay en cada punto, para la entrada), el bucle de dibujo, arrastres, destinos y partículas. El fondo fijo se pinta en su propio lienzo, debajo, solo cuando cambia (`escena-fondo.js`); cada fotograma se dibuja encima lo que cambia: la cocina (`escena-cocina.js`) y el comedor con la guía y el recetario (`escena-comedor.js`). Son métodos de la misma clase, repartidos por zonas. |
+| Dibujos | `js/dibujo-comida.js` | Ingredientes en cada estado, platos, recetas y utensilios dibujados por código (gráficos provisionales, fáciles de cambiar por sprites). Lo que más se repite (alimentos y platos) se dibuja una vez en un lienzo aparte a la escala de la pantalla y luego se copia (caché de 120 dibujos). |
 | Mouse/Touch Input Adapter + Drag and Drop | `js/entrada.js` | Pointer Events → operaciones semánticas. Un gesto por `pointerId` (sin variables globales del arrastre). |
 | Physical Tool Input Adapter | `js/utensilios-mesa.js` | Preparado para la fase 2: piezas físicas → las mismas operaciones. |
-| Audio Manager | `js/audio.js` | Efectos de cocina sobre el sintetizador **compartido** `public/lib/sonido.js` (`MesaSonido`, también lo usa Tiny Rescue). |
+| Audio Manager | `js/audio.js` | Efectos de cocina sobre el sintetizador **compartido** `public/lib/sonido.js` (`MesaSonido`, también lo usa Tiny Rescue): una musiquilla distinta en cada nivel (escala y tempo), más rápida en la hora punta, y un arpegio propio para cada receta servida. |
+| Asset Manager | `js/sprites.js` | Carga las imágenes de `assets/` que estén en `assets/manifest.json`; si una no está, se usa su dibujo por código. |
 | Efectos | `js/efectos.js` | Sucesos de la lógica → sonidos, partículas y animaciones. |
 | Interfaz | `js/ui.js` | Barra de arriba, pausa, fin del servicio y selector de niveles (con `mesa.alTocar`). |
-| Arranque | `js/juego.js` | Une los módulos, escala el escenario a la pantalla, lo gira 180° y lleva el bucle a paso fijo (1/60 s). |
+| Arranque | `js/juego.js` | Une los módulos, escala el escenario a la pantalla, lo gira 180° y lleva el bucle a paso fijo (1/60 s). Con **calidad adaptativa**: si los fotogramas tardan, prueba a dibujar a menos resolución, y si no mejora lo deshace (en 4K lo lento suele ser componer la página, no el juego). |
 
 ### Operaciones semánticas
 
@@ -86,11 +97,11 @@ Toda la entrada termina en estas operaciones de `TCCocina`; `quien` identifica c
 
 | Operación | Equivale a | Qué hace |
 |---|---|---|
-| `coger(quien, origen)` | pickIngredient / collectFood | Coge un ingrediente de la despensa, lo que hay en una estación o un plato. Lo que se coge no sale de su sitio hasta que se suelta en un destino válido; un mismo alimento no lo pueden coger dos manos. |
+| `coger(quien, origen)` | pickIngredient / collectFood | Coge un ingrediente de la despensa, lo que hay en una estación, un plato o lo montado en el horno (solo para tirarlo). Lo que se coge no sale de su sitio hasta que se suelta en un destino válido; un mismo alimento no lo pueden coger dos manos. |
 | `puedeSoltar(quien, destino)` | moveIngredient | ¿Se puede soltar ahí? (para resaltar destinos mientras se arrastra) |
 | `soltar(quien, destino)` | dropIngredient / serveDish | Suelta en una estación, un plato, la papelera o una mesa. Si no vale, vuelve a su sitio. |
 | `cancelar(quien)` | | Lo que se llevaba vuelve a su sitio. |
-| `tocar(est, i)` | activateStation | Cortar, saltear, voltear, fregar. |
+| `tocar(est, i)` | activateStation | Cortar, saltear, voltear, fregar, meter la pizza en el horno. |
 | `empezarAccion` / `terminarAccion` | startAction / finishAction | Mantener: batir, remover, fregar, sazonar. Varias manos a la vez suman. |
 | `utensilio(quien, u, est, i)` | applyTool | Un utensilio sobre su estación: un toque, o empieza su acción. |
 | `actualizar(dt)` | updateAction | Avanza lo que se mantiene y las cocciones (lo llama la partida a paso fijo). |
@@ -109,11 +120,23 @@ Toda la entrada termina en estas operaciones de `TCCocina`; `quien` identifica c
 - un utensilio de **mantener** (batidor, cuchara, esponja, molinillo) apoyado y moviéndose sobre su estación → `empezarAccion` … `terminarAccion`;
 - uno de **toques** (cuchillo, espátula) → un toque cada 60 px de recorrido sobre su estación.
 
-La pantalla capacitiva no sabe qué utensilio es cada pieza: lo dice `MAPA` (tipo de pieza del catálogo → utensilio). Si una pieza no está en el mapa, vale el utensilio **elegido** en la barra (identificación asistida). Si la pantalla pierde la pieza un momento, la acción sigue 1,2 s, y si vuelve a aparecer cerca, continúa. Las coordenadas del escenario son fijas (1920 × 1080) aunque la pantalla cambie de tamaño o se gire.
+La pantalla capacitiva no sabe qué utensilio es cada pieza: lo dice `MAPA` (tipo de pieza del catálogo → utensilio: ficha roja = cuchillo, amarilla = batidor, azul = cuchara, verde = esponja). Si una pieza no está en el mapa, vale el utensilio **elegido** en la barra (identificación asistida). Si la pantalla pierde la pieza un momento, la acción sigue 1,2 s, y si vuelve a aparecer cerca, continúa. Las coordenadas del escenario son fijas (1920 × 1080) aunque la pantalla cambie de tamaño o se gire.
+
+**Patas y dedos.** Las patas de una pieza también llegan como Pointer Events, y la entrada las tomaría por dedos. Al reconocerse una pieza, los gestos recién empezados bajo ella se cancelan (eran sus patas). Si debajo hay dedos que ya se estaban usando (moviéndose o desde hace más de 0,4 s), la «pieza» son en realidad tres dedos que han coincidido con su forma, y se ignora.
+
+**Probarlo sin piezas:** abre el juego con `?sim=1` (o pulsa F2) y arrastra una ficha del simulador a su estación: la ficha roja a la tabla (y muévela para cortar) o la amarilla al bol.
 
 ### Por qué no TypeScript ni Phaser
 
 El proyecto es JavaScript sin compilar, sin dependencias y sin CDN, y los otros dos juegos (Paper Ball y Tiny Rescue) usan Canvas 2D con módulos UMD probados en Node. Tiny Chefs sigue ese mismo stack: no necesita un motor de físicas (todo son zonas, arrastrar y soltar, temporizadores y estados), así que añadir Phaser y un paso de compilación solo para este juego rompería la coherencia con los demás y la regla de «todo local, sin compilar». Para reutilizar lo común se han sacado a `public/lib/` el gestor de niveles y el sintetizador, que ahora comparten Tiny Rescue y Tiny Chefs. Del resto se reutiliza el **diseño**, no el código: el arrastre de Tiny Rescue (`TRArrastre`) está atado a su gestor de piezas (colocar, mover y girar piezas en un mundo con rejilla), así que `TCEntrada` sigue el mismo patrón (un gesto por `pointerId`, la entrada traducida a operaciones, sucesos para los efectos) con las operaciones de la cocina. Igual con el adaptador de piezas físicas, el bucle a paso fijo, la vista girada y la interfaz con `mesa.alTocar`.
+
+## Editor de niveles
+
+Desde el selector de niveles (la última tarjeta) o con `?modo=editor`. Un nivel de Tiny Chefs no se dibuja: se elige qué recetas se piden y cómo es el servicio, y la cocina de detrás enseña al momento qué estaciones e ingredientes abre (las recetas deciden la despensa y las estaciones, también las de sus extras).
+
+- **Recetas** que se piden (al menos una), **mesas** (3 o 4), **platos por mesa** (1 o 2), **tiempo** (sin reloj, hasta servir unos platos, o de 2 a 5 minutos), **paciencia**, ritmo de **llegadas**, **platos limpios** y opciones: la comida se quema, se van si esperan mucho, hay que fregar, hora punta y mano que guía.
+- **Calcular estrellas:** un cocinero de prueba juega el nivel (tarda menos de un segundo) y propone los puntos: ★ el 30 %, ★★ el 60 % y ★★★ lo que saca él (para dos jugadores; uno solo llega a ★★★ con el 75 %). Cambiar algo borra las estrellas.
+- **Probar** juega el nivel tal cual (**Editar el nivel** vuelve al panel), **Guardar** lo deja en «Mis niveles» (en este navegador, `tinychefs.mios`), **Exportar** descarga el JSON para copiarlo en `js/niveles.js`, y la lista de abajo abre o borra los guardados.
 
 ## Pruebas
 
@@ -124,10 +147,14 @@ El proyecto es JavaScript sin compilar, sin dependencias y sin CDN, y los otros 
 - platos: qué se puede poner, la receta con sus extras, servir, comer, platos sucios, fregar, la papelera, el molinillo;
 - varias manos: nada se coge dos veces ni se duplica;
 - comensales: llegan, piden, se les acaba la paciencia (o no, en el modo libre), y siempre los mismos con la misma semilla;
-- partida: reloj, pausa, estrellas, el primer nivel que acaba al servir 4 platos;
-- **cocineros de prueba**: juegan cada nivel solo con las operaciones semánticas (arrastrar 1,1 s, tocar 0,25 s, mantener, esperar a que se cueza). Uno solo saca al menos ★★ en cada nivel y dos a la vez, ★★★. `INFORME=1 node test/tinychefs.js` enseña sus puntos.
+- partida: reloj, pausa, estrellas (según cuántos cocinan), la cocina ampliada con 3 o 4 jugadores, la racha, la hora punta, el primer nivel que acaba al servir 4 platos;
+- **cocineros de prueba**: juegan cada nivel solo con las operaciones semánticas (arrastrar 1,1 s, tocar 0,25 s, mantener, esperar a que se cueza). Uno solo saca ★★★ con los umbrales de un jugador, dos a la vez con los de dos, y tres en la cocina ampliada también.
+- el editor: lo que deciden las recetas, límites y opciones, y que las estrellas propuestas son alcanzables. `INFORME=1 node test/tinychefs.js` enseña sus puntos.
+- el horno: extras durante la espera, el toque que lo mete ya y tirar a la papelera una pizza a medio montar.
 
-En el navegador (Playwright) se han probado con el ratón las cinco recetas y todos los gestos (utensilios, mantener, voltear, montaje, fregadero, papelera, quemado), el nivel 1 completo, dos dedos a la vez con eventos táctiles reales, el selector, la cocina libre, la pausa, la vista girada y pantallas de 1920 × 1080, 1600 × 900 y 1366 × 768, a 60 fps y sin errores en la consola.
+**En el navegador:** `npm run e2e` (`test/e2e/tinychefs.js`, con Chromium y Playwright, que no viene con el proyecto: `npm i --no-save playwright && npx playwright install chromium`, o `PLAYWRIGHT=/ruta/a/playwright`). Diez pruebas: el nivel 1 entero con el ratón desde el menú, las cinco recetas con todos los gestos, lo quemado, dos dedos a la vez con eventos táctiles reales, las ayudas, jugadores y dos lados, los utensilios físicos con el simulador, racha, hora punta e imágenes, el editor de principio a fin y 60 fps en 1920 × 1080; y en todas, que no haya errores en la consola.
+
+Además, a mano con Playwright, se han probado con el ratón las cinco recetas y todos los gestos (utensilios, mantener, voltear, montaje, fregadero, papelera, quemado), el nivel 1 completo, dos dedos a la vez con eventos táctiles reales, el selector, la cocina libre, la pausa, la vista girada, la cocina ampliada, el modo de dos lados, los utensilios físicos con el simulador (cuchillo y batidor), la hora punta, la racha, la reacción a un plato equivocado, las imágenes que sustituyen al dibujo y pantallas de 1920 × 1080, 1600 × 900 y 1366 × 768, a 60 fps y sin errores en la consola.
 
 ## Añadir…
 
@@ -137,17 +164,17 @@ En el navegador (Playwright) se han probado con el ratón las cinco recetas y to
 
 **Una estación:** su definición en `config.js` (`accion`, tiempos, huecos) y su sitio en `zonas.estaciones`; su dibujo fijo (`_e_<id>` en `escena.js`) y lo que cambia (en `_dinamico`). Las transformaciones que la usan, en `recetas.js`.
 
-**Un nivel:** un objeto más en `niveles.js` (ver los campos al principio del fichero). `npm test` comprueba que tiene todo lo que hacen falta sus recetas y juega el nivel con los cocineros de prueba: ajusta `estrellas` con lo que diga `INFORME=1 node test/tinychefs.js`.
+**Un nivel:** lo más fácil es hacerlo con el [editor](#editor-de-niveles) y exportarlo. A mano, un objeto más en `niveles.js` (ver los campos al principio del fichero). `npm test` comprueba que tiene todo lo que hacen falta sus recetas y juega el nivel con los cocineros de prueba: ajusta `estrellas` con lo que diga `INFORME=1 node test/tinychefs.js`.
 
 ## Gráficos
 
-Ahora todo se dibuja por código, con un estilo de cocina de juguete en 2.5D (vista cenital, bloques con frente, sombras suaves). Para sustituirlos por imágenes generadas hay un inventario con rutas, tamaños, variantes y un prompt para cada recurso: [`ASSETS.md`](ASSETS.md).
+Ahora todo se dibuja por código, con un estilo de cocina de juguete en 2.5D (vista cenital, bloques con frente, sombras suaves). Para sustituirlos por imágenes generadas hay un inventario con rutas, tamaños, variantes y un prompt para cada recurso: [`ASSETS.md`](ASSETS.md). El juego ya las carga: basta con dejar la imagen en `assets/` y añadir su ruta a `assets/manifest.json` (ingredientes, platos terminados y utensilios; lo que no tenga imagen se sigue dibujando).
 
 ## Propuestas pendientes
 
-- Probarlo en la pantalla de 24" con varios jugadores: tamaños, tiempos de cada estación y paciencia de los comensales.
-- Gráficos generados con el inventario de `ASSETS.md` (con el dibujo por código como respaldo).
+- Probarlo en la pantalla de 24" con varios jugadores: tamaños, tiempos de cada estación, paciencia de los comensales y si la cocina ampliada y el modo de dos lados bastan para jugar alrededor de la mesa (si no, una disposición «dos orillas», con la despensa y el comedor en lados opuestos).
+- Generar las imágenes del inventario de `ASSETS.md` (el juego ya las carga) y, después, las de estaciones, muebles y comensales, que aún no tienen sitio en el cargador.
 - Fabricar los utensilios físicos y completar su `MAPA`.
 - Más recetas (sopa, tortitas, bocadillos) y más estaciones (freidora, batidora).
-- Zonas por jugador alrededor de la mesa: un cuadro de pedidos repetido hacia cada lado.
+- Medir los fps en la pantalla de la mesa (en 4K, el navegador de pruebas sin gráfica llega a unos 48 fps; con gráfica debería ir a 60).
 - Música propia por nivel y voces de los comensales.

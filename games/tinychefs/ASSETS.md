@@ -8,6 +8,7 @@ Ahora todo se dibuja por código (`js/dibujo-comida.js` y `js/escena.js`). Este 
 - Vista **cenital casi ortográfica** (cámara a unos 70° del suelo, como una cocina de juguete vista desde arriba), luz suave desde arriba a la izquierda y la sombra en una capa aparte o muy suave.
 - Un estado = un fichero (`tomate-crudo.png`, `tomate-cortado.png`…). Los objetos van centrados en su lienzo, con el mismo tamaño de referencia en cada familia.
 - Sin texto en las imágenes (los textos los pone la interfaz).
+- **Para usar una imagen:** déjala en `assets/` con su ruta y añade esa ruta a `assets/manifest.json` (por ejemplo `["ingredients/raw/tomate.png", "dishes/pizza.png"]`). `js/sprites.js` solo pide las que están en la lista y, si una no está, se sigue dibujando por código. Ahora el cargador usa ingredientes (crudos y preparados), platos terminados y utensilios; el resto del inventario (estaciones, muebles, comensales, fondos, efectos) es para más adelante.
 
 **Estilo común** (va delante de cada prompt):
 

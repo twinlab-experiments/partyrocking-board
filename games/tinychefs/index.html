@@ -10,15 +10,17 @@
 <body>
 <!-- El escenario mide 1920 × 1080 y se escala (y se gira 180°) entero: lienzo e interfaz juntos -->
 <div id="escenario">
+<canvas id="fondo"></canvas>
 <canvas id="lienzo"></canvas>
 
 <!-- Barra de arriba: nombre, nivel, estrellas y puntos, reloj y botones -->
 <div class="pastilla logo"><span id="logo-gorro" class="ico"></span>Tiny Chefs<span id="logo-hoja" class="ico"></span></div>
-<div class="pastilla" id="nivel">Nivel 1</div>
+<div class="pastilla" id="nivel"><span id="nivel-texto">Nivel 1</span><span class="jugadores-hud" id="jugadores-hud"></span></div>
 <div class="pastilla oscura marcador"><span class="estrellas" id="estrellas"></span><span id="puntos">0</span></div>
 <div class="pastilla oscura reloj" id="reloj"><span class="ico" id="reloj-icono"></span><span id="reloj-texto">00:00</span></div>
 <div class="botones">
   <div class="redondo" id="b-niveles" title="Niveles"></div>
+  <div class="redondo" id="b-lados" title="Dos lados: marcador y textos para los dos lados de la mesa (L)"></div>
   <div class="redondo" id="b-girar" title="Girar para el otro lado de la mesa (G)"></div>
   <div class="redondo" id="b-sonido" title="Sonido (M)"></div>
   <div class="redondo" id="b-pausa" title="Pausa (espacio)"></div>
@@ -26,25 +28,30 @@
 </div>
 
 <div id="pista"></div>
+<!-- Modo de dos lados: el marcador para el lado de abajo y el mensaje para el de arriba -->
+<div class="pastilla oscura marcador-b" id="marcador-b"><span class="estrellas" id="estrellas-b"></span><span id="puntos-b">0</span><span class="ico" id="reloj-icono-b"></span><span id="reloj-texto-b"></span></div>
+<div id="pista-b"></div>
 
 <div id="pausa" class="capa"><div class="tarjeta"><h1>Pausa</h1><div class="redondo enorme verde" id="b-seguir" title="Seguir"></div></div></div>
 
 <div id="fin" class="capa">
   <div class="tarjeta">
-    <h1 id="fin-titulo">¡Buen servicio!</h1>
+    <h1 class="fin-titulo" id="fin-titulo">¡Buen servicio!</h1>
     <div class="estrellas-fin" id="fin-estrellas"></div>
     <div class="texto" id="fin-texto"></div>
     <div class="fila">
-      <div class="redondo grande lila" id="b-fin-niveles" title="Niveles"></div>
-      <div class="redondo grande naranja" id="b-otra" title="Otra vez"></div>
-      <div class="redondo grande verde" id="b-siguiente" title="Siguiente nivel"></div>
+      <div class="redondo grande lila" id="b-fin-niveles" data-b="niveles" title="Niveles"></div>
+      <div class="redondo grande naranja" id="b-otra" data-b="otra" title="Otra vez"></div>
+      <div class="redondo grande verde" id="b-siguiente" data-b="siguiente" title="Siguiente nivel"></div>
     </div>
   </div>
 </div>
 
 <div id="selector" class="capa">
   <div class="panel">
-    <div class="cabecera"><h1>Niveles</h1><div class="redondo" id="b-cerrar" title="Cerrar"></div></div>
+    <div class="cabecera"><h1>Niveles</h1>
+      <div class="jugadores" id="jugadores"><span class="ico" id="jugadores-ico"></span><div data-n="1">1</div><div data-n="2">2</div><div data-n="3">3</div><div data-n="4">4</div></div>
+      <div class="redondo" id="b-cerrar" title="Cerrar"></div></div>
     <div class="rejilla" id="rejilla"></div>
   </div>
 </div>
@@ -63,14 +70,22 @@
 <script src="js/comensales.js"></script>
 <script src="js/partida.js"></script>
 <script src="js/niveles.js"></script>
+<script src="js/cocinero.js"></script>
+<script src="js/editor-nivel.js"></script>
 <!-- Navegador -->
+<script src="js/sprites.js"></script>
 <script src="js/dibujo-comida.js"></script>
 <script src="js/escena.js"></script>
+<script src="js/escena-fondo.js"></script>
+<script src="js/escena-cocina.js"></script>
+<script src="js/escena-comedor.js"></script>
 <script src="js/entrada.js"></script>
 <script src="js/utensilios-mesa.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/efectos.js"></script>
 <script src="js/ui.js"></script>
+<!-- Editor de niveles (?modo=editor) -->
+<script src="js/editor.js"></script>
 <script src="js/juego.js"></script>
 </body>
 </html>
