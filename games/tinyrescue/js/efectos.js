@@ -22,7 +22,7 @@
         if (p) escena.golpes.set(p.id, performance.now() / 1000);
         escena.polvo(k.x, k.y, "#ffffff", 5, 0.5);
       }
-      else if (suceso === "aterrizar") { sonido.aterrizar(); escena.polvo(k.x, k.y, "#f3e6d8", 5, 0.6); }
+      else if (suceso === "aterrizar") { sonido.aterrizar(); escena.polvo(k.x, k.y, "#f3e6d8", 5, 0.6); escena.aterrizaje(k.x, k.y); }
       else if (suceso === "rebote") { sonido.rebote(); escena.chispas(k.x, k.y - 10, 4); }
       else if (suceso === "giro") sonido.giro();
       else if (suceso === "subir") sonido.subir();
@@ -31,7 +31,7 @@
       else if (suceso === "globo") sonido.globo();
       else if (suceso === "pop") { sonido.pop(); escena.chispas(k.x, k.y - 100, 6); escena.polvo(k.x, k.y - 104, k.color, 8, 0.8); }
       else if (suceso === "charco") { sonido.charco(); escena.polvo(k.x + k.dir * 16, k.y - 4, "#a9dcfa", 4, 0.4); }
-      else if (suceso === "meta") { sonido.meta(); escena.chispas(k.x, k.y - 30, 10); }
+      else if (suceso === "meta") { sonido.meta(); escena.llegada(k.x, k.y, k.color); }
       else if (suceso === "chapuzon") { sonido.chapuzon(); escena.salpicar(k.x, mundo.nivel.agua); }
       else if (suceso === "perdido") sonido.perdido();
     });

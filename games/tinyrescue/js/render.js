@@ -30,6 +30,9 @@
     noche: { cielo: ["#1d2550", "#3b3f7a", "#6b5a9a"], lejos: "#4a4a86", medio: "#3f6a6a", roca: ["#7b6a9c", "#6a5a8a", "#8e7cb0"], cesped: ["#6fb05a", "#5a9a4a", "#8cc870"], agua: ["#3d5f9a", "#2a4478"], estrellas: true, luna: true },
   };
 
+  // (los colores de cada pareja de portales: los mismos que dibuja render-piezas.js)
+  const COLORES_PORTAL = [["#8b5cf6", "#22d3ee"], ["#f97316", "#facc15"], ["#ec4899", "#4ade80"]];
+
   class Escena {
     // area(): {x, y, w, h} en px CSS, dentro del lienzo: el trozo para el escenario
     constructor(canvas, juego, area) {
@@ -38,7 +41,14 @@
       this.juego = juego;                  // {partida, mundo, piezas, config?}
       this.C = juego.config || C;
       this.area = area;
-      this.particulas = [];
+      this.particulas = [];                // (sin el módulo común de efectos: las partículas de siempre)
+      // Efectos (polvo, estrellitas, confeti, purpurina, chispas de los portales…): el módulo común
+      // public/lib/efectos.js. Con efectos «nada», las nubes tampoco se mueven.
+      const ME = raiz.MesaEfectos;
+      this.ef = ME ? new ME({ max: 700 }) : null;
+      this.vivo = !!ME && ME.nivelGuardado() !== "nada";
+      this.cielo = null;                   // el cielo aparte, debajo de las nubes que pasan
+      this.nubes = [];
       this.fantasmas = [];                 // previsualizaciones del arrastre: {pieza, valida}
       this.golpes = new Map();             // id de pieza → instante en que se usó (animación)
       this.redimensionar();
@@ -82,7 +92,7 @@
     }
     _mundo(ctx) { ctx.setTransform(this.k, 0, 0, this.k, this.ox * this.dpr, this.oy * this.dpr); }
 
-    nivelCargado() { this.fondo = null; this.particulas = []; }
+    nivelCargado() { this.fondo = null; this.particulas = []; if (this.ef) this.ef.vaciar(); }
 
     // ---------------------------------------------------------------- fondo estático
 
@@ -90,7 +100,7 @@
       const nivel = this.juego.partida.nivel;
       const P = PAISAJES[nivel.paisaje] || PAISAJES.pradera;
       const W = this.canvas.width, H = this.canvas.height;
-      const f = lienzo(W, H), g = f.getContext("2d");
+      let f = lienzo(W, H), g = f.getContext("2d");
       const { ancho: AW, alto: AH } = this.C.mundo;
       const r = azar(nivel.id.length * 977 + 13);
       // El paisaje está pensado para un mundo de 1000 de alto; en uno más bajo (la carrera),
@@ -125,7 +135,15 @@
       }
       // montañas lejanas (facetadas)
       this._montanas(g, P.lejos, 520 * v, 260 * v, r, P.nieve, ext);
-      for (let i = 0; i < 5; i++) this._nube(g, -100 + i * 400 + r() * 150, (140 + r() * 160) * v, (0.7 + r() * 0.6) * Math.sqrt(v), P.estrellas ? 0.25 : 0.9);
+      const nubes = [];
+      for (let i = 0; i < 5; i++) nubes.push([-100 + i * 400 + r() * 150, (140 + r() * 160) * v, (0.7 + r() * 0.6) * Math.sqrt(v), P.estrellas ? 0.25 : 0.9]);
+      if (this.vivo) {
+        // Las nubes pasan despacio: el cielo queda aparte, debajo; cada nube se pinta una vez en su
+        // recorte y se mueve en cada fotograma; lo demás del paisaje va en otra capa, encima.
+        this.cielo = f;
+        this.nubes = nubes.map((n) => this._recorteNube(...n));
+        f = lienzo(W, H); g = f.getContext("2d"); this._mundo(g);
+      } else { this.cielo = null; this.nubes = []; for (const n of nubes) this._nube(g, ...n); }
       if (P.isla) this._isla(g, 980, 300 * v, r);
       g.globalAlpha = 0.75; this._colinas(g, P.medio, 800 * v, r, ext); g.globalAlpha = 1;
 
@@ -167,6 +185,24 @@
       g.lineTo(ancho + ext, base + 400); g.closePath(); g.fill();
       g.fillStyle = "rgba(255,255,255,0.12)";
       for (let i = 0; i < 9; i++) { const x = -100 + i * 220 + r() * 60; g.beginPath(); g.arc(x, base - 20 + r() * 30, 26 + r() * 16, 0, Math.PI * 2); g.fill(); }
+    }
+
+    _recorteNube(x, y, s, alfa) {
+      const k = this.k, x0 = -160 * s, y0 = -100 * s, w = 320 * s, h = 200 * s;
+      const c = lienzo(Math.ceil(w * k), Math.ceil(h * k)), g = c.getContext("2d");
+      g.setTransform(k, 0, 0, k, -(x + x0) * k, -(y + y0) * k);
+      this._nube(g, x, y, s, alfa);
+      return { c, x, y, x0, y0, w, h, vel: 5 + 6 * s };
+    }
+
+    // Las nubes van hacia la derecha, cada una a su paso (las grandes, más deprisa: están más cerca),
+    // y al salir por un lado vuelven a entrar por el otro.
+    _nubesQuePasan(ctx, t) {
+      const { ancho } = this.C.mundo, vuelta = ancho + 900;
+      for (const n of this.nubes) {
+        const x = ((n.x + 450 + t * n.vel) % vuelta + vuelta) % vuelta - 450;
+        ctx.drawImage(n.c, x + n.x0, n.y + n.y0, n.w, n.h);
+      }
     }
 
     _nube(g, x, y, s, alfa) {
@@ -644,32 +680,51 @@
     // ---------------------------------------------------------------- partículas
 
     polvo(x, y, color = "#ffffff", n = 8, fuerza = 1) {
+      if (this.ef) { this.ef.lanzar("polvo", x, y, { color, n, fuerza }); return; }
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2, v = (30 + Math.random() * 80) * fuerza;
         this.particulas.push({ tipo: "polvo", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, vida: 0, max: 0.5 + Math.random() * 0.3, tam: 3 + Math.random() * 4, color });
       }
     }
     chispas(x, y, n = 10) {
+      if (this.ef) { this.ef.lanzar("estrellitas", x, y, { n, colores: ["#ffd34d", "#ffffff"] }); return; }
       for (let i = 0; i < n; i++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = 120 + Math.random() * 180;
         this.particulas.push({ tipo: "estrella", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0, max: 0.9 + Math.random() * 0.4, tam: 5 + Math.random() * 5, color: Math.random() < 0.5 ? "#ffd34d" : "#ffffff" });
       }
     }
+    // Fiesta (todos rescatados): confeti de colores, purpurina y un destello.
     confeti(x, y, n = 70) {
       const cs = ["#ff9aa2", "#ffcf8a", "#fff3a0", "#b5ead7", "#9fd3f7", "#c7b8f5", "#ffd34d"];
+      if (this.ef) {
+        this.ef.lanzar("confeti", x, y, { n, colores: cs, fuerza: 0.9 });
+        this.ef.lanzar("purpurina", x, y, { n: Math.round(n * 0.7), fuerza: 0.9 });
+        this.ef.lanzar("destello", x, y + 40, { tam: 44 });
+        return;
+      }
       for (let i = 0; i < n; i++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 300 + Math.random() * 500;
         this.particulas.push({ tipo: Math.random() < 0.3 ? "estrella" : "confeti", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0, max: 1.6 + Math.random(), tam: 7 + Math.random() * 7, color: cs[i % cs.length], ang: Math.random() * 6, va: (Math.random() - 0.5) * 10 });
       }
     }
     salpicar(x, y) {
+      if (this.ef) { this.ef.lanzar("gotas", x, y, { n: 14, color: "#e6f6ff", abre: 0.8 }); this.ef.lanzar("onda", x, y, { color: "#ffffff", hasta: 50, aplana: 0.3, alfa: 0.6 }); return; }
       for (let i = 0; i < 12; i++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6, v = 120 + Math.random() * 160;
         this.particulas.push({ tipo: "gota", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0, max: 0.7, tam: 3 + Math.random() * 3, color: "#e6f6ff" });
       }
     }
 
+    llegada(x, y, color) {
+      if (!this.ef) return this.chispas(x, y - 30, 10);
+      this.ef.lanzar("destello", x, y - 40, { tam: 36 });
+      this.ef.lanzar("estrellitas", x, y - 30, { n: 8, colores: ["#ffd34d", "#ffffff", color || "#ffffff"] });
+      this.ef.lanzar("confeti", x, y - 40, { n: 14, fuerza: 0.5 });
+    }
+    aterrizaje(x, y) { if (this.ef) this.ef.lanzar("onda", x, y, { color: "#ffffff", tam: 8, hasta: 40, aplana: 0.3, alfa: 0.55, grosor: 5 }); }
+
     _particulas(ctx, dt) {
+      if (this.ef) { this.ef.dibujar(ctx); return; }
       this.particulas = this.particulas.filter((p) => (p.vida += dt) < p.max);
       for (const p of this.particulas) {
         const u = p.vida / p.max;
@@ -696,8 +751,14 @@
       if (nSprites !== this._nSprites) { this._nSprites = nSprites; this.fondo = null; }
       if (!this.fondo) this._pintarFondo();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (this.cielo) {                    // el cielo, las nubes que pasan y el resto del paisaje
+        ctx.drawImage(this.cielo, 0, 0);
+        this._mundo(ctx); this._nubesQuePasan(ctx, t);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
       ctx.drawImage(this.fondo, 0, 0);
       this._mundo(ctx);
+      if (this.ef) this.ef.actualizar(dt);
 
       // estrella sobre cada meta
       for (const m of TRMundo.metas(partida.nivel)) {
@@ -717,6 +778,7 @@
       for (const p of piezas.piezas) {
         if (arrastradas.has(p.id)) continue;
         const op = p.tipo === "portal" ? { portal: Math.floor(nPortal++ / 2) } : {};
+        if (p.tipo === "portal" && this.ef) this.ef.seguir("portal" + p.id, "chispas", p.x, p.y - 40, { colores: COLORES_PORTAL[op.portal % 3], ritmo: 5, escala: 0.6, fuerza: 0.5, brillo: true });
         p._golpe = this.golpes.get(p.id);
         DP.dibujar(ctx, p, t, op);
       }

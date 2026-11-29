@@ -88,7 +88,7 @@
 
   let ultimoLocal = null;
   partida.on("nivel", ({ nivel }) => {
-    escena.ajustarHuecos(); entrada.cancelarTodo(); escena.particulas = []; escena.textos = []; ui.nivel();
+    escena.ajustarHuecos(); entrada.cancelarTodo(); escena.limpiarEfectos(); escena.textos = []; ui.nivel();
     // al llegar a otro local, su cartel: «🍔 Hamburguesería»
     const L = raiz.TCLocales, id = L && L.de(nivel);
     if (L && id !== ultimoLocal && !enEditor) { const l = L.LOCALES[id]; escena.anunciar(`${l.icono} ${l.nombre}`, (l.tema && l.tema.acento) || "#3f9a4a"); }
@@ -96,7 +96,12 @@
   });
   partida.on("estado", ({ estado }) => { ui.botones(); if (estado !== "terminado") ui.ocultarFin(); if (estado !== "jugando") entrada.cancelarTodo(); });
   partida.on("fin", (r) => {
-    if (r.ok) { sonido.victoria(); for (const [x, y] of C.zonas.mesas) escena.confeti(x, y - 60, 20 + r.estrellas * 15); }
+    if (r.ok) {
+      sonido.victoria();
+      for (const [x, y] of C.zonas.mesas) { escena.confeti(x, y - 60, 20 + r.estrellas * 15); escena.efecto("purpurina", x, y - 60, { n: 15 * r.estrellas, fuerza: 0.8 }); }
+      // con ★★★, además, purpurina sobre la cocina
+      if (r.estrellas >= 3) for (let k = 0; k < 3; k++) escena.efecto("purpurina", 520 + k * 320, 560, { n: 70, fuerza: 1.1 });
+    }
     else sonido.casi();
     setTimeout(() => { if (partida.estado === "terminado") ui.mostrarFin(r); }, 1100);
   });

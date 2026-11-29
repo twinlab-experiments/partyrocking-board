@@ -26,10 +26,17 @@
       if (est === "horno") { escena.vapor(p.x, p.y - 30, 3); sonido.horno(); }
     });
     cocina.on("voltear", ({ est, i }) => { sonido.aviso(); });
-    cocina.on("volteado", ({ est, i }) => { sonido.voltear(); escena.golpe(est + i, "voltear"); const p = hueco(est, i); escena.chispas(p.x, p.y, 6, "#ffcf8a"); });
+    cocina.on("volteado", ({ est, i }) => {
+      sonido.voltear(); escena.golpe(est + i, "voltear"); const p = hueco(est, i); escena.chispas(p.x, p.y, 6, "#ffcf8a");
+      if (est === "parrilla" || est === "brasa") { escena.efecto("llamarada", p.x, p.y + 20, { escala: 0.7, n: 10 }); escena.efecto("ascuas", p.x, p.y, { n: 8, ancho: 70 }); }
+    });
     cocina.on("salteado", ({ est, i }) => { sonido.saltear(); escena.golpe(est, "saltear"); const p = hueco(est, i); escena.trozos(p.x, p.y - 20, "#ffd27a", 3); });
     cocina.on("aviso", () => sonido.aviso());
-    cocina.on("quemado", ({ est, i }) => { sonido.quemado(); const p = hueco(est, i); for (let k = 0; k < 6; k++) escena.particula({ tipo: "humo", x: p.x + (Math.random() - 0.5) * 60, y: p.y - 10, vx: (Math.random() - 0.5) * 30, vy: -70, color: "rgba(60,60,60,0.6)", tam: 18, vida: 2 }); });
+    cocina.on("quemado", ({ est, i }) => {
+      const q = hueco(est, i);
+      escena.efecto("llamarada", q.x, q.y + 10, { escala: 0.8 });
+      escena.efecto("humo", q.x, q.y - 20, { n: 8, color: "#3c3c3c", ancho: 70, escala: 1.2 });
+      sonido.quemado(); const p = q; if (!escena.ef) for (let k = 0; k < 6; k++) escena.particula({ tipo: "humo", x: p.x + (Math.random() - 0.5) * 60, y: p.y - 10, vx: (Math.random() - 0.5) * 30, vy: -70, color: "rgba(60,60,60,0.6)", tam: 18, vida: 2 }); });
     cocina.on("montaje", ({ est, completo, extra }) => { sonido.soltar(); const p = hueco(est); escena.chispas(p.x, p.y, completo || extra ? 14 : 5); if (extra) sonido.completo(); });
     cocina.on("alHorno", ({ est }) => { sonido.horno(); const p = hueco(est); escena.chispas(p.x, p.y - 30, 10, "#ffd27a"); escena.vapor(p.x, p.y - 40, 2); });
     cocina.on("plato", ({ i, receta }) => {
@@ -51,7 +58,8 @@
       const [x, y] = C.zonas.mesas[mesa];
       sonido.servido(receta);
       if (alPunto) escena.texto(x, y - 156, "¡Al punto!", "#e8a21e");
-      if (extraRacha) { escena.texto(x, y - 190, `¡Racha ×${racha}!`, "#b46ef0"); sonido.racha(racha); }
+      if (extraRacha) { escena.texto(x, y - 190, `¡Racha ×${racha}!`, "#b46ef0"); sonido.racha(racha); escena.efecto("purpurina", x, y - 60, { n: 50, fuerza: 0.7 }); }
+      if (alPunto) escena.efecto("destello", x, y - 120, { tam: 40 });
       escena.confeti(x, y - 40, 36);
       escena.corazones(x, y - 50, 3);
       escena.texto(x, y - 120, "+" + puntos);

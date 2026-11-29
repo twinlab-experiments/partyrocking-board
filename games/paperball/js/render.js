@@ -201,13 +201,15 @@
     ctx.restore();
   }
 
-  function estrellas(ctx, d) {
+  // (con s, los segundos: titilan, cada una a su ritmo)
+  function estrellas(ctx, d, s) {
     const r = azar(Math.round(d.x * 7 + d.y));
     ctx.save();
     for (let i = 0; i < (d.n || 20); i++) {
       const x = d.x + (r() - 0.5) * d.w, y = d.y + (r() - 0.5) * d.h;
-      ctx.globalAlpha = 0.5 + r() * 0.5;
-      const rr = 3 + r() * 6, color = r() < 0.3 ? "#ffd65a" : "#f3edd9";
+      const brillo = s === undefined ? 1 : 0.8 + 0.2 * Math.sin(s * (1.5 + (i % 5) * 0.4) + i * 1.7);
+      ctx.globalAlpha = (0.5 + r() * 0.5) * brillo;
+      const rr = (3 + r() * 6) * (s === undefined ? 1 : 0.75 + 0.35 * brillo), color = r() < 0.3 ? "#ffd65a" : "#f3edd9";
       if (!(SP() && SP().en(ctx, "decor/estrella.png", x, y, { color, escala: rr / 10 }))) estrella(ctx, x, y, rr, color);
     }
     ctx.restore();
@@ -236,6 +238,16 @@
     flecha: () => ["decor/flecha.png", 1],
   };
   const SP = () => raiz.PBSprites;
+  // Los decorados que se mueven (decorados vivos): el trozo del mundo que ocupa cada uno alrededor de
+  // su apoyo, con su sombra. Se pintan una vez en su propio recorte y se mueven en cada fotograma.
+  const VIVOS = {
+    sol: (d) => [-1.85 * d.r, -1.85 * d.r, 2.05 * d.r, 2.05 * d.r],
+    luna: (d) => [-1.15 * d.r, -1.15 * d.r, 1.3 * d.r, 1.3 * d.r],
+    engranaje: (d) => [-1.25 * d.r, -1.25 * d.r, 1.5 * d.r, 1.5 * d.r],
+    nube: (d) => [-125 * (d.s || 1), -90 * (d.s || 1), 135 * (d.s || 1), 88 * (d.s || 1)],
+    hierba: () => [-30, -42, 34, 10],
+    estrellas: null,          // (se dibujan una a una en cada fotograma: titilan)
+  };
 
   function decorado(ctx, d) {
     const s = DECORADOS_SPRITE[d.tipo] && SP();
@@ -344,7 +356,15 @@
       this.juego = juego;               // {fisica, partida, dibujo}
       this.C = op.config || C;
       this.vista = op.vista || null;
-      this.particulas = [];
+      this.particulas = [];              // (sin el módulo común de efectos: las partículas de siempre)
+      // Efectos (purpurina, confeti de papel, polvo, virutas de cera, estela de la bola…): el módulo
+      // común public/lib/efectos.js. Con efectos «nada», los decorados tampoco se mueven.
+      const ME = raiz.MesaEfectos;
+      this.ef = ME ? new ME({ max: 800 }) : null;
+      this.vivo = !!ME && ME.nivelGuardado() !== "nada";
+      this.vivos = [];                   // los decorados vivos del nivel (sus recortes)
+      this.escenario = null;             // el escenario aparte del papel (si hay decorados vivos detrás)
+      this._puntas = [];                 // dónde estaba la punta de cada trazo (virutas de cera)
       this.textos = [];
       this.fondo = null;
       this.redimensionar();
@@ -408,7 +428,39 @@
       return { x: Math.round(v.x * d), y: Math.round(v.y * d), w: Math.round(v.w * d), h: Math.round(v.h * d) };
     }
 
-    nivelCargado() { this.fondo = null; this.particulas = []; this.textos = []; }
+    // Al cambiar de nivel, la hoja de antes se pasa como la página de un cuaderno.
+    nivelCargado() {
+      const n = this.juego.partida.nivel, id = n && (n.id || n.nombre);
+      if (this._dibujado && this.vivo && id !== this._nivelId) this._pagina = { img: this._foto(), t0: performance.now() };
+      this._nivelId = id;
+      this.fondo = null; this.particulas = []; this.textos = []; this._puntas = [];
+      if (this.ef) this.ef.vaciar();
+    }
+    _foto() {
+      const R = this._rect(), c = lienzo(R.w, R.h);
+      c.getContext("2d").drawImage(this.canvas, R.x, R.y, R.w, R.h, 0, 0, R.w, R.h);
+      return c;
+    }
+    _pasarPagina(ctx) {
+      const pg = this._pagina;
+      if (!pg) return;
+      const u = (performance.now() - pg.t0) / 750;
+      if (u >= 1) { this._pagina = null; return; }
+      const R = this._rect(), e = u * u * (3 - 2 * u), borde = Math.round(R.w * (1 - e)), d = this.dpr;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (borde > 0) ctx.drawImage(pg.img, 0, 0, borde, R.h, R.x, R.y, borde, R.h);
+      // la sombra que deja la hoja al levantarse, sobre la nueva…
+      const sw = 70 * d;
+      let gr = ctx.createLinearGradient(R.x + borde, 0, R.x + borde + sw, 0);
+      gr.addColorStop(0, `rgba(60,45,30,${0.3 * (1 - u)})`); gr.addColorStop(1, "rgba(60,45,30,0)");
+      ctx.fillStyle = gr; ctx.fillRect(R.x + borde, R.y, sw, R.h);
+      // …y el doblez: el revés de la hoja, cada vez más estrecho
+      const dw = Math.min(borde, (150 * (1 - u) + 12) * d);
+      gr = ctx.createLinearGradient(R.x + borde - dw, 0, R.x + borde, 0);
+      gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.55, "rgba(252,248,238,0.96)"); gr.addColorStop(1, "rgba(212,200,178,1)");
+      ctx.fillStyle = gr; ctx.fillRect(R.x + borde - dw, R.y, dw, R.h);
+      ctx.restore();
+    }
 
     _transformarMundo(ctx) {
       const v = this.v, d = this.dpr;
@@ -465,7 +517,8 @@
       const e = capa.getContext("2d");
       e.beginPath(); e.rect(R.x, R.y, R.w, R.h); e.clip();
       this._transformarMundo(e);
-      for (const d of nivel.decoracion || []) if (d.tipo !== "hierba" && DECORADOS[d.tipo]) decorado(e, d);
+      const vivos = this.vivo ? (nivel.decoracion || []).filter((d) => d.tipo in VIVOS && DECORADOS[d.tipo]) : [];
+      for (const d of nivel.decoracion || []) if (d.tipo !== "hierba" && DECORADOS[d.tipo] && !vivos.includes(d)) decorado(e, d);
       (nivel.solidos || []).forEach((s, i) => {
         e.save();
         e.translate(7, 9);
@@ -478,10 +531,53 @@
         if (!carton) rayado(e, s.puntos, { color: mezclar(s.color || "#cfd8c0", "#3a2f25", 0.35), separacion: 13, alfa: 0.35, semilla: i + 1 });
         cera(e, s.puntos, { color: s.estilo === "nube" ? "#9bb3c9" : papel.tinta, ancho: 4, cerrado: true, semilla: i + 40 });
       });
-      for (const d of nivel.decoracion || []) if (d.tipo === "hierba") decorado(e, d);
+      for (const d of nivel.decoracion || []) if (d.tipo === "hierba" && !vivos.includes(d)) decorado(e, d);
       aplicarGrano(e, W, H, 0.22);
-      g.drawImage(capa, 0, 0);
+      this.vivos = vivos.map((d) => this._recorte(d));
+      // Con decorados vivos detrás, el escenario va aparte y se pone encima en cada fotograma.
+      this.escenario = vivos.some((d) => d.tipo !== "hierba") ? capa : null;
+      if (!this.escenario) g.drawImage(capa, 0, 0);
       this.fondo = fondo;
+    }
+
+    // Un decorado vivo pintado una vez en su recorte (a la resolución de la pantalla, con su grano).
+    _recorte(d) {
+      if (!VIVOS[d.tipo]) return { d };
+      const [x0, y0, x1, y1] = VIVOS[d.tipo](d), k = this.k, w = x1 - x0, h = y1 - y0;
+      const c = lienzo(Math.max(1, Math.ceil(w * k)), Math.max(1, Math.ceil(h * k))), g = c.getContext("2d");
+      g.setTransform(k, 0, 0, k, -(d.x + x0) * k, -(d.y + y0) * k);
+      decorado(g, d);
+      aplicarGrano(g, c.width, c.height, 0.22);
+      return { d, c, x0, y0, w, h, fase: (d.x * 0.013 + d.y * 0.007) % 6.283 };
+    }
+
+    // Los decorados vivos se mueven poco y despacio, para no distraer: el sol y la luna se mecen, la
+    // nube va y viene, el engranaje gira un poco, las estrellas titilan y la hierba se mece (y se
+    // aparta cuando pasa la bola). Detrás del escenario, o delante (la hierba).
+    _decoradosVivos(ctx, t, delante) {
+      const s = t / 1000, b = this.fisica.bola;
+      for (const v of this.vivos) {
+        const d = v.d;
+        if ((d.tipo === "hierba") !== delante) continue;
+        if (!v.c) { estrellas(ctx, d, s); continue; }
+        let dx = 0, dy = 0, rot = 0, esc = 1, sesgo = 0;
+        const f = v.fase;
+        if (d.tipo === "sol") { rot = Math.sin(s * 0.6 + f) * 0.05; esc = 1 + Math.sin(s * 1.3 + f) * 0.015; }
+        else if (d.tipo === "nube") { dx = Math.sin(s * 0.25 + f) * 14; dy = Math.sin(s * 0.5 + f) * 2; }
+        else if (d.tipo === "luna") { rot = Math.sin(s * 0.4 + f) * 0.04; dy = Math.sin(s * 0.8 + f) * 3; }
+        else if (d.tipo === "engranaje") rot = Math.sin(s * 1.1 + f) * 0.2;
+        else if (d.tipo === "hierba") {
+          const cerca = Math.max(0, 1 - Math.hypot(b.position.x - d.x, b.position.y - d.y + 20) / 90);
+          sesgo = Math.sin(s * 1.7 + f) * 0.07 + cerca * Math.max(-1, Math.min(1, b.velocity.x / 6)) * 0.35;
+        }
+        ctx.save();
+        ctx.translate(d.x + dx, d.y + dy);
+        if (rot) ctx.rotate(rot);
+        if (esc !== 1) ctx.scale(esc, esc);
+        if (sesgo) ctx.transform(1, 0, -sesgo, 1, 0, 0);
+        ctx.drawImage(v.c, v.x0, v.y0, v.w, v.h);
+        ctx.restore();
+      }
     }
 
     // ---------------------------------------------------------------- sprites
@@ -528,25 +624,57 @@
       return null;
     }
 
-    _ponerSprite(ctx, cuerpo, sp, escala = 1, dy = 0) {
+    // (def: {ang, s}, la bola se aplasta un momento en la dirección del golpe)
+    _ponerSprite(ctx, cuerpo, sp, escala = 1, dy = 0, def = null) {
       const p = cuerpo.position;
+      const aplastar = () => { if (def) { ctx.rotate(def.ang); ctx.scale(1 - def.s, 1 + def.s * 0.6); ctx.rotate(-def.ang); } };
       ctx.save();
       ctx.translate(p.x + 6, p.y + 8 + dy);
+      aplastar();
       ctx.rotate(cuerpo.angle);
       if (escala !== 1) ctx.scale(escala, escala);
       ctx.drawImage(sp.s, sp.x, sp.y, sp.w, sp.h);
       ctx.restore();
       ctx.save();
       ctx.translate(p.x, p.y + dy);
+      aplastar();
       ctx.rotate(cuerpo.angle);
       if (escala !== 1) ctx.scale(escala, escala);
       ctx.drawImage(sp.c, sp.x, sp.y, sp.w, sp.h);
       ctx.restore();
     }
 
+    // Un golpe de la bola: se aplasta un momento hacia donde ha chocado (y, si es fuerte, una onda).
+    golpe(x, y, v) {
+      const b = this.fisica.bola.position;
+      this.golpeBola = { t0: performance.now(), ang: Math.atan2(y - b.y, x - b.x), s: Math.min(0.2, v * 0.016) };
+      if (this.ef && v > 9) this.ef.lanzar("onda", x, y, { color: "#b9a58c", tam: 6, hasta: 34, alfa: 0.55, grosor: 4 });
+    }
+    _aplastar() {
+      const g = this.golpeBola;
+      if (!g || !this.vivo) return null;
+      const e = (performance.now() - g.t0) / 1000;
+      return e > 0.3 ? null : { ang: g.ang, s: g.s * Math.exp(-e * 12) * Math.cos(e * 32) };
+    }
+
+    // La papelera se tambalea al entrar la bola y da saltitos al ganar (solo el dibujo: la física no se mueve).
+    papeleraGolpe() { this.animPapelera = { t0: performance.now(), tipo: "golpe" }; }
+    saltoPapelera() { this.animPapelera = { t0: performance.now(), tipo: "salto" }; }
+    _moverPapelera(ctx) {
+      const a = this.animPapelera, p = this.fisica.papelera;
+      if (!a || !p || !this.vivo) return;
+      const e = (performance.now() - a.t0) / 1000;
+      if (e > 1.6) return;
+      let rot = 0, sy = 1, dy = 0;
+      if (a.tipo === "golpe") { const k = Math.exp(-e * 5); rot = 0.06 * k * Math.sin(e * 24); sy = 1 - 0.06 * k * Math.cos(e * 20); }
+      else { const k = Math.exp(-e * 2.2), sal = Math.abs(Math.sin(e * 7.5)); dy = -sal * 34 * k; sy = 1 + (sal - 0.5) * 0.12 * k; }
+      ctx.translate(p.x, p.y + dy); ctx.rotate(rot); ctx.scale(2 - sy, sy); ctx.translate(-p.x, -p.y);
+    }
+
     // ---------------------------------------------------------------- papelera
 
-    _papelera(ctx, t) {
+    _papelera(ctx, t) { ctx.save(); this._moverPapelera(ctx); this._papeleraDibujo(ctx, t); ctx.restore(); }
+    _papeleraDibujo(ctx, t) {
       const f = this.fisica, p = f.papelera;
       if (!p) return;
       const { x, y, ancho: w, alto: h, abertura: ab } = p;
@@ -625,7 +753,8 @@
     // El fondo de la papelera por dentro (con sprites): va detrás de la bola.
     _papeleraFondo(ctx) {
       const p = this.fisica.papelera;
-      if (p && SP() && SP().imagen("objects/papelera.png")) SP().en(ctx, "objects/papelera-fondo.png", p.x, p.y);
+      if (!(p && SP() && SP().imagen("objects/papelera.png"))) return;
+      ctx.save(); this._moverPapelera(ctx); SP().en(ctx, "objects/papelera-fondo.png", p.x, p.y); ctx.restore();
     }
 
     // ---------------------------------------------------------------- ayuda (trazo fantasma + lápiz)
@@ -856,14 +985,24 @@
     // ---------------------------------------------------------------- partículas y textos
 
     polvo(x, y, color, n = 10, fuerza = 1) {
+      if (this.ef) { this.ef.lanzar("polvo", x, y, { color, n, fuerza, escala: 0.8 }); return; }
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2, v = (20 + Math.random() * 90) * fuerza;
         this.particulas.push({ tipo: "polvo", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 0, max: 0.4 + Math.random() * 0.4, tam: 2 + Math.random() * 4, color });
       }
     }
 
+    // Fiesta (ganar, canasta): confeti de papel de los colores de las ceras, purpurina y un destello,
+    // y la papelera da saltitos.
     confeti(x, y, n = 80) {
       const colores = C.dibujo.colores.concat(["#ffd65a", "#ffffff"]);
+      this.saltoPapelera();
+      if (this.ef) {
+        this.ef.lanzar("confeti", x, y, { n, colores, fuerza: 1.15, papel: true });
+        this.ef.lanzar("purpurina", x, y, { n: Math.round(n * 0.8), fuerza: 1.1 });
+        this.ef.lanzar("destello", x, y - 20, { tam: 50 });
+        return;
+      }
       for (let i = 0; i < n; i++) {
         const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 400 + Math.random() * 700;
         this.particulas.push({ tipo: Math.random() < 0.25 ? "estrella" : "confeti", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
@@ -875,6 +1014,7 @@
 
     _particulas(ctx, dt) {
       const s = dt / 1000;
+      if (this.ef) this.ef.dibujar(ctx);
       this.particulas = this.particulas.filter((p) => (p.vida += s) < p.max);
       for (const p of this.particulas) {
         const t = p.vida / p.max;
@@ -921,7 +1061,13 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       if (this.vista) { const R = this._rect(); ctx.beginPath(); ctx.rect(R.x, R.y, R.w, R.h); ctx.clip(); }
       ctx.drawImage(this.fondo, 0, 0);
+      if (this.ef) this.ef.actualizar(dt / 1000);
+      if (this.escenario) {                  // los decorados vivos, entre el papel y el escenario
+        this._transformarMundo(ctx); this._decoradosVivos(ctx, t, false);
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(this.escenario, 0, 0);
+      }
       this._transformarMundo(ctx);
+      if (this.vivos.length) this._decoradosVivos(ctx, t, true);
 
       this._ayuda(ctx, t);
       this._elementos(ctx, t);
@@ -950,26 +1096,39 @@
 
       // La bola respira un poco mientras espera.
       const espera = !partida.corriendo() ? Math.sin(t / 380) * 2.5 - 2.5 : 0;
+      // la estela de la bola cuando va deprisa (debajo de todo lo demás)
+      const bola = fisica.bola;
+      if (this.ef) {
+        const v = Math.hypot(bola.velocity.x, bola.velocity.y);
+        if (v > 9 && partida.corriendo()) this.ef.seguir("estela", "estela", bola.position.x, bola.position.y, { color: "#9fb3c8", tam: 22, alfa: 0.32 * Math.min(1, (v - 9) / 8), capa: "debajo" });
+        this.ef.dibujar(ctx, "debajo");
+      }
       this._papeleraFondo(ctx);
-      this._ponerSprite(ctx, fisica.bola, this._spriteDe(fisica.bola), 1, espera);
+      this._ponerSprite(ctx, bola, this._spriteDe(bola), 1, espera, this._aplastar());
 
       this._papelera(ctx, t);
 
-      for (const tr of dibujo.activos()) {
+      dibujo.activos().forEach((tr, i) => {
         cera(ctx, tr.puntos.length > 1 ? tr.puntos : [tr.puntos[0], { x: tr.puntos[0].x + 0.1, y: tr.puntos[0].y }],
           { color: tr.color, ancho: C.dibujo.grosor, semilla: 1 });
         const u = tr.puntos[tr.puntos.length - 1];
+        // virutas de cera mientras la punta se mueve
+        const ant = this._puntas[i];
+        if (this.ef && !tr.bloqueado && ant && Math.hypot(u.x - ant.x, u.y - ant.y) > 2) this.ef.seguir("viruta" + i, "virutas", u.x, u.y, { color: tr.color, ritmo: 14 });
+        this._puntas[i] = { x: u.x, y: u.y };
         if (!tr.bloqueado) ceraPersonaje(ctx, u.x, u.y, tr.color, t);
         if (tr.bloqueado) {
           ctx.save(); ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 4; ctx.lineCap = "round";
           ctx.beginPath(); ctx.moveTo(u.x - 9, u.y - 9); ctx.lineTo(u.x + 9, u.y + 9); ctx.moveTo(u.x + 9, u.y - 9); ctx.lineTo(u.x - 9, u.y + 9); ctx.stroke();
           ctx.restore();
         }
-      }
+      });
 
       this._borrando(ctx);
       this._particulas(ctx, dt);
+      this._pasarPagina(ctx);
       ctx.restore();
+      this._dibujado = true;
       void ahora;
     }
   }

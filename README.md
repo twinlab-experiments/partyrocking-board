@@ -15,7 +15,7 @@ Ya está hecho:
 - servidor local sin dependencias;
 - SDK de la mesa (`mesa.js`), con **fichas en pantalla** (`fichas.js`) para arrastrar y soltar;
 - tres juegos: ✏️ **Paper Ball Physics**, 🐣 **Tiny Rescue** y 🍳 **Tiny Chefs** (ver [Juegos](#juegos));
-- piezas comunes para los juegos: gestor de niveles y progreso (`gestor-niveles.js`) y sintetizador de sonido (`sonido.js`);
+- piezas comunes para los juegos: gestor de niveles y progreso (`gestor-niveles.js`), sintetizador de sonido (`sonido.js`), sprites (`sprites.js` y la fábrica `tools/fabrica-sprites/`) y efectos visuales (`efectos.js`); ver [Componentes reutilizables](#componentes-reutilizables);
 - un juego de ejemplo (🏠 **Cada una a su casa**) que sirve de plantilla;
 - menú principal;
 - para la fase 2, ya preparado:
@@ -200,6 +200,7 @@ El software ya tolera parte de esto: una pieza puede perder contacto 250 ms sin 
 - **`public/lib/gestor-niveles.js`** (`MesaGestorNiveles`, sin DOM): orden, desbloqueo y mejores estrellas de los niveles de un juego, guardados en `localStorage` con la clave de cada juego. Lo usan Tiny Rescue y Tiny Chefs.
 - **`public/lib/sprites.js`** (`MesaSprites`): las imágenes de un juego, del `manifest.json` de su carpeta `assets/` (WebP o PNG, que los juegos piden siempre por su nombre `.png`), decodificadas antes de usarse, con `?sprites=0` para verlas apagadas, `enRect` para las hechas con el encuadre de un rectángulo del escenario, `enCaja` para las que cubren un trozo del mundo alrededor de su punto de apoyo, `patron` para las texturas que se repiten y `tenida` para las capas en gris que se tiñen de un color. Si una imagen no está, cada juego usa su dibujo por código. Las genera la **fábrica de sprites** (`tools/fabrica-sprites/`: Blender sin ventana y Pillow, con un núcleo común y un módulo por juego). La usan Tiny Chefs, Tiny Rescue y Paper Ball.
 - **`public/lib/sonido.js`** (`MesaSonido`): sintetizador con WebAudio (tonos, ruido filtrado, tiempo mínimo entre repeticiones, silencio guardado y una musiquilla pentatónica que se puede cambiar sobre la marcha con `musica({base, escala, paso…})`). Cada juego lo extiende con sus efectos. Lo usan Tiny Rescue y Tiny Chefs.
+- **`public/lib/efectos.js`** (`MesaEfectos`, sin DOM): partículas y efectos visuales (fuego, humo, vapor, ascuas, chispas, purpurina, confeti, polvo, gotas, virutas, estelas, ondas, destellos), sin dependencias y sin efectos secundarios: el juego le dice cuándo avanzar y dónde dibujar. Lo usan los tres juegos.
 - **`games/<id>/`**: un juego, formado por `index.html` y `game.json`. El servidor lista solo cualquier carpeta que tenga `index.html`.
 - **`games/_menu/`**: el menú principal. Las carpetas que empiezan por `_` no salen en la lista.
 
@@ -223,7 +224,7 @@ Las decisiones que comparten la plataforma y los juegos. Si una cambia, se actua
 | Lenguaje | **JavaScript sin compilar** (ES2020+), sin TypeScript ni bundler | Se abre el fichero y se edita: sin paso de compilación, sin `node_modules` y sin configuración. |
 | Dependencias | **Ninguna** (`package.json` sin `dependencies`) | La mesa funciona sin internet y sin instalar nada. Si hace falta una librería, se copia en `games/<id>/vendor/` (Matter.js en Paper Ball). |
 | Servidor | `server.js` con Node 18+ y solo módulos de Node | Sirve ficheros y la lista de juegos. Nada más. |
-| Gráficos | **Canvas 2D** (dibujos por código) + HTML/CSS para la interfaz | Sin motor de juegos: ni Phaser, ni Pixi, ni Three.js. Los juegos son 2D o 2.5D y el Canvas basta para 60 fps. Los gráficos se pueden cambiar por imágenes sin tocar la lógica. Los sprites 3D prerenderizados los hace la fábrica común (`tools/fabrica-sprites/`, Blender y Pillow fuera del navegador) y los carga `public/lib/sprites.js`; si falta alguno, se vuelve al dibujo por código. Ahora los usan Tiny Chefs, Tiny Rescue y Paper Ball. |
+| Gráficos | **Canvas 2D** (dibujos por código) + HTML/CSS para la interfaz | Sin motor de juegos: ni Phaser, ni Pixi, ni Three.js. Los juegos son 2D o 2.5D y el Canvas basta para 60 fps. Los gráficos se pueden cambiar por imágenes sin tocar la lógica. Los sprites 3D prerenderizados los hace la fábrica común (`tools/fabrica-sprites/`, Blender y Pillow fuera del navegador) y los carga `public/lib/sprites.js`; si falta alguno, se vuelve al dibujo por código. Ahora los usan Tiny Chefs, Tiny Rescue y Paper Ball. Las partículas y los efectos (fuego, humo, purpurina…) son del módulo propio `public/lib/efectos.js`: sin motor de partículas externo. |
 | Físicas | Solo donde hacen falta: **Matter.js** en Paper Ball | Tiny Rescue tiene sus propias colisiones sencillas y Tiny Chefs no necesita físicas (zonas, estados y temporizadores). |
 | Entrada | **Pointer Events** (ratón, dedos y lápiz, varios a la vez) a través de `mesa.js` | Un mismo código para ratón y pantalla táctil, con un `pointerId` por dedo. |
 | Sonido | **WebAudio sintetizado** (`public/lib/sonido.js`), sin ficheros de audio | Todo local y ligero. |
@@ -344,7 +345,7 @@ Propias de cada juego:
 
 Si el juego tiene reglas que se puedan probar sin pantalla, ponlas en un fichero aparte sin DOM (como `piezas.js`) y añade sus pruebas a `npm test`.
 
-Para un juego completo, sigue las capas y las convenciones de [Stack, arquitectura y convenciones](#stack-arquitectura-y-convenciones): reglas UMD sin DOM con sus pruebas, niveles como datos con el gestor de niveles común, entrada por adaptadores, sonido con `MesaSonido`, un `README.md` propio y un prefijo para sus globales.
+Para un juego completo, sigue las capas y las convenciones de [Stack, arquitectura y convenciones](#stack-arquitectura-y-convenciones): reglas UMD sin DOM con sus pruebas, niveles como datos con el gestor de niveles común, entrada por adaptadores, sonido con `MesaSonido`, sprites con `MesaSprites` y la fábrica, efectos con `MesaEfectos`, un `README.md` propio y un prefijo para sus globales. Lo común está en [Componentes reutilizables](#componentes-reutilizables).
 
 ## Simulador de piezas
 
@@ -369,6 +370,35 @@ El reconocimiento mide en mm, así que hace falta saber cuántos mm mide cada p�
 
 El valor se guarda en el navegador (`localStorage`, `mesa.mmPorPx`) y lo usan todos los juegos. La cuadrícula del fondo marca cada centímetro, para comprobarlo con una regla.
 
+## Componentes reutilizables
+
+Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Están todos en `public/lib/` (se cargan con `<script src="/lib/…">`) o en `tools/`. Antes de escribir algo parecido dentro de un juego, mira si está aquí. Si un juego necesita algo que podría servir a otro, va aquí y se documenta en esta tabla.
+
+| Componente | Global | Para qué | Cómo se usa | Lo usan | Pruebas |
+|---|---|---|---|---|---|
+| `mesa.js` + `mesa.css` | `Mesa` | El SDK: toques → sucesos `pieza:*` y `dedo:*`, `alTocar` para botones, calibración, simulador (F2) y botón ⌂ | `const mesa = new Mesa(); mesa.on("pieza:soltada", …)` | todas las páginas | `npm test` (piezas) |
+| `fichas.js` | `MesaFicha` | Fichas en pantalla que se arrastran y emiten los mismos sucesos que las piezas físicas (fase 1) | `mesa.ficha({…})` | ejemplo | a mano y e2e |
+| `piezas.js` + `catalogo.js` | `MesaPiezas`, `MesaCatalogo` | Reconocer piezas físicas (tríos de toques) y seguirlas en el tiempo (fase 2) | lo usa `mesa.js` | todas las páginas (a través de `mesa.js`); el Detector, directamente | `test/piezas.js` |
+| `simulador.js` | — | Piezas físicas virtuales con el ratón, que pasan por el mismo reconocedor | `?sim=1` o F2 | todas | a mano |
+| `gestor-niveles.js` | `MesaGestorNiveles` | Orden, desbloqueo y mejores estrellas de los niveles, en `localStorage` con la clave de cada juego. Sin DOM | `new MesaGestorNiveles(niveles, almacen, "<juego>.progreso")` | Tiny Rescue, Tiny Chefs | en las pruebas de cada juego |
+| `sonido.js` | `MesaSonido` | Sintetizador WebAudio (tonos, ruido, repeticiones mínimas, silencio guardado) y musiquilla pentatónica que cambia sobre la marcha. Sin ficheros de audio | cada juego lo extiende con sus sonidos (`js/audio.js`) | Tiny Rescue, Tiny Chefs | a mano |
+| `sprites.js` | `MesaSprites` | Imágenes de `assets/` (manifest, WebP), decodificadas antes de usarse, con el dibujo por código de respaldo y `?sprites=0` | `centrada`, `enRect`, `enCaja` (alrededor de un apoyo), `patron` (texturas que se repiten), `tenida` (capas grises teñidas); si devuelve `false`, se dibuja por código | los tres | la validación de cada juego |
+| `efectos.js` | `MesaEfectos` | Partículas y efectos visuales: fuego, llamarada, ascuas, humo, vapor, chispas, estrellitas, purpurina, confeti (también de papel), polvo, gotas, trozos, virutas, corazones, estela, onda y destello. Sin dependencias y **sin efectos secundarios**: no crea lienzos, no tiene bucle propio, no escucha toques, no deja nada global; dibuja con la transformación que ya tenga el juego. Sin DOM | `const ef = new MesaEfectos()`; `ef.lanzar("purpurina", x, y, {n, color, colores, fuerza, escala, capa})` para una ráfaga; `ef.seguir(clave, "fuego", x, y, op)` en cada fotograma para lo continuo (se apaga solo); `ef.actualizar(dt)` y `ef.dibujar(ctx, capa)`. Un juego puede poner sus texturas con `imagen(textura, color)` | los tres | `test/efectos.js` |
+| `tools/fabrica-sprites/` | — | Fábrica de sprites: Blender sin ventana y Pillow, con un núcleo común y un módulo por juego. Escribe el manifest, revisa cada sprite y hace hojas de contacto. No la usa el navegador | `fabricar.sh <juego>` (ver su [README](tools/fabrica-sprites/README.md)) | los tres | `validar-assets.js` en `npm test` |
+
+**Ajustes comunes por la dirección o por la mesa:**
+- `?sprites=0`: sin sprites, todo con el dibujo por código.
+- `?efectos=poco` o `?efectos=nada` (o `localStorage["mesa.efectos"]`, para toda la mesa): menos partículas, o ninguna. Con «nada», tampoco se mueven los decorados.
+- `?sim=1` o F2: el simulador de piezas.
+
+**Patrones que repiten los juegos** (cópialos en un juego nuevo):
+- **Reglas sin DOM y en UMD**, probadas en Node. El dibujo y la entrada van aparte.
+- **El dibujo por código siempre queda de respaldo.** Los sprites y los efectos lo mejoran, pero si faltan, el juego se ve y se juega igual.
+- **Fondo fijo en caché**, pintado una vez por nivel, y en cada fotograma solo lo que se mueve. Lo que se mueve del fondo (los decorados de Paper Ball, las nubes de Tiny Rescue) se pinta una vez en su propio recorte y se mueve en cada fotograma; si va detrás de algo fijo, el fondo se parte en dos capas.
+- **Los sucesos de la lógica deciden los efectos** en un solo sitio (`js/efectos.js` en Tiny Rescue y Tiny Chefs, `js/lado.js` en Paper Ball): la lógica emite «se ha quemado», «ha llegado a casa», «ha chocado», y ahí se elige el sonido, la partícula y la animación.
+- **Las animaciones de reacción solo cambian el dibujo**, nunca la física ni las reglas: la bola que se aplasta al chocar, la papelera que se tambalea, el muelle que se aplasta.
+- **Un asa para depurar en la consola**: `window.paperball`, `window.tinyrescue`, `window.tinychefs`.
+
 ## Pruebas
 
 - `npm test` comprueba, sin navegador:
@@ -376,6 +406,7 @@ El valor se guarda en el navegador (`localStorage`, `mesa.mmPorPx`) y lo usan to
   - el reconocimiento de cada pieza en 200 posiciones y giros al azar con ruido;
   - varias piezas a la vez, piezas en espejo, el seguimiento (patas que parpadean, piezas que se apoyan pata a pata, toques rápidos);
   - el servidor;
+  - los efectos comunes (`efectos.js`): que cada efecto da partículas válidas y todas mueren, la semilla, los efectos continuos que se apagan solos, el máximo, el nivel «poco» y «nada», las capas, las texturas propias de un juego y que no toca nada global;
   - Paper Ball Physics:
     - la geometría de los trazos;
     - que los dibujos sean cuerpos dinámicos que conservan su forma;
@@ -411,6 +442,7 @@ public/lib/
   gestor-niveles.js     niveles, desbloqueo y estrellas guardadas (lo comparten los juegos)
   sonido.js             sintetizador WebAudio (lo comparten los juegos)
   sprites.js            cargador de sprites con su dibujo por código de respaldo (lo comparten los juegos)
+  efectos.js            partículas y efectos visuales (fuego, humo, purpurina, confeti…; sin DOM, lo comparten los juegos)
 games/
   _menu/                menú principal
   paperball/            ✏️ Paper Ball Physics (js/ módulos, vendor/ Matter.js, README.md propio)
@@ -424,6 +456,7 @@ tools/
 test/
   piezas.js             pruebas del reconocimiento y el seguimiento
   servidor.js           pruebas del servidor
+  efectos.js            pruebas de los efectos comunes
   paperball.js          pruebas de Paper Ball Physics (físicas, reglas y niveles)
   tinyrescue.js         pruebas de Tiny Rescue (piezas, tinis y niveles)
   tinychefs.js          pruebas de Tiny Chefs (recetas, estaciones, comensales, editor y niveles con cocineros de prueba)
@@ -440,6 +473,7 @@ test/
   - [x] Paper Ball: 15 niveles en 3 mundos con máquinas, modo libre, estuche de ceras, vista girada 180°, música y un sonido por color.
   - [x] Paper Ball: duelo para dos jugadores enfrentados y editor de niveles.
   - [x] Segundo juego: 🐣 Tiny Rescue (personajes autónomos y piezas que se colocan, 14 niveles, cooperativo, carrera para dos con la pantalla partida, editor de niveles, vista girada, preparado para piezas físicas).
+  - [x] Efectos visuales comunes (`public/lib/efectos.js`, sin dependencias) en los tres juegos: fuego de partículas, llamaradas, ascuas, humo y aceite en Tiny Chefs; purpurina, confeti de papel, virutas de cera, estela y golpes de la bola, papelera que reacciona, decorados que se mueven y pasar página en Paper Ball; nubes que pasan, chispas de los portales, llegada a casa y fiesta en Tiny Rescue. Con `?efectos=poco|nada`.
   - [x] Paper Ball: sprites de papel recortado con la fábrica común (bola, papelera en dos capas, máquinas por trozos, chinchetas, decorados, cera con cara, lápiz y cartulina teñida); los trazos de cera siguen por código, y el dibujo por código queda de respaldo.
   - [x] Tiny Rescue: sprites 3D low-poly con la fábrica común (tinis, piezas, casas, elementos, decoración y terreno con texturas teñidas por paisaje), con el dibujo por código de respaldo.
   - [ ] Tiny Rescue: probarlo en la pantalla de 24" (también el sonido), editor con varias casas y niveles de carrera, niveles cooperativos con la pantalla partida, ascensor y piezas físicas propias (detalle en «Propuestas pendientes» de su README).
@@ -462,6 +496,7 @@ test/
   - zonas de jugador por borde y textos orientados hacia cada jugador;
   - sonido: el sintetizador común (`public/lib/sonido.js`) ya lo usan Tiny Rescue y Tiny Chefs; falta pasar Paper Ball;
   - sprites: la fábrica común (`tools/fabrica-sprites/`) y el cargador (`public/lib/sprites.js`) ya los usan los tres juegos (Tiny Chefs, Tiny Rescue y Paper Ball); los modelos de las piezas de Tiny Rescue podrían exportarse a STL para imprimir las físicas;
+  - efectos: el módulo común (`public/lib/efectos.js`) ya lo usan los tres juegos; falta ajustar en la mesa cuántos efectos son agradables (`?efectos=poco`) y, si hace falta, texturas de partículas hechas con la fábrica (o con [Proton](https://github.com/drawcall/Proton), si algún juego necesitara un motor de partículas completo);
   - elegir juego desde el menú poniendo una pieza en vez de tocando;
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.

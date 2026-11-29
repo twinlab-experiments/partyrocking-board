@@ -242,6 +242,16 @@ Desde la V2.1, la comida, los platos, los utensilios, las estaciones, los mueble
   - la despensa sale algo más clara abajo (por la luz);
   - para regenerar hace falta Blender 4.5 y el Food Kit de Kenney descargado (ver la fábrica).
 
+## Efectos
+
+Las partículas son del módulo común de efectos (`public/lib/efectos.js`, `MesaEfectos`), con las nubes, el destello y el corazón renderizados de Tiny Chefs como texturas (`escena.js`: `efecto`, `seguir`, `particula`). Lo que se ve:
+- **Fuego de verdad:** en la boca del horno, detrás de sus llamas, lenguas de fuego que suben y ascuas que escapan; en la parrilla y en la brasa, llamitas que asoman alrededor de lo que se asa y ascuas que suben.
+- **Llamaradas:** al dar la vuelta a algo en la parrilla o en la brasa, y cuando algo se quema (con una nube de humo oscuro).
+- **Humo** de lo que se está quemando y **vapor** de la olla, la sartén y la freidora; en la freidora, además, **el aceite salta**.
+- **Purpurina** en cada racha y al ganar (más con ★★★), con el confeti y los corazones de siempre; un destello en «¡Al punto!».
+
+Con `?efectos=poco` salen menos partículas, y con `?efectos=nada` ninguna. Sin el módulo, quedan las partículas dibujadas de antes.
+
 ## Probar en la mesa
 
 Lo que no se puede comprobar sin la mesa: si los tamaños se leen bien desde cada lado, si los tiempos y la paciencia son justos con niños de verdad y cómo se reparten la cocina. Para que la prueba dé datos:

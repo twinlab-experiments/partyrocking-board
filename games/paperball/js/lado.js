@@ -87,6 +87,7 @@
       const bola = a === "bola" || b === "bola";
       sonido.impacto(v, { bola, masa });
       if (v > 6) render.polvo(x, y, "#b9a58c", Math.min(10, Math.round(v / 2)), 0.6);
+      if (bola && v > 3) render.golpe(x, y, v);
     });
 
     // ---------------------------------------------------------------- bucle: física a paso fijo
@@ -102,7 +103,7 @@
         while (acumulado >= PASO && pasos < 4) { partida.actualizar(); acumulado -= PASO; pasos++; }
         if (pasos === 4) acumulado = 0; // si el equipo va justo, mejor ir lento que a saltos
         const dentro = fisica.bolaEnPapelera();
-        if (dentro && !dentroAntes) sonido.papelera();
+        if (dentro && !dentroAntes) { sonido.papelera(); render.papeleraGolpe(); }
         dentroAntes = dentro;
       } else acumulado = 0;
       render.frame(t, dt);

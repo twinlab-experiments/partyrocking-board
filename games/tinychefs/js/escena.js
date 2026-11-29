@@ -28,7 +28,11 @@
       this.ctx = canvas.getContext("2d");
       Object.assign(this, { cocina, comensales, partida, C });
       this.Z = C.zonas;
-      this.particulas = [];
+      this.particulas = [];           // (sin el módulo común de efectos: las partículas de siempre)
+      // Efectos (fuego, humo, vapor, chispas, purpurina…): el módulo común public/lib/efectos.js,
+      // con las nubes, el destello y el corazón renderizados de Tiny Chefs como texturas.
+      const ME = raiz.MesaEfectos;
+      this.ef = ME ? new ME({ max: 900, imagen: (tex, color) => this._texturaEfecto(tex, color) }) : null;
       this.textos = [];
       this.anim = {};                 // est → {golpe, saltear, voltear, no}
       this.arrastres = [];            // [{ag, x, y, destino, valido}] (lo pone la entrada)
@@ -142,30 +146,56 @@
 
     golpe(est, tipo, i) { const a = (this.anim[est] = this.anim[est] || {}); a[tipo] = this.t; if (i !== undefined) a.i = i; }
 
-    particula(p) { if (this.particulas.length < 500) this.particulas.push({ vida: 1, edad: 0, vx: 0, vy: 0, g: 0, giro: 0, ...p }); }
+    // Una partícula suelta ({tipo, x, y, color, tam…}): con el módulo común, su efecto parecido.
+    particula(p) {
+      if (this.ef) {
+        const m = PARECIDO[p.tipo];
+        if (m) { const [color, alfa] = colorYAlfa(p.color); this.ef.lanzar(m[0], p.x, p.y, { n: 1, color, alfa, escala: (p.tam || m[1]) / m[1], capa: p.capa }); }
+        return;
+      }
+      if (this.particulas.length < 500) this.particulas.push({ vida: 1, edad: 0, vx: 0, vy: 0, g: 0, giro: 0, ...p });
+    }
+    // Un efecto del módulo común (si está): una ráfaga, o uno que sigue mientras se llame cada fotograma.
+    efecto(nombre, x, y, op) { if (this.ef) this.ef.lanzar(nombre, x, y, op); }
+    seguir(clave, nombre, x, y, op) { if (this.ef) this.ef.seguir(clave, nombre, x, y, op); }
+    limpiarEfectos() { this.particulas = []; if (this.ef) this.ef.vaciar(); }
+    _texturaEfecto(tex, color) {
+      const S = raiz.TCSprites;
+      if (!S) return null;
+      if (tex.startsWith("humo")) return S.tenida(`effects/nube-${tex.slice(4)}.png`, color);
+      if (tex === "destello") return S.tenida("effects/destello.png", color);
+      if (tex === "corazon") return S.imagen("effects/corazon.png");
+      return null;
+    }
 
     trozos(x, y, color, n = 8) {
+      if (this.ef) return this.efecto("trozos", x, y, { n, color });
       for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 80 + Math.random() * 160; this.particula({ tipo: "trozo", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, g: 600, color, tam: 4 + Math.random() * 4, vida: 0.6 + Math.random() * 0.3, giro: Math.random() * 6 }); }
     }
 
     chispas(x, y, n = 10, color = "#fff4b0") {
+      if (this.ef) return this.efecto("chispas", x, y, { n, color });
       for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = 60 + Math.random() * 150; this.particula({ tipo: "chispa", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, color, tam: 5 + Math.random() * 6, vida: 0.6 + Math.random() * 0.4 }); }
     }
 
     vapor(x, y, n = 1, color = "rgba(255,255,255,0.7)") {
+      if (this.ef) { const [c, alfa] = colorYAlfa(color); return this.efecto("vapor", x, y, { n, color: c, alfa: alfa * 0.8, ancho: 40 }); }
       for (let i = 0; i < n; i++) this.particula({ tipo: "vapor", x: x + (Math.random() - 0.5) * 40, y, vx: (Math.random() - 0.5) * 20, vy: -40 - Math.random() * 30, color, tam: 10 + Math.random() * 10, vida: 1.4 + Math.random() * 0.6 });
     }
 
     gotas(x, y, n = 8) {
+      if (this.ef) return this.efecto("gotas", x, y, { n });
       for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, v = 120 + Math.random() * 140; this.particula({ tipo: "gota", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 700, color: "#8fd3ff", tam: 3 + Math.random() * 3, vida: 0.6 }); }
     }
 
     confeti(x, y, n = 40) {
       const cs = ["#ff6b6b", "#ffd166", "#6bd66b", "#5ab0ff", "#c38bff", "#ff9ed8"];
+      if (this.ef) return this.efecto("confeti", x, y, { n, colores: cs, fuerza: 0.75 });
       for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = 200 + Math.random() * 380; this.particula({ tipo: "confeti", x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 520, color: cs[i % cs.length], tam: 6 + Math.random() * 6, vida: 1.6 + Math.random() * 0.8, giro: Math.random() * 10 }); }
     }
 
     corazones(x, y, n = 3) {
+      if (this.ef) return this.efecto("corazones", x, y, { n });
       for (let i = 0; i < n; i++) this.particula({ tipo: "corazon", x: x + (Math.random() - 0.5) * 60, y, vx: (Math.random() - 0.5) * 30, vy: -60 - Math.random() * 40, color: "#ff6b8a", tam: 14 + Math.random() * 8, vida: 1.4 });
     }
     texto(x, y, texto, color = "#ffb020") { this.textos.push({ x, y, texto, color, edad: 0, vida: 1.6 }); }
@@ -174,6 +204,7 @@
 
     frame(t, dt) {
       this.t = t;
+      if (this.ef) this.ef.actualizar(dt);
       this.ajustarHuecos();
       const ctx = this.ctx;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -253,6 +284,7 @@
     // ---------------------------------------------------------------- partículas y textos
 
     _particulas(ctx, dt) {
+      if (this.ef) { this.ef.dibujar(ctx); return; }
       const vivas = [];
       for (const p of this.particulas) {
         p.edad += dt;
@@ -318,6 +350,15 @@
         ctx.restore();
       }
     }
+  }
+
+  // Las partículas sueltas de siempre → el efecto común parecido (y el tamaño que tenían por defecto).
+  const PARECIDO = { humo: ["humo", 13], vapor: ["vapor", 13], chispa: ["chispas", 8], gota: ["gotas", 3.5], trozo: ["trozos", 4.5], confeti: ["confeti", 9], corazon: ["corazones", 15] };
+  function colorYAlfa(c = "#ffffff") {
+    const m = /rgba?\(([^)]+)\)/.exec(c);
+    if (!m) return [c, undefined];
+    const v = m[1].split(",").map(Number);
+    return [`rgb(${v[0]},${v[1]},${v[2]})`, v.length > 3 ? v[3] : undefined];
   }
 
   Object.assign(Escena, { COLOR_UTENSILIO, ICONO, BOCADILLO });

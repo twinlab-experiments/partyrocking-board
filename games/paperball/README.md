@@ -142,6 +142,19 @@ La bola, la papelera, las máquinas, las chinchetas, los decorados, la cera con 
 - **Lo que se mueve sigue animado por código:** el muelle que se aplasta, los rodillos y las hélices que giran, la tapa del botón y la cera que se balancea.
 - **Todos los modos los usan** (el juego, el modo libre, el duelo y el editor), y cada renderizador se repinta solo cuando llegan los sprites. El rendimiento no cambia: unos 0,1–0,2 ms por fotograma, a 60 fps.
 
+## Efectos y animaciones
+
+Con el módulo común de efectos (`public/lib/efectos.js`, `MesaEfectos`), todo en `js/render.js` y disparado desde los sucesos de `js/lado.js`:
+- **Al ganar** (y en cada canasta del modo libre): confeti de papel de los colores de las ceras, purpurina y un destello, y la papelera da saltitos.
+- **Al dibujar:** la cera suelta virutas de su color mientras la punta se mueve.
+- **La bola:** deja una estela suave cuando va deprisa, se aplasta un momento hacia donde choca y, si el golpe es fuerte, sale una onda.
+- **La papelera** se tambalea cuando entra la bola.
+- **El polvo** de los golpes, de los dibujos que nacen o se borran y de las chinchetas son nubecillas del color de cada cosa.
+- **Decorados vivos:** el sol y la luna se mecen, la nube va y viene, el engranaje gira un poco, las estrellas titilan y la hierba se mece (y se aparta cuando pasa la bola). Cada uno se pinta una vez en su recorte y se mueve en cada fotograma; si hay alguno detrás del escenario, el escenario va en otra capa encima.
+- **Al cambiar de nivel**, la hoja de antes se pasa como la página de un cuaderno.
+
+Todo es visual: la física y las reglas no cambian. Con `?efectos=poco` salen menos partículas, y con `?efectos=nada` ninguna y los decorados se quedan quietos. El rendimiento sigue en unos 0,15–0,22 ms por fotograma, a 60 fps.
+
 ## Añadir un nivel
 
 1. En `js/niveles.js`, copia un nivel y cámbialo. Usa coordenadas del mundo (1920 × 1080, con y hacia abajo):

@@ -119,6 +119,11 @@
         for (let x = z.x + 44; x < z.x + z.w - 36; x += 26) { ctx.beginPath(); ctx.moveTo(x, z.y + 86); ctx.lineTo(x, z.y + z.h - 52); ctx.stroke(); }
         ctx.strokeStyle = "#4a4e56"; ctx.lineWidth = 3;
         for (let x = z.x + 44; x < z.x + z.w - 36; x += 26) { ctx.beginPath(); ctx.moveTo(x - 1, z.y + 86); ctx.lineTo(x - 1, z.y + z.h - 52); ctx.stroke(); }
+        if (algo && this.ef) {
+          this.seguir("parrilla-ascuas", "ascuas", z.x + z.w / 2, z.y + z.h - 70, { ancho: z.w - 90, ritmo: 7 });
+          z.huecos.forEach(([x, y], i) => { const a = k.item("parrilla", i); if (a && !a.agarrado && a.estado !== "quemado") this.seguir("parrilla" + i, "fuego", x, y + 30, { ancho: 110, escala: 0.85, ritmo: 40, capa: "parrilla" }); });
+          this.ef.dibujar(ctx, "parrilla");
+        }
         z.huecos.forEach(([x, y], i) => {
           const a = k.item("parrilla", i);
           if (!a) return;
@@ -134,6 +139,11 @@
       if (k.activa("horno")) {
         const z = Z.horno, cx = z.x + z.w / 2, [x, y] = z.huecos[0], a = k.item("horno", 0);
         const encendido = a && !a.agarrado && a.estado !== "quemado";
+        if (encendido && this.ef) {        // detrás de las llamas, fuego de partículas que se mueve, y ascuas que escapan
+          this.seguir("horno", "fuego", cx, z.y + 178, { ancho: 96, escala: 1.05, capa: "horno" });
+          this.seguir("horno-ascuas", "ascuas", cx, z.y + 150, { ancho: 70, ritmo: 3 });
+          this.ef.dibujar(ctx, "horno");
+        }
         for (let i = 0; i < 6; i++) {
           const fl = Math.sin(t * 9 + i * 1.7) * 6, w = 18 + hash(i) * 10;
           if (!encendido) { ctx.fillStyle = `rgba(255,${110 + i * 12},50,${0.35 + Math.sin(t * 2 + i) * 0.15})`; circulo(ctx, cx - 40 + i * 16, z.y + 168, 7); ctx.fill(); continue; }

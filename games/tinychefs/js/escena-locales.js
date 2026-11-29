@@ -144,6 +144,7 @@
           if (a) this._transicion(ctx, a, x, y - 4, 0.9, "freidora", i);
           ctx.restore();
           if (friendo && Math.random() < 0.08) this.vapor(x, y - 40, 1, "rgba(240,240,240,0.5)");
+          if (friendo) this.seguir("freidora" + i, "gotas", x, y - 6, { color: "#ffe27a", escala: 0.7, ritmo: 4, abre: 0.9 });
         });
       }
 
@@ -185,6 +186,11 @@
         }
         ctx.strokeStyle = "#141414"; ctx.lineWidth = 6; ctx.lineCap = "round";
         for (let x = z.x + 36; x < z.x + z.w - 30; x += 24) { ctx.beginPath(); ctx.moveTo(x, z.y + 90); ctx.lineTo(x, z.y + z.h - 58); ctx.stroke(); }
+        if (this.ef) {          // la brasa: llamitas bajo lo que se asa y ascuas que suben (pocas si no hay nada)
+          this.seguir("brasa-ascuas", "ascuas", px + pw / 2, py + ph * 0.7, { ancho: pw - 30, ritmo: algo ? 8 : 2 });
+          z.huecos.forEach(([x, y], i) => { const a = k.item("brasa", i); if (a && !a.agarrado && a.estado !== "quemado") this.seguir("brasa" + i, "fuego", x, y + 26, { ancho: 110, escala: 0.85, ritmo: 40, capa: "brasa" }); });
+          this.ef.dibujar(ctx, "brasa");
+        }
         z.huecos.forEach(([x, y], i) => {
           const a = k.item("brasa", i);
           if (!a) return;
@@ -193,7 +199,7 @@
           ctx.save(); ctx.translate(x, y - (1 - Math.abs(f)) * 30); ctx.scale(1, Math.max(0.08, Math.abs(f)));
           this._transicion(ctx, a, 0, 0, 1.1, "brasa", i);
           ctx.restore();
-          if (algo && Math.random() < 0.15) this.particula({ tipo: "chispa", x: x + (Math.random() - 0.5) * 60, y: y + 10, vx: (Math.random() - 0.5) * 40, vy: -90 - Math.random() * 60, color: "#ffb35a", tam: 3, vida: 0.6 });
+          if (algo && !this.ef && Math.random() < 0.15) this.particula({ tipo: "chispa", x: x + (Math.random() - 0.5) * 60, y: y + 10, vx: (Math.random() - 0.5) * 40, vy: -90 - Math.random() * 60, color: "#ffb35a", tam: 3, vida: 0.6 });
         });
       }
     },

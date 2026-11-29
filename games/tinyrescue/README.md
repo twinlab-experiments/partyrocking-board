@@ -231,6 +231,17 @@ Consejos:
 - El trampolín en diagonal salta unas 350 de largo.
 - El ventilador sube 400 desde su base.
 
+## Efectos y animaciones
+
+Con el módulo común de efectos (`public/lib/efectos.js`, `MesaEfectos`), en `js/render.js` y disparado desde `js/efectos.js`:
+- **Las nubes pasan** despacio por el cielo (cada una a su paso) y vuelven a entrar por el otro lado. Para eso el cielo va en una capa aparte, debajo, y el resto del paisaje en otra, encima.
+- **Los portales** sueltan chispas de su color.
+- **Un tini que llega a casa:** destello, estrellitas y un poco de confeti. **Al rescatar a todos:** confeti, purpurina y un destello sobre cada casa.
+- **Saltos y aterrizajes:** nubecillas de polvo y una onda en el suelo. **El agua:** gotas y una onda.
+- Las piezas al colocarlas, moverlas o quitarlas: polvo y estrellitas.
+
+Con `?efectos=poco` salen menos partículas, y con `?efectos=nada` ninguna y las nubes se quedan quietas. Unos 0,25–0,3 ms por fotograma, a 60 fps.
+
 ## Gráficos
 
 Los tinis, las piezas, las casas, los elementos, la decoración, las nubes y el terreno son **sprites 3D low-poly**, con el mismo estilo de juguete que Tiny Chefs: 36 imágenes, 260 KB. Los genera la fábrica común (`tools/fabrica-sprites/fabricar.sh tinyrescue`). El inventario y cómo encajan están en [`ASSETS.md`](ASSETS.md).
