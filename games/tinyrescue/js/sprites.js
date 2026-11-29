@@ -56,29 +56,9 @@
   if (!MesaSprites) return { CAJAS, TEXTURAS };      // (en Node: solo los datos, para la validación)
 
   const S = new MesaSprites({ base: "assets/" });
-  const patrones = new Map();
-
-  function en(ctx, ruta, x, y, { color = null, escala = 1 } = {}) {
-    const caja = CAJAS[ruta];
-    const img = caja && (color ? S.tenida(ruta, color) : S.imagen(ruta));
-    if (!img) return false;
-    const [x0, y0, x1, y1] = caja;
-    ctx.drawImage(img, x + x0 * escala, y + y0 * escala, (x1 - x0) * escala, (y1 - y0) * escala);
-    return true;
-  }
-
-  // Un patrón con la textura (teñida) a su tamaño en el mundo; anclado al origen del mundo.
-  function patron(ctx, ruta, color) {
-    const clave = ruta + (color || "");
-    if (patrones.has(clave)) return patrones.get(clave);
-    const img = color ? S.tenida(ruta, color) : S.imagen(ruta);
-    if (!img || !TEXTURAS[ruta]) return null;
-    const p = ctx.createPattern(img, "repeat");
-    const k = TEXTURAS[ruta] / img.width;
-    if (p.setTransform && typeof DOMMatrix !== "undefined") p.setTransform(new DOMMatrix().scale(k));
-    patrones.set(clave, p);
-    return p;
-  }
+  const en = (ctx, ruta, x, y, op) => S.enCaja(ctx, ruta, CAJAS[ruta], x, y, op);
+  // un patrón con la textura (teñida) a su tamaño en el mundo; anclado al origen del mundo
+  const patron = (ctx, ruta, color) => (TEXTURAS[ruta] ? S.patron(ctx, ruta, TEXTURAS[ruta], color) : null);
 
   return {
     CAJAS, TEXTURAS, en, patron,

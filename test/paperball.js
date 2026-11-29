@@ -420,4 +420,9 @@ prueba("el progreso desbloquea el siguiente nivel", () => {
   assert.strictEqual(g.inicial(), 1);
 });
 
+prueba("sprites: manifest, tamaños según su caja en el mundo, transparencia y licencias (tools/fabrica-sprites)", () => {
+  const { validar } = require("../tools/fabrica-sprites/validar-assets.js");
+  assert.deepStrictEqual(validar("paperball"), []);
+});
+
 console.log(`  ${pruebas} pruebas correctas`);

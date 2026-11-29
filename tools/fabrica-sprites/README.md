@@ -13,7 +13,7 @@ Los juegos **no** dependen de esto: solo usan las imágenes de su carpeta `asset
 |---|---|---|
 | 🍳 Tiny Chefs | [`juegos/tinychefs/`](juegos/tinychefs/README.md) | 153 sprites (comida, platos, utensilios, estaciones, muebles, comensales, efectos, fondos y lo de cada local) |
 | 🐣 Tiny Rescue | [`juegos/tinyrescue/`](juegos/tinyrescue/README.md) | 36 sprites (tinis, piezas de madera, casas, elementos, decoración, nubes y texturas del terreno), en vista lateral |
-| ✏️ Paper Ball | — | por hacer: papel recortado (la bola, la papelera, las máquinas) y texturas de papel |
+| ✏️ Paper Ball | [`juegos/paperball/`](juegos/paperball/README.md) | 29 sprites de papel recortado (la bola, la papelera, las máquinas por trozos, decorados, la cera con cara y la cartulina), de frente |
 
 ## Qué hace falta
 
@@ -95,7 +95,8 @@ El estilo común (`nucleo/estilo.py`) define:
 3. **En el juego:**
    - cargar `/lib/sprites.js` y crear `new MesaSprites({ base: "assets/" })`;
    - llamar a `cargar()` al arrancar;
-   - en cada dibujo, `imagen(ruta)` o `centrada(ctx, ruta, x, y, lado)`, y si devuelve `false`, el dibujo por código de siempre.
+   - en cada dibujo, `imagen(ruta)`, `centrada(ctx, ruta, x, y, lado)` o, en los juegos de vista lateral, `enCaja(ctx, ruta, caja, x, y)` (la caja del sprite alrededor de su apoyo), y si devuelve `false`, el dibujo por código de siempre;
+   - lo que se repite (terreno, cartulina, tramos), con `patron(ctx, ruta, periodo, color)`.
 4. **La validación:** en la prueba del juego, `require("../tools/fabrica-sprites/validar-assets.js").validar("<id>")` debe devolver `[]`. Si el juego tiene reglas propias (por ejemplo, tamaños que dependen de su escenario), van en `juegos/<id>/validar.js`.
 5. Primero, **validar el estilo con unos pocos sprites** y una captura del juego; después, el resto. Por último, el inventario y las licencias en la documentación del juego (como `games/tinychefs/ASSETS.md`).
 

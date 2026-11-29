@@ -6,6 +6,8 @@
   "use strict";
   const C = raiz.PBConfig;
 
+  // los sprites (si los hay), en todos los modos: cada renderizador se repinta solo cuando llegan
+  if (raiz.PBSprites) PBSprites.cargar();
   const modo = new URLSearchParams(location.search).get("modo");
   if (modo === "duelo") { raiz.PBDuelo.arrancar(); return; }
   if (modo === "editor") { raiz.PBEditor.arrancar(); return; }

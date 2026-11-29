@@ -1,0 +1,26 @@
+{
+ "nombre": "Paper Ball",
+ "assets": "games/paperball/assets",
+ "modulos": [
+  "objetos",
+  "decorados",
+  "texturas",
+  "maquinas",
+  "personajes"
+ ],
+ "camara": {
+  "elevacion": 0.0
+ },
+ "tamanos": {},
+ "revision": {
+  "borde_libre": [
+   "textures",
+   "extremos"
+  ],
+  "poco_visible": {},
+  "variantes_iguales": "",
+  "opacos": [
+   "textures"
+  ]
+ }
+}

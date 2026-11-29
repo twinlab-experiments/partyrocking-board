@@ -1,0 +1,350 @@
+[
+ {
+  "id": "objetos/bola",
+  "ruta": "objects/bola.png",
+  "tam": [
+   128,
+   128
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "bola de papel arrugado"
+ },
+ {
+  "id": "objetos/papelera-fondo",
+  "ruta": "objects/papelera-fondo.png",
+  "tam": [
+   584,
+   476
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la papelera por dentro y su sombra (detrás de la bola)"
+ },
+ {
+  "id": "objetos/papelera",
+  "ruta": "objects/papelera.png",
+  "tam": [
+   584,
+   476
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la papelera por delante: tiras, franja y borde (delante de la bola)"
+ },
+ {
+  "id": "objetos/chincheta",
+  "ruta": "objects/chincheta.png",
+  "tam": [
+   80,
+   84
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "chincheta roja clavada en la hoja"
+ },
+ {
+  "id": "objetos/eje",
+  "ruta": "objects/eje.png",
+  "tam": [
+   68,
+   72
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "encuadernador: el eje de un objeto que gira"
+ },
+ {
+  "id": "decorados/sol",
+  "ruta": "decor/sol.png",
+  "tam": [
+   532,
+   536
+  ],
+  "categoria": "decorados",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "sol de papel por capas (radio 70)"
+ },
+ {
+  "id": "decorados/nube",
+  "ruta": "decor/nube.png",
+  "tam": [
+   496,
+   328
+  ],
+  "categoria": "decorados",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "nube de círculos de papel (tamaño 1)"
+ },
+ {
+  "id": "decorados/engranaje",
+  "ruta": "decor/engranaje.png",
+  "tam": [
+   212,
+   216
+  ],
+  "categoria": "decorados",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "engranaje de cartulina con encuadernador (radio 40)"
+ },
+ {
+  "id": "decorados/luna",
+  "ruta": "decor/luna.png",
+  "tam": [
+   276,
+   280
+  ],
+  "categoria": "decorados",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "luna creciente de papel (radio 60)"
+ },
+ {
+  "id": "decorados/estrella",
+  "ruta": "decor/estrella.png",
+  "tam": [
+   56,
+   56
+  ],
+  "categoria": "decorados",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "estrellita de papel (gris: se tiñe)"
+ },
+ {
+  "id": "decorados/hierba",
+  "ruta": "decor/hierba.png",
+  "tam": [
+   112,
+   88
+  ],
+  "categoria": "decorados",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "mata de hierba de papel"
+ },
+ {
+  "id": "decorados/flecha",
+  "ruta": "decor/flecha.png",
+  "tam": [
+   200,
+   148
+  ],
+  "categoria": "decorados",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "flecha de papel que señala"
+ },
+ {
+  "id": "texturas/cartulina",
+  "ruta": "textures/cartulina.png",
+  "tam": [
+   512,
+   512
+  ],
+  "categoria": "texturas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cartulina con fibra (se repite, se tiñe)"
+ },
+ {
+  "id": "maquinas/muelle-base",
+  "ruta": "machines/muelle-base.png",
+  "tam": [
+   332,
+   48
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la base del trampolín (ancho 150, se estira)"
+ },
+ {
+  "id": "maquinas/muelle-resortes",
+  "ruta": "machines/muelle-resortes.png",
+  "tam": [
+   224,
+   36
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "los dos resortes del trampolín (se aplastan)"
+ },
+ {
+  "id": "maquinas/muelle-tapa",
+  "ruta": "machines/muelle-tapa.png",
+  "tam": [
+   336,
+   32
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la tapa roja del trampolín"
+ },
+ {
+  "id": "maquinas/cinta-izq",
+  "ruta": "machines/extremos/cinta-izq.png",
+  "tam": [
+   56,
+   60
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el extremo izquierdo de la cinta"
+ },
+ {
+  "id": "maquinas/cinta-der",
+  "ruta": "machines/extremos/cinta-der.png",
+  "tam": [
+   56,
+   60
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el extremo derecho de la cinta"
+ },
+ {
+  "id": "maquinas/cinta-tramo",
+  "ruta": "textures/cinta.png",
+  "tam": [
+   64,
+   52
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el tramo de la cinta (se repite a lo ancho)"
+ },
+ {
+  "id": "maquinas/rodillo",
+  "ruta": "machines/rodillo.png",
+  "tam": [
+   40,
+   40
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "un rodillo de la cinta (gira)"
+ },
+ {
+  "id": "maquinas/ventilador-izq",
+  "ruta": "machines/extremos/ventilador-izq.png",
+  "tam": [
+   28,
+   100
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el extremo izquierdo del ventilador (gris: se tiñe)"
+ },
+ {
+  "id": "maquinas/ventilador-der",
+  "ruta": "machines/extremos/ventilador-der.png",
+  "tam": [
+   28,
+   100
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el extremo derecho del ventilador (gris: se tiñe)"
+ },
+ {
+  "id": "maquinas/ventilador-tramo",
+  "ruta": "textures/ventilador.png",
+  "tam": [
+   56,
+   92
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el tramo del ventilador con su rejilla (se repite; gris: se tiñe)"
+ },
+ {
+  "id": "maquinas/helice",
+  "ruta": "machines/helice.png",
+  "tam": [
+   88,
+   88
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la hélice del ventilador (gira)"
+ },
+ {
+  "id": "maquinas/boton-base",
+  "ruta": "machines/boton-base.png",
+  "tam": [
+   304,
+   40
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la base del botón (ancho 120, se estira)"
+ },
+ {
+  "id": "maquinas/boton-tapa",
+  "ruta": "machines/boton-tapa.png",
+  "tam": [
+   264,
+   40
+  ],
+  "categoria": "maquinas",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la tapa del botón (gris: roja o verde; se hunde)"
+ },
+ {
+  "id": "personajes/cera",
+  "ruta": "characters/cera.png",
+  "tam": [
+   64,
+   200
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la cera con cara (gris: se tiñe)"
+ },
+ {
+  "id": "personajes/cera-papel",
+  "ruta": "characters/cera-papel.png",
+  "tam": [
+   64,
+   200
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el envoltorio de papel de la cera"
+ },
+ {
+  "id": "personajes/lapiz",
+  "ruta": "characters/lapiz.png",
+  "tam": [
+   56,
+   240
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "el lápiz de la ayuda"
+ }
+]

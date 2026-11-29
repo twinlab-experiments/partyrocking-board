@@ -8,6 +8,8 @@
 //   S.centrada(ctx, ruta, x, y, lado)  la dibuja centrada en (x, y), cabiendo en un cuadrado
 //   S.enRect(ctx, ruta, z)             la dibuja sobre el rectángulo z (ver abajo)
 //   S.tenida(ruta, color)              la capa en gris teñida de un color (un lienzo, guardado)
+//   S.enCaja(ctx, ruta, caja, x, y, {color, escala})   la dibuja sobre su caja alrededor de un apoyo
+//   S.patron(ctx, ruta, periodo, color) un patrón que se repite cada `periodo` unidades (texturas)
 //   S.cuantas()                        cuántas hay cargadas
 //
 // - El manifest es un array de rutas relativas ("ingredients/raw/tomate.webp"). Solo se piden las
@@ -15,6 +17,9 @@
 // - Los juegos piden siempre las imágenes por su nombre .png: el fichero puede ser un WebP (lo que
 //   genera la fábrica: pesa unas 7 veces menos) o un PNG.
 // - ?sprites=0 en la dirección no carga ninguna: el juego se ve con sus dibujos por código.
+// - enCaja: los juegos de vista lateral (Tiny Rescue, Paper Ball) dicen, para cada sprite, qué
+//   trozo del mundo cubre alrededor de su punto de apoyo: caja = [x0, y0, x1, y1] en unidades del
+//   mundo (la misma con la que lo encuadra la fábrica). Se dibuja en (x + x0, y + y0).
 // - enRect: las imágenes hechas con el encuadre de un rectángulo del escenario (estaciones,
 //   muebles…) miden 2× el rectángulo más `margen` px a los lados y abajo, y lo que haga falta
 //   arriba (lo que sobresale): ese margen de arriba se deduce del tamaño de la imagen.
@@ -32,6 +37,7 @@
       this.margen = margen;
       this.imagenes = new Map();     // ruta lógica (.png) → Image, cuando ha cargado
       this.tenidas = new Map();
+      this.patrones = new Map();
     }
 
     static apagados() {
@@ -70,6 +76,27 @@
       const M = this.margen, w = img.width / 2, h = img.height / 2, arriba = h - z.h - M;
       ctx.drawImage(img, z.x - M, z.y - arriba, w, h);
       return true;
+    }
+
+    enCaja(ctx, ruta, caja, x, y, { color = null, escala = 1 } = {}) {
+      const img = caja && (color ? this.tenida(ruta, color) : this.imagen(ruta));
+      if (!img) return false;
+      const [x0, y0, x1, y1] = caja;
+      ctx.drawImage(img, x + x0 * escala, y + y0 * escala, (x1 - x0) * escala, (y1 - y0) * escala);
+      return true;
+    }
+
+    // Un patrón con la textura (teñida, si se da color) a `periodo` unidades por repetición,
+    // anclado al origen de las coordenadas en las que se pinte. Uno por ruta y color.
+    patron(ctx, ruta, periodo, color = null) {
+      const clave = ruta + "|" + (color || "");
+      if (this.patrones.has(clave)) return this.patrones.get(clave);
+      const img = color ? this.tenida(ruta, color) : this.imagen(ruta);
+      if (!img) return null;
+      const p = ctx.createPattern(img, "repeat");
+      if (p.setTransform && typeof DOMMatrix !== "undefined") p.setTransform(new DOMMatrix().scale(periodo / img.width));
+      this.patrones.set(clave, p);
+      return p;
     }
 
     // Multiplica la capa por el color y la recorta con su transparencia: una capa en gris claro

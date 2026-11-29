@@ -106,7 +106,8 @@ Las reglas, los datos y la física no tocan el DOM: funcionan igual en el navega
 | Game State Manager | `js/partida.js` | Estados (`preparando`, `jugando`, `pausado`, `ganado`), victoria y estrellas, bola perdida, acciones (dibujar, chincheta, borrar, deshacer), ayuda progresiva y modo libre. |
 | Drawing System | `js/dibujo.js` | Trazos en curso (uno por puntero), bloqueo al tocar objetos y paso a cuerpo físico. |
 | Input Manager | `js/entrada.js` | Pointer Events, con eventos *coalesced* y varios punteros a la vez. Sobre un dibujo: toque corto para la chincheta y mantener pulsado (o clic derecho) para borrar. |
-| Renderer | `js/render.js` | Canvas 2D: papel de cada mundo (cuaderno, cuadrícula, noche), ceras, sombras, sprites estables, máquinas animadas, papelera con cara, cera con cara en la punta del trazo, partículas. Vista girada 180°. |
+| Renderer | `js/render.js` | Canvas 2D: papel de cada mundo (cuaderno, cuadrícula, noche), ceras, sombras, sprites estables, máquinas animadas, papelera con cara, cera con cara en la punta del trazo, partículas. Vista girada 180°. Usa los gráficos de papel recortado si los hay y, si no, los dibuja por código. |
+| Gráficos | `js/sprites.js` | Sobre el cargador común (`public/lib/sprites.js`): dónde va cada sprite respecto a su apoyo (`CAJAS`) y las texturas que se repiten. Ver [Gráficos](#gráficos) y [`ASSETS.md`](ASSETS.md). |
 | Audio Manager | `js/audio.js` | Todo sintetizado con WebAudio: lápiz y "plop" con la nota de cada color, golpes, trampolín, botón, papelera, fanfarria y música que se inventa sobre la marcha. |
 | Interfaz | `js/ui.js` + `estilo.css` | Estuche de ceras, mundos y niveles, botones grandes con iconos dibujados (usan `mesa.alTocar`) y la tarjeta de fin de nivel. Todo va en `#ui`, que se gira entero. |
 | Un lado de juego | `js/lado.js` | Monta física, partida, dibujo, renderizador y entrada de un mundo, conecta los efectos comunes y lleva su bucle (física a 60 pasos por segundo fijos; dibujo a cada fotograma). |
@@ -127,6 +128,19 @@ La masa sale del área por la densidad. Cada cuerpo guarda su forma en coordenad
 - Como mucho hay 40 dibujos (el más antiguo desaparece). Lo que sale del escenario se elimina.
 
 **Librerías:** Matter.js 0.20 y poly-decomp 0.3, copiadas en `vendor/` (licencia MIT, ver `vendor/LICENCIAS.txt`) para que todo funcione sin internet.
+
+## Gráficos
+
+La bola, la papelera, las máquinas, las chinchetas, los decorados, la cera con cara, el lápiz y la cartulina del escenario son **papel recortado renderizado en 3D**: 29 imágenes, 238 KB. Los genera la fábrica común (`tools/fabrica-sprites/fabricar.sh paperball`). El inventario y cómo encajan están en [`ASSETS.md`](ASSETS.md).
+
+- **Los trazos de cera siguen por código:** lo que dibuja el jugador, los contornos, las vetas, el viento y la ayuda.
+- **El dibujo por código sigue de respaldo.** Si falta un sprite, o con `?sprites=0`, todo se dibuja como antes. La física no sabe si hay sprites.
+- **La papelera va en dos capas** (el fondo detrás de la bola y el frente de tiras delante): la bola se ve dentro a través de las rendijas.
+- **Lo que tiene el ancho de cada nivel:**
+  - la cinta y el ventilador van por trozos: dos extremos y un tramo que se repite;
+  - la cartulina rellena los sólidos, los objetos y la compuerta, teñida de su color.
+- **Lo que se mueve sigue animado por código:** el muelle que se aplasta, los rodillos y las hélices que giran, la tapa del botón y la cera que se balancea.
+- **Todos los modos los usan** (el juego, el modo libre, el duelo y el editor), y cada renderizador se repinta solo cuando llegan los sprites. El rendimiento no cambia: unos 0,1–0,2 ms por fotograma, a 60 fps.
 
 ## Añadir un nivel
 
@@ -157,7 +171,6 @@ Consejos de diseño, aprendidos al ajustar estos niveles:
 - Probarlo en la pantalla táctil de 24" y ajustar:
   - el grosor de los trazos y el tamaño de los botones;
   - los tiempos del toque: `C.toque` en `config.js` (toque corto 0,4 s, borrar 0,65 s, tolerancia de movimiento 12).
-- Gráficos generados (bola, papelera, texturas, decoración, personajes-cera), con el dibujo por código como respaldo.
 - La mesa sin "arriba": la vista se gira entera, y en el duelo cada jugador tiene su mitad y sus botones. Falta que cada jugador tenga su cera sin elegirla (con piezas físicas, una pieza-cera por jugador).
 - Cuerdas para cortar, más niveles por mundo y un 4.º mundo (papel kraft).
 - Editor: jugar «Mis niveles» desde el juego normal y grabar la solución al probar (para exportarla con el nivel).

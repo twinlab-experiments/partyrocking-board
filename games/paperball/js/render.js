@@ -207,7 +207,8 @@
     for (let i = 0; i < (d.n || 20); i++) {
       const x = d.x + (r() - 0.5) * d.w, y = d.y + (r() - 0.5) * d.h;
       ctx.globalAlpha = 0.5 + r() * 0.5;
-      estrella(ctx, x, y, 3 + r() * 6, r() < 0.3 ? "#ffd65a" : "#f3edd9");
+      const rr = 3 + r() * 6, color = r() < 0.3 ? "#ffd65a" : "#f3edd9";
+      if (!(SP() && SP().en(ctx, "decor/estrella.png", x, y, { color, escala: rr / 10 }))) estrella(ctx, x, y, rr, color);
     }
     ctx.restore();
   }
@@ -225,6 +226,25 @@
   }
 
   const DECORADOS = { sol, nube, hierba, flecha, luna, estrellas, engranaje };
+  // los que tienen sprite de papel recortado: su ruta y su escala (el sprite es del tamaño de referencia)
+  const DECORADOS_SPRITE = {
+    sol: (d) => ["decor/sol.png", d.r / 70],
+    nube: (d) => ["decor/nube.png", d.s || 1],
+    engranaje: (d) => ["decor/engranaje.png", d.r / 40],
+    luna: (d) => ["decor/luna.png", d.r / 60],
+    hierba: () => ["decor/hierba.png", 1],
+    flecha: () => ["decor/flecha.png", 1],
+  };
+  const SP = () => raiz.PBSprites;
+
+  function decorado(ctx, d) {
+    const s = DECORADOS_SPRITE[d.tipo] && SP();
+    if (s) {
+      const [ruta, escala] = DECORADOS_SPRITE[d.tipo](d);
+      if (s.en(ctx, ruta, d.x, d.y, { escala })) return;
+    }
+    DECORADOS[d.tipo](ctx, d);
+  }
 
   // ---------------------------------------------------------------- formas de los cuerpos
 
@@ -252,13 +272,13 @@
   function formaObjeto(g, pb, tinta = TINTA) {
     if (pb.forma === "circulo") {
       const ps = Array.from({ length: 25 }, (_, i) => ({ x: pb.centro.x + pb.radio * Math.cos((i / 24) * 6.283), y: pb.centro.y + pb.radio * Math.sin((i / 24) * 6.283) }));
-      g.fillStyle = pb.color || "#c9b8a6";
+      g.fillStyle = (SP() && SP().patron(g, "textures/cartulina.png", pb.color || "#c9b8a6")) || pb.color || "#c9b8a6";
       camino(g, ps); g.fill();
       rayado(g, ps, { color: tinta, separacion: 10, alfa: 0.25 });
       cera(g, ps, { color: tinta, ancho: 3.5, cerrado: true });
       return;
     }
-    g.fillStyle = pb.color || "#e0b27a";
+    g.fillStyle = (SP() && SP().patron(g, "textures/cartulina.png", pb.color || "#e0b27a")) || pb.color || "#e0b27a";
     camino(g, pb.puntos); g.fill();
     // vetas de madera, a lo largo del lado más largo
     let largo = 0, angulo = 0;
@@ -445,19 +465,20 @@
       const e = capa.getContext("2d");
       e.beginPath(); e.rect(R.x, R.y, R.w, R.h); e.clip();
       this._transformarMundo(e);
-      for (const d of nivel.decoracion || []) if (d.tipo !== "hierba" && DECORADOS[d.tipo]) DECORADOS[d.tipo](e, d);
+      for (const d of nivel.decoracion || []) if (d.tipo !== "hierba" && DECORADOS[d.tipo]) decorado(e, d);
       (nivel.solidos || []).forEach((s, i) => {
         e.save();
         e.translate(7, 9);
         e.fillStyle = papel.sombra;
         camino(e, s.puntos); e.fill();
         e.restore();
-        e.fillStyle = s.color || "#cfd8c0";
+        const carton = SP() && SP().patron(e, "textures/cartulina.png", s.color || "#cfd8c0");
+        e.fillStyle = carton || s.color || "#cfd8c0";
         camino(e, s.puntos); e.fill();
-        rayado(e, s.puntos, { color: mezclar(s.color || "#cfd8c0", "#3a2f25", 0.35), separacion: 13, alfa: 0.35, semilla: i + 1 });
+        if (!carton) rayado(e, s.puntos, { color: mezclar(s.color || "#cfd8c0", "#3a2f25", 0.35), separacion: 13, alfa: 0.35, semilla: i + 1 });
         cera(e, s.puntos, { color: s.estilo === "nube" ? "#9bb3c9" : papel.tinta, ancho: 4, cerrado: true, semilla: i + 40 });
       });
-      for (const d of nivel.decoracion || []) if (d.tipo === "hierba") hierba(e, d);
+      for (const d of nivel.decoracion || []) if (d.tipo === "hierba") decorado(e, d);
       aplicarGrano(e, W, H, 0.22);
       g.drawImage(capa, 0, 0);
       this.fondo = fondo;
@@ -500,7 +521,10 @@
       const pb = cuerpo.plugin.pb;
       if (pb.tipo === "dibujo") return this._sprite(pb, (g) => formaDibujo(g, pb), pb.puntos, pb.radio);
       if (pb.tipo === "objeto") return this._sprite(pb, (g) => formaObjeto(g, pb, this.papel.tinta), pb.puntos, pb.radio);
-      if (pb.tipo === "bola") return this._sprite(pb, (g) => formaBola(g, pb.radio), null, pb.radio);
+      if (pb.tipo === "bola") {
+        const img = SP() && SP().imagen("objects/bola.png");
+        return this._sprite(pb, (g) => (img ? SP().en(g, "objects/bola.png", 0, 0, { escala: pb.radio / 28 }) : formaBola(g, pb.radio)), null, pb.radio);
+      }
       return null;
     }
 
@@ -527,6 +551,7 @@
       if (!p) return;
       const { x, y, ancho: w, alto: h, abertura: ab } = p;
       const pts = [{ x: x - w / 2, y }, { x: x + w / 2, y }, { x: x + w / 2 + ab, y: y - h }, { x: x - w / 2 - ab, y: y - h }];
+      const conSprite = SP() && SP().imagen("objects/papelera.png") && SP().imagen("objects/papelera-fondo.png");
       const feliz = this.juego.partida.estado === "ganado" || performance.now() < (this.alegreHasta || 0);
       // Papelera viajera: su camino, con flechitas en los extremos, para ver hasta dónde va.
       if (p.mueve) {
@@ -541,6 +566,8 @@
         }
         ctx.restore();
       }
+      if (conSprite) SP().en(ctx, "objects/papelera.png", x, y);     // (con sprite: el frente de tiras, delante de la bola)
+      else {
       ctx.save();
       ctx.translate(7, 9); ctx.fillStyle = SOMBRA; camino(ctx, pts); ctx.fill();
       ctx.restore();
@@ -567,6 +594,7 @@
       // borde
       cera(ctx, [{ x: x - w / 2 - ab - 8, y: y - h }, { x: x + w / 2 + ab + 8, y: y - h }], { color: "#7d93a8", ancho: 14, semilla: 502, pasadas: 2 });
       cera(ctx, [{ x: x - w / 2 - ab - 8, y: y - h - 7 }, { x: x + w / 2 + ab + 8, y: y - h - 7 }], { color: tinta, ancho: 2.5, semilla: 503, pasadas: 1 });
+      }
       // cara
       const fx = x, fy = y - h * 0.45;
       const b = f.bola.position;
@@ -592,6 +620,12 @@
       ctx.fillStyle = "rgba(240, 120, 130, 0.35)";
       for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(fx + s * 46, fy + 8, 9, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
+    }
+
+    // El fondo de la papelera por dentro (con sprites): va detrás de la bola.
+    _papeleraFondo(ctx) {
+      const p = this.fisica.papelera;
+      if (p && SP() && SP().imagen("objects/papelera.png")) SP().en(ctx, "objects/papelera-fondo.png", p.x, p.y);
     }
 
     // ---------------------------------------------------------------- ayuda (trazo fantasma + lápiz)
@@ -649,6 +683,14 @@
           const aplastado = el.ultimo >= 0 ? 5 * k * Math.cos((1 - k) * 12) : 0;
           ctx.translate(d.x, d.y); ctx.rotate(el.angulo);
           const w = el.ancho;
+          if (SP() && SP().imagen("machines/muelle-tapa.png")) {    // (con sprites: base, resortes que se aplastan y tapa)
+            ctx.scale(w / 150, 1);
+            SP().en(ctx, "machines/muelle-base.png", 0, 0);
+            ctx.save(); ctx.translate(0, 15); ctx.scale(1, (11 - aplastado) / 11); SP().en(ctx, "machines/muelle-resortes.png", 0, -15); ctx.restore();
+            SP().en(ctx, "machines/muelle-tapa.png", 0, aplastado);
+            ctx.restore();
+            continue;
+          }
           ctx.fillStyle = "#8d99a6"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
           ctx.fillRect(-w / 2, 15, w, 7); ctx.strokeRect(-w / 2, 15, w, 7);
           ctx.strokeStyle = "#5d6b78"; ctx.lineWidth = 3.5; ctx.lineJoin = "round";
@@ -662,8 +704,16 @@
         } else if (el.tipo === "cinta") {
           // Cinta con rodillos y flechas que avanzan.
           const w = el.ancho, x0 = d.x - w / 2, y0 = d.y;
-          ctx.fillStyle = "#6f7782"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.roundRect(x0, y0, w, 26, 13); ctx.fill(); ctx.stroke();
+          const tramo = SP() && SP().imagen("machines/extremos/cinta-izq.png") && SP().patron(ctx, "textures/cinta.png");
+          if (tramo) {      // (con sprites: sus dos extremos y el tramo que se repite, con su sombra)
+            ctx.fillStyle = this.papel.sombra; ctx.beginPath(); ctx.roundRect(x0 + 7, y0 + 9, w, 26, 13); ctx.fill();
+            ctx.save(); ctx.translate(0, y0); ctx.fillStyle = tramo; ctx.fillRect(x0 + 26, 0, w - 52, 26); ctx.restore();
+            SP().en(ctx, "machines/extremos/cinta-izq.png", x0, y0);
+            SP().en(ctx, "machines/extremos/cinta-der.png", x0 + w, y0);
+          } else {
+            ctx.fillStyle = "#6f7782"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(x0, y0, w, 26, 13); ctx.fill(); ctx.stroke();
+          }
           const paso = 46, despl = ((f.tiempo * 60 * el.velocidad) % paso + paso) % paso;
           ctx.save();
           ctx.beginPath(); ctx.roundRect(x0 + 6, y0 + 3, w - 12, 20, 10); ctx.clip();
@@ -673,10 +723,11 @@
             ctx.beginPath(); ctx.moveTo(x - 6 * dir, y0 + 7); ctx.lineTo(x + 4 * dir, y0 + 13); ctx.lineTo(x - 6 * dir, y0 + 19); ctx.stroke();
           }
           ctx.restore();
-          ctx.fillStyle = "#c9ced6";
+          ctx.fillStyle = "#c9ced6"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
           for (const x of [x0 + 13, x0 + w - 13]) {
-            ctx.beginPath(); ctx.arc(x, y0 + 13, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             const a = f.tiempo * el.velocidad * 0.15 * 60 / 8;
+            if (tramo) { ctx.save(); ctx.translate(x, y0 + 13); ctx.rotate(a); SP().en(ctx, "machines/rodillo.png", 0, 0); ctx.restore(); continue; }
+            ctx.beginPath(); ctx.arc(x, y0 + 13, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.moveTo(x, y0 + 13); ctx.lineTo(x + 7 * Math.cos(a), y0 + 13 + 7 * Math.sin(a)); ctx.stroke();
           }
         } else if (el.tipo === "ventilador") {
@@ -699,7 +750,20 @@
             }
             ctx.restore();
           }
-          ctx.fillStyle = el.encendido ? "#9fc6d8" : "#a7adb5"; ctx.strokeStyle = tinta; ctx.lineWidth = 3.5;
+          const color = el.encendido ? "#9fc6d8" : "#a7adb5";
+          const tramo = SP() && SP().imagen("machines/extremos/ventilador-izq.png") && SP().patron(ctx, "textures/ventilador.png", color);
+          if (tramo) {      // (con sprites: la caja por trozos, teñida, con su sombra; y las hélices que giran)
+            const c = Math.cos(-el.angulo), s = Math.sin(-el.angulo);
+            ctx.fillStyle = this.papel.sombra; ctx.beginPath(); ctx.roundRect(-w / 2 + 7 * c - 9 * s, 7 * s + 9 * c, w, 46, 10); ctx.fill();
+            ctx.save(); ctx.translate(-w / 2, 0); ctx.fillStyle = tramo; ctx.fillRect(12, 0, w - 24, 46); ctx.restore();
+            SP().en(ctx, "machines/extremos/ventilador-izq.png", -w / 2, 0, { color });
+            SP().en(ctx, "machines/extremos/ventilador-der.png", w / 2, 0, { color });
+            const giro = el.encendido ? t / 60 : 0;
+            for (const cx of w > 200 ? [-w / 4, w / 4] : [0]) { ctx.save(); ctx.translate(cx, 23); ctx.rotate(giro); SP().en(ctx, "machines/helice.png", 0, 0); ctx.restore(); }
+            ctx.restore();
+            continue;
+          }
+          ctx.fillStyle = color; ctx.strokeStyle = tinta; ctx.lineWidth = 3.5;
           ctx.beginPath(); ctx.roundRect(-w / 2, 0, w, 46, 10); ctx.fill(); ctx.stroke();
           // rejilla y hélices (giran si está encendido)
           ctx.strokeStyle = "rgba(60, 60, 70, 0.45)"; ctx.lineWidth = 2;
@@ -728,6 +792,14 @@
             ctx.restore();
           }
           const w = el.ancho, alto = el.pulsado ? 5 : 12;
+          if (SP() && SP().imagen("machines/boton-tapa.png")) {    // (con sprites: la base y la tapa, que se hunde)
+            ctx.translate(d.x, d.y); ctx.scale(w / 120, 1);
+            SP().en(ctx, "machines/boton-base.png", 0, 0);
+            ctx.translate(0, -4); ctx.scale(1, alto / 12);
+            SP().en(ctx, "machines/boton-tapa.png", 0, 4, { color: el.pulsado ? "#3bb273" : "#e4572e" });
+            ctx.restore();
+            continue;
+          }
           ctx.fillStyle = "#8d99a6"; ctx.strokeStyle = tinta; ctx.lineWidth = 3;
           ctx.fillRect(d.x - w / 2 - 6, d.y - 4, w + 12, 4);
           ctx.fillStyle = el.pulsado ? "#3bb273" : "#e4572e";
@@ -735,7 +807,7 @@
         } else if (el.tipo === "compuerta") {
           const p = el.cuerpo.position;
           const ps = el.puntos.map((q) => ({ x: q.x + p.x, y: q.y + p.y }));
-          ctx.fillStyle = "#c98b4f";
+          ctx.fillStyle = (SP() && SP().patron(ctx, "textures/cartulina.png", "#c98b4f")) || "#c98b4f";
           camino(ctx, ps); ctx.fill();
           ctx.save(); camino(ctx, ps); ctx.clip();
           ctx.strokeStyle = "rgba(255, 214, 90, 0.85)"; ctx.lineWidth = 9;
@@ -752,6 +824,7 @@
     // Chinchetas: el punto fijo del papel, con su sombrita.
     _chinchetas(ctx) {
       for (const ch of this.fisica.chinchetas) {
+        if (SP() && SP().en(ctx, "objects/chincheta.png", ch.x, ch.y)) continue;
         ctx.save();
         ctx.fillStyle = "rgba(60, 40, 20, 0.25)";
         ctx.beginPath(); ctx.ellipse(ch.x + 5, ch.y + 7, 11, 9, 0, 0, Math.PI * 2); ctx.fill();
@@ -840,6 +913,9 @@
     frame(t, dt) {
       const ctx = this.ctx;
       const { fisica, partida, dibujo } = this.juego;
+      // (si han llegado sprites desde la última vez: el fondo y la bola se vuelven a pintar con ellos)
+      const nSprites = SP() ? SP().cuantas() : 0;
+      if (nSprites !== this._nSprites) { this._nSprites = nSprites; this.fondo = null; fisica.bola.plugin.pb.sprite = null; }
       if (!this.fondo) this._pintarFondo();
       ctx.save();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -857,6 +933,7 @@
         if (pv) {
           const c = Math.cos(o.angle), s = Math.sin(o.angle);
           const x = o.position.x + pv.x * c - pv.y * s, y = o.position.y + pv.x * s + pv.y * c;
+          if (SP() && SP().en(ctx, "objects/eje.png", x, y)) continue;
           ctx.fillStyle = "#9aa4ad"; ctx.strokeStyle = TINTA; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.stroke();
@@ -873,6 +950,7 @@
 
       // La bola respira un poco mientras espera.
       const espera = !partida.corriendo() ? Math.sin(t / 380) * 2.5 - 2.5 : 0;
+      this._papeleraFondo(ctx);
       this._ponerSprite(ctx, fisica.bola, this._spriteDe(fisica.bola), 1, espera);
 
       this._papelera(ctx, t);
@@ -914,6 +992,10 @@
     ctx.scale(1.35, 1.35);
     ctx.lineJoin = "round";
     ctx.strokeStyle = TINTA; ctx.lineWidth = 3;
+    if (SP() && SP().imagen("characters/cera.png")) {     // (con sprites: la cera teñida y su envoltorio; las rayas y la cara, aquí)
+      SP().en(ctx, "characters/cera.png", 0, 0, { color });
+      SP().en(ctx, "characters/cera-papel.png", 0, 0);
+    } else {
     // punta
     ctx.fillStyle = color;
     ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(11, -20); ctx.lineTo(-11, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -921,6 +1003,7 @@
     ctx.beginPath(); ctx.roundRect(-13, -92, 26, 74, 6); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
     ctx.beginPath(); ctx.rect(-13, -74, 26, 36); ctx.fill(); ctx.stroke();
+    }
     ctx.strokeStyle = color; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-9, -68); ctx.lineTo(9, -68); ctx.moveTo(-9, -44); ctx.lineTo(9, -44); ctx.stroke();
     // cara (mira hacia la punta)
@@ -939,6 +1022,7 @@
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(-0.7);
+    if (SP() && SP().en(ctx, "characters/lapiz.png", 0, 0)) { ctx.restore(); return; }
     ctx.lineJoin = "round";
     ctx.strokeStyle = TINTA; ctx.lineWidth = 3;
     ctx.fillStyle = "#f6d38a"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, -22); ctx.lineTo(-10, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
