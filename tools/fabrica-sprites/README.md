@@ -14,6 +14,7 @@ Los juegos **no** dependen de esto: solo usan las imágenes de su carpeta `asset
 | 🍳 Tiny Chefs | [`juegos/tinychefs/`](juegos/tinychefs/README.md) | 153 sprites (comida, platos, utensilios, estaciones, muebles, comensales, efectos, fondos y lo de cada local) |
 | 🐣 Tiny Rescue | [`juegos/tinyrescue/`](juegos/tinyrescue/README.md) | 36 sprites (tinis, piezas de madera, casas, elementos, decoración, nubes y texturas del terreno), en vista lateral |
 | ✏️ Paper Ball | [`juegos/paperball/`](juegos/paperball/README.md) | 29 sprites de papel recortado (la bola, la papelera, las máquinas por trozos, decorados, la cera con cara y la cartulina), de frente |
+| 🚀 Starship Arena | [`juegos/starshiparena/`](juegos/starshiparena/README.md) | 15 sprites de juguetes espaciales vistos desde arriba (naves en dos colores, meteoritos, dron, núcleo, energía, recarga, agujero negro, base y planetas) |
 
 ## Qué hace falta
 

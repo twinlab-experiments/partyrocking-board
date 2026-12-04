@@ -1,0 +1,182 @@
+[
+ {
+  "id": "naves/interceptor-cian",
+  "ruta": "ships/interceptor-cian.png",
+  "tam": [
+   512,
+   512
+  ],
+  "categoria": "naves",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "interceptor cian: flecha compacta, cabina de burbuja, dos motores"
+ },
+ {
+  "id": "naves/tanque-cian",
+  "ruta": "ships/tanque-cian.png",
+  "tam": [
+   512,
+   512
+  ],
+  "categoria": "naves",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "tanque espacial cian: casco hexagonal, cápsulas laterales, tres motores"
+ },
+ {
+  "id": "naves/interceptor-naranja",
+  "ruta": "ships/interceptor-naranja.png",
+  "tam": [
+   512,
+   512
+  ],
+  "categoria": "naves",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "interceptor naranja: flecha compacta, cabina de burbuja, dos motores"
+ },
+ {
+  "id": "naves/tanque-naranja",
+  "ruta": "ships/tanque-naranja.png",
+  "tam": [
+   512,
+   512
+  ],
+  "categoria": "naves",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "tanque espacial naranja: casco hexagonal, cápsulas laterales, tres motores"
+ },
+ {
+  "id": "enemigos/meteorito-1",
+  "ruta": "enemies/meteorito-1.png",
+  "tam": [
+   256,
+   256
+  ],
+  "categoria": "enemigos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "meteorito facetado (el juego lo escala: grande, mediano o pequeño)"
+ },
+ {
+  "id": "enemigos/meteorito-2",
+  "ruta": "enemies/meteorito-2.png",
+  "tam": [
+   256,
+   256
+  ],
+  "categoria": "enemigos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "meteorito facetado (el juego lo escala: grande, mediano o pequeño)"
+ },
+ {
+  "id": "enemigos/meteorito-3",
+  "ruta": "enemies/meteorito-3.png",
+  "tam": [
+   256,
+   256
+  ],
+  "categoria": "enemigos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "meteorito facetado (el juego lo escala: grande, mediano o pequeño)"
+ },
+ {
+  "id": "enemigos/dron",
+  "ruta": "enemies/dron.png",
+  "tam": [
+   256,
+   256
+  ],
+  "categoria": "enemigos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "dron enemigo morado, hexagonal y redondeado (los ojos, el juego)"
+ },
+ {
+  "id": "objetos/nucleo",
+  "ruta": "objects/nucleo.png",
+  "tam": [
+   420,
+   420
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la estación-núcleo (el juego la gira despacio)"
+ },
+ {
+  "id": "objetos/energia",
+  "ruta": "objects/energia.png",
+  "tam": [
+   160,
+   160
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "energía: un rayo verde que brilla"
+ },
+ {
+  "id": "objetos/recarga",
+  "ruta": "objects/recarga.png",
+  "tam": [
+   384,
+   384
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "plataforma de la estación de recarga (el anillo y la cruz, el juego)"
+ },
+ {
+  "id": "objetos/agujero",
+  "ruta": "objects/agujero.png",
+  "tam": [
+   448,
+   448
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "agujero negro: núcleo oscuro y disco de acreción violeta (el juego lo gira)"
+ },
+ {
+  "id": "objetos/base",
+  "ruta": "objects/base.png",
+  "tam": [
+   400,
+   400
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "la base (hangar) de cada jugador: plataforma de aterrizaje con flechas hacia la arena"
+ },
+ {
+  "id": "fondo/planeta-1",
+  "ruta": "backdrop/planeta-1.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "fondo",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "planeta violeta con manchas"
+ },
+ {
+  "id": "fondo/planeta-2",
+  "ruta": "backdrop/planeta-2.png",
+  "tam": [
+   360,
+   360
+  ],
+  "categoria": "fondo",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "planeta turquesa con anillo"
+ }
+]

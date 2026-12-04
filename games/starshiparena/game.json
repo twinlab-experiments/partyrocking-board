@@ -1,0 +1,9 @@
+{
+  "name": "Starship Arena",
+  "icon": "🚀",
+  "order": 40,
+  "description": "Pilota tu nave por la arena espacial: dispara sola, esquiva meteoritos y drones y proteged juntos el núcleo.",
+  "minPlayers": 1,
+  "maxPlayers": 2,
+  "pieces": ["pareja-30", "nave-interceptor", "nave-tanque"]
+}

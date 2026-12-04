@@ -14,12 +14,13 @@ Ya está hecho:
 
 - servidor local sin dependencias;
 - SDK de la mesa (`mesa.js`), con **fichas en pantalla** (`fichas.js`) para arrastrar y soltar;
-- tres juegos: ✏️ **Paper Ball Physics**, 🐣 **Tiny Rescue** y 🍳 **Tiny Chefs** (ver [Juegos](#juegos));
+- cuatro juegos: ✏️ **Paper Ball Physics**, 🐣 **Tiny Rescue**, 🍳 **Tiny Chefs** y 🚀 **Starship Arena** (el primero físico-digital, para piezas que se mueven sobre la pantalla; ver [Juegos](#juegos));
 - piezas comunes para los juegos: gestor de niveles y progreso (`gestor-niveles.js`), sintetizador de sonido (`sonido.js`), sprites (`sprites.js` y la fábrica `tools/fabrica-sprites/`) y efectos visuales (`efectos.js`); ver [Componentes reutilizables](#componentes-reutilizables);
 - un juego de ejemplo (🏠 **Cada una a su casa**) que sirve de plantilla;
 - menú principal;
 - para la fase 2, ya preparado:
-  - reconocimiento y seguimiento de piezas físicas, con pruebas automáticas;
+  - reconocimiento y seguimiento de piezas físicas de tres patas, con pruebas automáticas;
+  - **piezas de dos contactos** (experimental, `parejas.js`): las que la Lenovo ve mientras se sujetan, con su eje, su rumbo, sus pérdidas y su recuperación;
   - simulador de piezas;
   - 🔍 **Detector de piezas**, con calibración.
 
@@ -32,7 +33,7 @@ Necesitas [Node.js](https://nodejs.org) 18 o superior. No hay que instalar nada 
 ```bash
 npm start        # http://localhost:8080/
 npm test         # pruebas sin navegador (reconocimiento de piezas + servidor + los juegos)
-npm run e2e      # pruebas de Tiny Chefs en el navegador (necesita Playwright, ver test/e2e/navegador.js)
+npm run e2e      # pruebas de Tiny Chefs y Starship Arena en el navegador (necesita Playwright, ver test/e2e/navegador.js)
 ```
 
 - **En tu ordenador:** abre `http://localhost:8080/` y juega con el ratón: un clic es un toque y arrastrar mueve las fichas. Es todo lo que hace falta en la fase 1.
@@ -49,12 +50,13 @@ npm run e2e      # pruebas de Tiny Chefs en el navegador (necesita Playwright, v
 | ✏️ **Paper Ball Physics** | 1–4 | Lo que dibujas cobra vida: rampas, puentes, barreras y pesos con físicas reales (Matter.js) para meter una bola de papel en la papelera. Chinchetas para clavar dibujos, estrellas según los dibujos usados y una ayuda que aparece si te atascas. 15 niveles en 3 mundos (cuaderno, máquinas y noche) con trampolines, cintas, ventiladores, botones, compuertas y una papelera que se mueve, un modo libre sin objetivo, un duelo para dos jugadores enfrentados (cada uno en su mitad de la pantalla, orientada hacia él) y un editor de niveles. Varios jugadores pueden dibujar a la vez, cada uno con su cera, y la vista se gira 180° para el otro lado de la mesa. Detalles en [`games/paperball/README.md`](games/paperball/README.md). |
 | 🐣 **Tiny Rescue** | 1–4 | Los tinis salen de casa y andan solos: hay que colocar piezas (puente, rampa, escalera, barrera, trampolín, ventilador, flecha, colchón, globo y portal) para llevarlos a la meta. 14 niveles con dificultad progresiva y varias soluciones, botones que abren puertas, cintas, charcos, erizos dormidos y tinis de colores que van cada uno a su casa, un modo cooperativo con un inventario a cada lado de la mesa, una carrera para dos con la pantalla partida (11 niveles, gana quien lleva antes sus tinis a casa en 3 rondas), un editor de niveles (se prueban, graban su solución y se juegan en «Mis niveles»), la vista que se gira 180°, inventario lateral con arrastrar y soltar, bayas para la tercera estrella, una línea de puntos que enseña por dónde irán y una mano que enseña en los primeros niveles. Pensado para piezas físicas: toda la entrada pasa por un gestor de piezas (`colocar`, `mover`, `rotar`, `quitar`) y ya escucha los sucesos `pieza:*` de la mesa. Detalles en [`games/tinyrescue/README.md`](games/tinyrescue/README.md). |
 | 🍳 **Tiny Chefs** | 1–4 | Cocina cooperativa sin personajes que manejar: los comensales piden platos con dibujos y los jugadores tocan la cocina directamente. Se arrastran ingredientes de la despensa a las estaciones, se corta con toques, se bate y se remueve manteniendo pulsado, y la sartén, la olla, la parrilla y el horno cocinan solos (y se queman si se olvidan). Cuatro locales que cambian al subir de nivel (cocina casera, hamburguesería, pizzería y braserí, cada uno con sus estaciones y su aspecto) y un restaurante final, 16 recetas con extras, platos que vuelven sucios al fregadero, utensilios opcionales (cuchillo, batidor, espátula, cuchara, molinillo y esponja), 13 niveles que abren las estaciones poco a poco, una cocina libre sin prisas, un recetario en dibujos, hora punta y rachas, música por nivel, un editor de niveles, la vista que se gira 180°, un modo para los dos lados de la mesa, estrellas y cocina que se adaptan a cuántos cocinan y varias manos a la vez. Toda la entrada pasa por operaciones semánticas (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`) que ya escuchan también los utensilios físicos. Detalles en [`games/tinychefs/README.md`](games/tinychefs/README.md). |
+| 🚀 **Starship Arena** | 1–2 | Acción espacial cooperativa físico-digital: cada jugador mueve y gira su nave de juguete sobre la pantalla (o una ficha), que dispara sola. Hay que esquivar meteoritos que se parten y drones que persiguen, recoger energía, recargarse, evitar agujeros negros y proteger juntos el núcleo durante varias oleadas. 5 misiones, súper automático (ráfaga o escudo), bases que son hangar y taller, HUD hacia cada jugador, sprites de juguete y partículas que salen de fuera de las piezas. Funciona con fichas, piezas de **dos contactos** (experimental), de tres patas (tipo y orientación) y un contacto. Detalles en [`games/starshiparena/README.md`](games/starshiparena/README.md). |
 | 🏠 **Cada una a su casa** | 1–4 | Ejemplo y plantilla de fichas en pantalla: lleva cada ficha a su casa. |
 | 🔍 **Detector de piezas** | — | Herramienta para la fase 2: toques, piezas reconocidas y calibración. |
 
-### 🚀 Starship Arena — próximo juego (propuesta)
+### 🚀 Starship Arena — diseño y referencias
 
-**Estado: diseño, todavía no implementado.** Arena espacial cenital de acción físico-digital. Cada jugador pilota una nave de juguete desplazándola y, cuando el reconocimiento lo permita, girándola sobre la mesa. Los disparos, escudos, estelas y peligros son digitales. La pieza es el protagonista y no un mando convencional.
+**Estado: MVP cooperativo implementado** (ver [`games/starshiparena/README.md`](games/starshiparena/README.md)); las piezas físicas, **por validar en la Lenovo**. Lo que sigue es el diseño de partida y las referencias, que siguen valiendo para lo que falta. Arena espacial cenital de acción físico-digital. Cada jugador pilota una nave de juguete desplazándola y, cuando el reconocimiento lo permita, girándola sobre la mesa. Los disparos, escudos, estelas y peligros son digitales. La pieza es el protagonista y no un mando convencional.
 
 #### Jugabilidad
 
@@ -98,11 +100,12 @@ Seguir el [stack común](#stack-arquitectura-y-convenciones): JavaScript sin com
 - Reglas UMD sin DOM (`config.js`, `niveles.js`, `partida.js`), mundo lógico inicial 1920 × 1080, paso fijo 1/60 s y render con requestAnimationFrame; aprovechar refresco de imagen sin duplicar la velocidad de simulación. Colisiones sencillas, sin motor externo inicialmente.
 - Adaptadores en `entrada.js`: fichas (`pieza:cogida`, `pieza:movida`, `pieza:soltada`), físicas (`pieza:puesta`, `pieza:movida`, `pieza:quitada`) y opción experimental de un contacto a las mismas operaciones semánticas (`vincularNave`, `moverNave`, `orientarNave`, `activarHabilidad`, `perderContacto`, `recuperarContacto`). Estado independiente por jugador.
 - Reutilizar MesaGestorNiveles, MesaSonido, MesaSprites, fábrica Blender/Pillow y MesaEfectos. Sucesos de reglas para audio y partículas, fondo en caché, dibujo por código de respaldo, `?sprites=0` y `?efectos=poco|nada`. Botones con `mesa.alTocar`, HUD orientado hacia ambos bordes, giro de 180°.
-- [ ] MVP: arena para 1–2 jugadores, fichas arrastrables, disparo automático, enemigo, meteoritos, escudo, energía, oleadas, final y reinicio.
-- [ ] Validación física: un contacto, simulador de tres patas y piezas reales; pérdidas y recuperación de contacto.
-- [ ] Ampliación: duelo, jefes, clases complementarias, escolta y nuevos peligros.
-- [ ] Pulido: sprites propios, audio, progresión, estrellas, editor, README y ASSETS.md propios.
-- [ ] Pruebas: `test/starshiparena.js` en `npm test`: dos entradas independientes, orientación, disparos, impactos, colisiones rápidas, oleadas ganables que no se ganen sin actuar, pérdida/recuperación, puntuación y reinicio. E2E con ratón, multitáctil y F2; comprobar en Lenovo con dos personas. No considerar el hardware validado por el simulador.
+- [x] MVP: arena para 1–2 jugadores, fichas arrastrables, disparo automático, drones, meteoritos, escudo, energía, recarga, agujero negro, oleadas, 5 misiones, final y reinicio.
+- [x] Piezas de dos contactos (`public/lib/parejas.js`): reconocimiento por distancia en mm, eje, rumbo (180° resueltos por la base, la continuidad y el movimiento), pérdidas breves y de un contacto, sin intercambiar identidades; el Detector y el simulador las diagnostican. Modo experimental de un contacto. Naves de tres patas en el catálogo (tipo y orientación).
+- [ ] Validación física en la Lenovo: medir la pieza de dos contactos, ajustar tolerancia y tiempos, dos naves a la vez, dedos y manos, tamaño y 120 Hz (lista en el README del juego, «Pruebas pendientes en la mesa»).
+- [ ] Ampliación: duelo, jefes, clases complementarias elegibles, escolta y nuevos peligros.
+- [x] Pulido: sprites propios con la fábrica, audio, progresión y estrellas, README y ASSETS.md propios. [ ] Editor de misiones.
+- [x] Pruebas: `test/starshiparena.js` y `test/parejas.js` en `npm test`; e2e con ratón, dos dedos, piezas de dos contactos hechas con toques reales y F2. **El hardware no está validado por el simulador.**
 
 #### Referencias visuales para el desarrollo (Claude Code)
 
@@ -245,6 +248,22 @@ Así, la pantalla ve tres toques a la vez, y `piezas.js` busca entre todos los t
 
 Como todo se mide en milímetros, la pantalla tiene que estar **calibrada**: hay que saber cuántos mm mide cada píxel. Eso se hace en el Detector (ver [Calibración](#calibración)).
 
+### Piezas de dos contactos (experimental)
+
+Las pruebas en la Lenovo T24D-4t muestran que una pieza con dos patas conductoras se ve **mientras se sujeta** (la mano cierra el circuito), a ratos con un solo contacto, y desaparece al soltarla. Para ellas está `public/lib/parejas.js` (`MesaParejas`, sin DOM, `test/parejas.js`), que el Seguidor usa con los toques que no son de una pieza de tres patas (`new Mesa({ parejas: true })`):
+
+- **Qué es una pieza:** dos toques a la distancia de un tipo (30 mm ± 3 por defecto) que la mantienen 100 ms. La distancia, la tolerancia y si los contactos van a lo largo o de ala a ala se ajustan en el Detector («Usar medida») y se guardan en `localStorage` («mesa.parejas»). Si dos «contactos» se separan después más del doble de la tolerancia, eran dedos: la pieza se rompe.
+- **Pose:** centro, eje (0–180°), **rumbo** (0–360°) y velocidad.
+- **Los 180°:** dos contactos no dicen cuál es el frente. El rumbo sigue la **continuidad** (el sentido más cercano al anterior). Al ponerla, lo fija el juego (`mesa.fijarRumbo(uid, grados)`, p. ej. hacia la arena desde su base). Tras una pérdida larga queda `dudoso` y lo corrige la **dirección del movimiento**. `mesa.voltear(uid)` le da la vuelta.
+- **Pérdidas:**
+  - con un solo contacto, se sigue con él (`parcial`), y el otro se reengancha al volver;
+  - sin ninguno, la pieza queda `perdida` con su última pose y vuelve con el **mismo uid** si reaparece cerca (con un contacto basta si ha sido breve);
+  - tras 4 s, se da por quitada.
+- **Sin intercambiar identidades:** al recuperar, se reparte primero lo más cercano.
+- **Para el juego:** las zonas de salida (de quién es cada pieza) y qué hacer con las pérdidas largas los decide el juego (ver Starship Arena).
+
+Sucesos: `pieza:puesta`, `pieza:movida`, `pieza:perdida`, `pieza:recuperada` y `pieza:quitada` (con `rota: true` si eran dedos). La pieza lleva `puntos: 2`, `eje`, `velocidad`, `parcial`, `dudoso` y `contactos`.
+
 ### Catálogo
 
 Las piezas que la mesa conoce están en `public/lib/catalogo.js`:
@@ -305,6 +324,7 @@ El software ya tolera parte de esto: una pieza puede perder contacto 250 ms sin 
 - **`public/lib/catalogo.js`** (`MesaCatalogo`): las piezas que existen.
 - **`public/lib/mesa.js`** (`Mesa`): el SDK que cargan todas las páginas. Recoge los toques, alimenta al Seguidor, reparte los sucesos y añade el simulador, la calibración, el botón ⌂ para volver al menú y `alTocar()` para los botones.
 - **`public/lib/fichas.js`** (`MesaFicha`): las fichas en pantalla de la fase 1. Se crean con `mesa.ficha()`. Los toques sobre una ficha (`data-ficha`) los gestiona ella y no cuentan como dedos de la mesa.
+- **`public/lib/parejas.js`** (`MesaParejas`, sin DOM): las piezas de dos contactos (experimental): reconocimiento por distancia, eje, rumbo, pérdidas y recuperación. Lo usa el Seguidor si la mesa se crea con `parejas: true` (Starship Arena y el Detector).
 - **`public/lib/simulador.js`**: las piezas virtuales con el ratón. Generan sus tres toques en la posición exacta de sus patas, así que pasan por el mismo reconocedor que las reales.
 - **`public/lib/mesa.css`**: los estilos comunes (pantalla completa, sin selección, sin zoom ni scroll con los dedos).
 - **`public/lib/gestor-niveles.js`** (`MesaGestorNiveles`, sin DOM): orden, desbloqueo y mejores estrellas de los niveles de un juego, guardados en `localStorage` con la clave de cada juego. Lo usan Tiny Rescue y Tiny Chefs.
@@ -409,7 +429,8 @@ Propias de cada juego:
 <script src="/lib/fichas.js"></script>
 <script src="/lib/mesa.js"></script>
 <script>
-  const mesa = new Mesa();          // opciones: { botonMenu: false, seguidor: { gracia, esperaDedo, tolerancia } }
+  const mesa = new Mesa();          // opciones: { botonMenu: false, seguidor: { gracia, esperaDedo, tolerancia },
+                                    //   parejas: true (piezas de dos contactos; carga antes /lib/parejas.js) }
 
   mesa.ficha({ tipo: "ficha-roja", x: 200, y: 300 });
   mesa.on("pieza:soltada", (p) => { /* p = {uid, tipo, nombre, color, x, y, angulo, xMm, yMm, origen, ficha, …} */ });
@@ -424,7 +445,8 @@ Propias de cada juego:
 | `on(suceso, fn)` / `off(suceso, fn)` | Escucha un suceso. `on` devuelve una función para dejar de escuchar. |
 | `ficha(op)` / `fichas()` | Crea una ficha en pantalla y la lista de las que hay (ver [Fichas en pantalla](#fichas-en-pantalla-fase-1)). |
 | Sucesos de fichas en pantalla | `pieza:cogida`, `pieza:movida`, `pieza:tocada`, `pieza:soltada` |
-| Sucesos de piezas físicas | `pieza:puesta`, `pieza:movida`, `pieza:quitada` |
+| Sucesos de piezas físicas | `pieza:puesta`, `pieza:movida`, `pieza:quitada`; las de dos contactos, además, `pieza:perdida` y `pieza:recuperada` |
+| `fijarRumbo(uid, grados)` / `voltear(uid)` | Piezas de dos contactos: fija hacia dónde mira (resuelve los 180°) o le da la vuelta. |
 | Sucesos de dedos | `dedo:abajo`, `dedo:movido`, `dedo:arriba`, `dedo:cancelado` (aquel "dedo" era en realidad la primera pata de una pieza). Los toques sobre una ficha en pantalla no son dedos. |
 | `suceso` | Cualquiera de los anteriores, como `{tipo, pieza \| dedo}` |
 | `piezas()` / `dedos()` / `toques()` | Lo que hay ahora sobre la mesa. `piezas()` incluye las fichas en pantalla (`origen: "pantalla"`) y las físicas (`origen: "fisica"`). Las físicas con `perdida: true` están en su periodo de gracia. |
@@ -469,6 +491,12 @@ Para probar el reconocimiento de **piezas físicas** (fase 2) sin pantalla táct
 
 Las piezas virtuales generan sus tres toques, así que prueban el reconocedor de verdad. Sin el simulador, el ratón también funciona como un dedo.
 
+Si la página usa piezas de dos contactos (Starship Arena, el Detector), la bandeja también las tiene, con dos opciones para parecerse a la Lenovo:
+- **«solo al sujetarla»** (por defecto): sus dos contactos solo se ven mientras se arrastra, y al soltarla desaparecen;
+- **«parpadeo»**: a ratos se pierde un contacto, o los dos, y vuelve con otro id.
+
+El Detector, además de calibrar, **mide la distancia entre dos toques** (para ajustar la pieza de dos contactos), enseña su variación, la **estabilidad** de cada pieza (cuánto tiempo con dos contactos, uno o ninguno), su rumbo y su velocidad, y el tamaño de cada contacto si la pantalla lo da.
+
 ## Calibración
 
 Hace falta para las piezas físicas. Las fichas en pantalla también la usan para su tamaño en mm, pero funcionan sin calibrar.
@@ -487,14 +515,15 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
 | Componente | Global | Para qué | Cómo se usa | Lo usan | Pruebas |
 |---|---|---|---|---|---|
 | `mesa.js` + `mesa.css` | `Mesa` | El SDK: toques → sucesos `pieza:*` y `dedo:*`, `alTocar` para botones, calibración, simulador (F2) y botón ⌂ | `const mesa = new Mesa(); mesa.on("pieza:soltada", …)` | todas las páginas | `npm test` (piezas) |
-| `fichas.js` | `MesaFicha` | Fichas en pantalla que se arrastran y emiten los mismos sucesos que las piezas físicas (fase 1) | `mesa.ficha({…})` | ejemplo | a mano y e2e |
+| `fichas.js` | `MesaFicha` | Fichas en pantalla que se arrastran y emiten los mismos sucesos que las piezas físicas (fase 1) | `mesa.ficha({…})` | ejemplo, Starship Arena (las naves en pantalla) | a mano y e2e |
 | `piezas.js` + `catalogo.js` | `MesaPiezas`, `MesaCatalogo` | Reconocer piezas físicas (tríos de toques) y seguirlas en el tiempo (fase 2) | lo usa `mesa.js` | todas las páginas (a través de `mesa.js`); el Detector, directamente | `test/piezas.js` |
-| `simulador.js` | — | Piezas físicas virtuales con el ratón, que pasan por el mismo reconocedor | `?sim=1` o F2 | todas | a mano |
-| `gestor-niveles.js` | `MesaGestorNiveles` | Orden, desbloqueo y mejores estrellas de los niveles, en `localStorage` con la clave de cada juego. Sin DOM | `new MesaGestorNiveles(niveles, almacen, "<juego>.progreso")` | Tiny Rescue, Tiny Chefs | en las pruebas de cada juego |
-| `sonido.js` | `MesaSonido` | Sintetizador WebAudio (tonos, ruido, repeticiones mínimas, silencio guardado) y musiquilla pentatónica que cambia sobre la marcha. Sin ficheros de audio | cada juego lo extiende con sus sonidos (`js/audio.js`) | Tiny Rescue, Tiny Chefs | a mano |
-| `sprites.js` | `MesaSprites` | Imágenes de `assets/` (manifest, WebP), decodificadas antes de usarse, con el dibujo por código de respaldo y `?sprites=0` | `centrada`, `enRect`, `enCaja` (alrededor de un apoyo), `patron` (texturas que se repiten), `tenida` (capas grises teñidas); si devuelve `false`, se dibuja por código | los tres | la validación de cada juego |
-| `efectos.js` | `MesaEfectos` | Partículas y efectos visuales: fuego, llamarada, ascuas, humo, vapor, chispas, estrellitas, purpurina, confeti (también de papel), polvo, gotas, trozos, virutas, corazones, estela, onda y destello. Sin dependencias y **sin efectos secundarios**: no crea lienzos, no tiene bucle propio, no escucha toques, no deja nada global; dibuja con la transformación que ya tenga el juego. Sin DOM | `const ef = new MesaEfectos()`; `ef.lanzar("purpurina", x, y, {n, color, colores, fuerza, escala, capa})` para una ráfaga; `ef.seguir(clave, "fuego", x, y, op)` en cada fotograma para lo continuo (se apaga solo); `ef.actualizar(dt)` y `ef.dibujar(ctx, capa)`. Un juego puede poner sus texturas con `imagen(textura, color)` | los tres | `test/efectos.js` |
-| `tools/fabrica-sprites/` | — | Fábrica de sprites: Blender sin ventana y Pillow, con un núcleo común y un módulo por juego. Escribe el manifest, revisa cada sprite y hace hojas de contacto. No la usa el navegador | `fabricar.sh <juego>` (ver su [README](tools/fabrica-sprites/README.md)) | los tres | `validar-assets.js` en `npm test` |
+| `parejas.js` | `MesaParejas` | **Piezas de dos contactos** (experimental): reconocimiento por distancia en mm, centro, eje, rumbo (180° resueltos por el juego, la continuidad y el movimiento), velocidad, pérdidas breves y de un contacto, recuperación sin intercambiar identidades. Sin DOM | `new Mesa({ parejas: true })`; sucesos `pieza:*` con `puntos: 2`; `mesa.fijarRumbo(uid, g)` | Starship Arena, el Detector | `test/parejas.js` |
+| `simulador.js` | — | Piezas físicas virtuales con el ratón, que pasan por el mismo reconocedor; también de dos contactos («solo al sujetarla», «parpadeo») | `?sim=1` o F2 | todas | a mano y e2e |
+| `gestor-niveles.js` | `MesaGestorNiveles` | Orden, desbloqueo y mejores estrellas de los niveles, en `localStorage` con la clave de cada juego. Sin DOM | `new MesaGestorNiveles(niveles, almacen, "<juego>.progreso")` | Tiny Rescue, Tiny Chefs, Starship Arena | en las pruebas de cada juego |
+| `sonido.js` | `MesaSonido` | Sintetizador WebAudio (tonos, ruido, repeticiones mínimas, silencio guardado) y musiquilla pentatónica que cambia sobre la marcha. Sin ficheros de audio | cada juego lo extiende con sus sonidos (`js/audio.js`) | Tiny Rescue, Tiny Chefs, Starship Arena | a mano |
+| `sprites.js` | `MesaSprites` | Imágenes de `assets/` (manifest, WebP), decodificadas antes de usarse, con el dibujo por código de respaldo y `?sprites=0` | `centrada`, `enRect`, `enCaja` (alrededor de un apoyo), `patron` (texturas que se repiten), `tenida` (capas grises teñidas); si devuelve `false`, se dibuja por código | los cuatro | la validación de cada juego |
+| `efectos.js` | `MesaEfectos` | Partículas y efectos visuales: fuego, llamarada, ascuas, humo, vapor, chispas (también en cono, con `angulo`), estrellitas, purpurina, confeti (también de papel), polvo, gotas, trozos, virutas, corazones, **propulsor** (emisor direccional, con `angulo`), estela, onda y destello. Sin dependencias y **sin efectos secundarios**: no crea lienzos, no tiene bucle propio, no escucha toques, no deja nada global; dibuja con la transformación que ya tenga el juego. Sin DOM | `const ef = new MesaEfectos()`; `ef.lanzar("purpurina", x, y, {n, color, colores, fuerza, escala, capa})` para una ráfaga; `ef.seguir(clave, "fuego", x, y, op)` en cada fotograma para lo continuo (se apaga solo); `ef.actualizar(dt)` y `ef.dibujar(ctx, capa)`. Un juego puede poner sus texturas con `imagen(textura, color)` | los cuatro | `test/efectos.js` |
+| `tools/fabrica-sprites/` | — | Fábrica de sprites: Blender sin ventana y Pillow, con un núcleo común y un módulo por juego. Escribe el manifest, revisa cada sprite y hace hojas de contacto. No la usa el navegador | `fabricar.sh <juego>` (ver su [README](tools/fabrica-sprites/README.md)) | los cuatro | `validar-assets.js` en `npm test` |
 
 **Ajustes comunes por la dirección o por la mesa:**
 - `?sprites=0`: sin sprites, todo con el dibujo por código.
@@ -507,7 +536,11 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
 - **Fondo fijo en caché**, pintado una vez por nivel, y en cada fotograma solo lo que se mueve. Lo que se mueve del fondo (los decorados de Paper Ball, las nubes de Tiny Rescue) se pinta una vez en su propio recorte y se mueve en cada fotograma; si va detrás de algo fijo, el fondo se parte en dos capas.
 - **Los sucesos de la lógica deciden los efectos** en un solo sitio (`js/efectos.js` en Tiny Rescue y Tiny Chefs, `js/lado.js` en Paper Ball): la lógica emite «se ha quemado», «ha llegado a casa», «ha chocado», y ahí se elige el sonido, la partícula y la animación.
 - **Las animaciones de reacción solo cambian el dibujo**, nunca la física ni las reglas: la bola que se aplasta al chocar, la papelera que se tambalea, el muelle que se aplasta.
-- **Un asa para depurar en la consola**: `window.paperball`, `window.tinyrescue`, `window.tinychefs`.
+- **Un asa para depurar en la consola**: `window.paperball`, `window.tinyrescue`, `window.tinychefs`, `window.starshiparena`.
+- **Operaciones semánticas para toda la entrada** (Tiny Chefs, Tiny Rescue, Starship Arena): fichas, dedos y piezas físicas de dos o de tres contactos pasan por las mismas operaciones, y un adaptador sin DOM (`js/entrada.js`) las traduce, con sus pruebas en Node.
+- **Zonas de salida para piezas que se mueven** (Starship Arena): una pieza es del jugador en cuya base se pone; fuera de las bases solo recupera una nave perdida cercana sin dudas; tras una pérdida larga, deja de actuar sin perder su sitio.
+
+**Candidatos a común** (están en un juego; pasarlos a `public/lib/` cuando otro juego los necesite): de Starship Arena, `js/fisica.js` (choques rápidos de segmento contra círculo, campos de fuerza, asistencia de puntería, direcciones con los ángulos de la mesa), los proyectiles y las habilidades por clase de nave (datos en `config.js`), y su `js/entrada.js` como plantilla de entrada para piezas que se mueven.
 
 ## Pruebas
 
@@ -516,6 +549,7 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
   - el reconocimiento de cada pieza en 200 posiciones y giros al azar con ruido;
   - varias piezas a la vez, piezas en espejo, el seguimiento (patas que parpadean, piezas que se apoyan pata a pata, toques rápidos);
   - el servidor;
+  - las piezas de dos contactos (`parejas.js`): distancia y tolerancia, dedos que no mantienen la distancia, pose y velocidad, rumbo continuo, los 180° (fijados y por el movimiento), parcial y reenganche, pérdidas breves y largas, dos piezas que se cruzan sin cambiarse, y que las de tres patas y los dedos siguen igual;
   - los efectos comunes (`efectos.js`): que cada efecto da partículas válidas y todas mueren, la semilla, los efectos continuos que se apagan solos, el máximo, el nivel «poco» y «nada», las capas, las texturas propias de un juego y que no toca nada global;
   - Paper Ball Physics:
     - la geometría de los trazos;
@@ -535,7 +569,8 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
     - varias manos a la vez sin duplicar nada;
     - comensales, paciencia, puntos, estrellas y modos;
     - unos cocineros de prueba que juegan cada nivel con las operaciones semánticas (estrellas ajustadas según cuántos cocinan).
-- `npm run e2e` juega Tiny Chefs en Chromium con el ratón y con dedos (eventos táctiles reales) y comprueba que no hay errores en la consola. Usa Playwright, que **no** es una dependencia del proyecto: `npm i --no-save playwright && npx playwright install chromium`.
+- Starship Arena (`test/starshiparena.js`): reglas, entrada de todos los orígenes, pérdidas y recuperación, colisiones rápidas, que cada misión se gana con un piloto de prueba y no sin hacer nada, puntuación y reinicio.
+- `npm run e2e` juega Tiny Chefs y Starship Arena en Chromium con el ratón y con dedos (eventos táctiles reales; en Starship Arena, también piezas de dos contactos hechas con toques reales y el simulador F2) y comprueba que no hay errores en la consola. Usa Playwright, que **no** es una dependencia del proyecto: `npm i --no-save playwright && npx playwright install chromium`.
 - A mano: los juegos con el ratón o en una pantalla táctil, y el Detector, con el simulador o con piezas de verdad.
 
 ## Estructura
@@ -547,6 +582,7 @@ public/lib/
   fichas.js             fichas en pantalla para arrastrar y soltar (fase 1)
   piezas.js             reconocimiento y seguimiento de piezas físicas (sin DOM, probado en Node)
   catalogo.js           piezas que existen
+  parejas.js            piezas de dos contactos (experimental; sin DOM, probado en Node)
   simulador.js          piezas físicas virtuales con el ratón
   mesa.css              estilos comunes
   gestor-niveles.js     niveles, desbloqueo y estrellas guardadas (lo comparten los juegos)
@@ -558,6 +594,7 @@ games/
   paperball/            ✏️ Paper Ball Physics (js/ módulos, vendor/ Matter.js, README.md propio)
   tinyrescue/           🐣 Tiny Rescue (js/ módulos, README.md propio)
   tinychefs/            🍳 Tiny Chefs (js/ módulos, assets/ sprites, README.md e inventario de gráficos ASSETS.md)
+  starshiparena/        🚀 Starship Arena (js/ módulos, assets/ sprites, README.md y ASSETS.md)
   ejemplo/              🏠 Cada una a su casa: juego de ejemplo y plantilla
   detector/             diagnóstico de piezas físicas y calibración
 ejemplos/               imágenes de referencia de diseño de los juegos (ver su README.md)
@@ -567,10 +604,12 @@ test/
   piezas.js             pruebas del reconocimiento y el seguimiento
   servidor.js           pruebas del servidor
   efectos.js            pruebas de los efectos comunes
+  parejas.js            pruebas de las piezas de dos contactos
+  starshiparena.js      pruebas de Starship Arena (reglas, entrada, pérdidas y misiones con un piloto de prueba)
   paperball.js          pruebas de Paper Ball Physics (físicas, reglas y niveles)
   tinyrescue.js         pruebas de Tiny Rescue (piezas, tinis y niveles)
   tinychefs.js          pruebas de Tiny Chefs (recetas, estaciones, comensales, editor y niveles con cocineros de prueba)
-  e2e/                  pruebas en el navegador (npm run e2e): navegador.js (Playwright, servidor) y tinychefs.js
+  e2e/                  pruebas en el navegador (npm run e2e): navegador.js (Playwright, servidor), tinychefs.js y starshiparena.js
 ```
 
 ## Hoja de ruta
@@ -596,7 +635,10 @@ test/
   - [ ] Tiny Chefs: probarlo en la pantalla de 24" con varios jugadores y ajustar con el diario (V2.2), más locales y retos (V2.4) y utensilios físicos (V3.0); ver «Hoja de ruta» en su README (detalle en «Propuestas pendientes» de su README).
   - [ ] Probar Paper Ball Physics en la pantalla táctil de 24" y ajustar trazos y botones.
   - [ ] Girar fichas con el dedo (ahora solo con la rueda del ratón).
+  - [x] Cuarto juego: 🚀 Starship Arena (MVP cooperativo físico-digital para 1–2 jugadores: 5 misiones con oleadas, meteoritos, drones, energía, recarga, agujero negro y núcleo; fichas, piezas de dos contactos, de tres patas y un contacto por las mismas operaciones; sprites de juguete con la fábrica, sonido y efectos).
+  - [ ] Starship Arena: validar las piezas de dos contactos en la Lenovo (README del juego, «Pruebas pendientes en la mesa»), duelo, jefes, clases elegibles y escolta.
 - [ ] **Fase 2: piezas físicas.**
+  - [x] Piezas de dos contactos en el SDK (`parejas.js`), el simulador y el Detector (experimental; por validar con la pieza real);
   - elegir y probar una pantalla;
   - fabricar las primeras piezas y medir con el Detector si se reconocen sin tocarlas, cuánto tardan y cuántas caben;
   - ajustar la tolerancia y los tiempos del Seguidor con datos reales;
@@ -611,7 +653,6 @@ test/
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.
 - [ ] **Fase 4: más juegos.** Ideas por explorar:
-  - [ ] 🚀 **Starship Arena**: próximo juego propuesto de acción física multijugador. Ver [diseño, desarrollo y referencias visuales](#-starship-arena--próximo-juego-propuesta).
   - carreras con piezas;
   - defensa de torres colocando fichas;
   - exploración de un mapa que se descubre bajo las piezas;

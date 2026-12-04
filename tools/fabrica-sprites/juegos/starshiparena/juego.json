@@ -1,0 +1,13 @@
+{
+ "nombre": "Starship Arena",
+ "assets": "games/starshiparena/assets",
+ "modulos": ["vista", "naves", "enemigos", "objetos", "fondo"],
+ "camara": { "elevacion": 89.9 },
+ "tamanos": {},
+ "revision": {
+  "borde_libre": [],
+  "poco_visible": {},
+  "variantes_iguales": "",
+  "opacos": []
+ }
+}

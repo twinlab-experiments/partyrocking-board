@@ -1,0 +1,17 @@
+[
+ "backdrop/planeta-1.webp",
+ "backdrop/planeta-2.webp",
+ "enemies/dron.webp",
+ "enemies/meteorito-1.webp",
+ "enemies/meteorito-2.webp",
+ "enemies/meteorito-3.webp",
+ "objects/agujero.webp",
+ "objects/base.webp",
+ "objects/energia.webp",
+ "objects/nucleo.webp",
+ "objects/recarga.webp",
+ "ships/interceptor-cian.webp",
+ "ships/interceptor-naranja.webp",
+ "ships/tanque-cian.webp",
+ "ships/tanque-naranja.webp"
+]
