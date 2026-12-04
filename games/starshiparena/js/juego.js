@@ -54,6 +54,13 @@
     if (n && n.vinculada) { const s = render.aPantalla(n.x, n.y); f.mover(s.x, s.y); }
   });
   addEventListener("pointerdown", () => sonido.iniciar(), true);
+  // Cada toque en la arena hace una onda en la rejilla de luz (del color de la mitad, en el duelo).
+  mesa.on("dedo:abajo", (d) => {
+    const el = document.elementFromPoint(d.x, d.y);
+    if (el && el.closest("#barra, .sa-tarjeta")) return;
+    const w = render.aMundo(d.x, d.y), lado = w.x < C.mundo.ancho / 2 ? 1 : 2;
+    render.onda(w.x, w.y, partida.duelo ? SARender.COLOR[lado] : "#5fe3ff", 0.6);
+  });
 
   // Fichas en pantalla (una nave por base) para jugar con el ratón o los dedos. Si un jugador pone
   // una pieza física, su ficha se quita.

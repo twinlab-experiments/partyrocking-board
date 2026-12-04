@@ -200,6 +200,17 @@
       }
       return out;
     },
+    // fragmentos: trazos de luz (neón) que salen disparados y se apagan: explosiones de estilo arcade
+    // (op.colores; mezcla aditiva)
+    fragmentos(r, x, y, op) {
+      const s = op.escala || 1, f = op.fuerza || 1, out = [];
+      for (let i = 0; i < (op.n || 14); i++) {
+        const a = r.e(0, TAU), v = r.e(160, 460) * f * s;
+        out.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, arrastre: 2.6, vida: r.e(0.4, 0.85), tam: r.e(8, 20) * s, tam1: r.e(1, 4) * s,
+          alfa: 1, forma: "linea", color: pick(r, op.colores || ["#ffffff", "#39d6ff", "#ff5fd2"]), mezcla: "lighter" });
+      }
+      return out;
+    },
     // estela: un punto suave que se apaga enseguida (el juego lo emite tras algo que va deprisa)
     estela(r, x, y, op) {
       const s = op.escala || 1;
@@ -407,6 +418,15 @@
         ctx.globalAlpha = Math.min(1, a);
         const color = colorEn(p, u);
         const x = p.x + (p.mece ? Math.sin(p.fase + p.edad * 3.2) * p.mece * Math.min(1, u * 3) : 0);
+        if (p.forma === "linea") {     // un trazo de luz a lo largo de su velocidad (con su halo)
+          const ang = Math.atan2(p.vy, p.vx), dx = Math.cos(ang) * r, dy = Math.sin(ang) * r;
+          ctx.strokeStyle = color; ctx.lineCap = "round";
+          ctx.lineWidth = Math.max(2, r * 0.45); ctx.globalAlpha = Math.min(1, a * 0.35);
+          ctx.beginPath(); ctx.moveTo(x - dx, p.y - dy); ctx.lineTo(x + dx, p.y + dy); ctx.stroke();
+          ctx.lineWidth = Math.max(1, r * 0.14); ctx.globalAlpha = Math.min(1, a);
+          ctx.beginPath(); ctx.moveTo(x - dx, p.y - dy); ctx.lineTo(x + dx, p.y + dy); ctx.stroke();
+          continue;
+        }
         if (p.forma === "anillo") {
           ctx.strokeStyle = color; ctx.lineWidth = Math.max(0.5, (p.grosor || 4) * (1 - u));
           ctx.beginPath(); ctx.ellipse(x, p.y, r, r * (p.aplana || 1), 0, 0, TAU); ctx.stroke();

@@ -7,7 +7,8 @@
 
   class Sonido extends raiz.MesaSonido {
     constructor() {
-      super("starshiparena.silencio", { esperas: ESPERA, musica: { base: 294, bajo: 73.4, escala: [0, 3, 5, 7, 10, 12, 15, 17], paso: 0.34, vol: 0.035, tipo: "triangle" } });
+      // (una musiquilla de los 80: arpegios rápidos de onda cuadrada sobre una escala menor, muy bajita)
+      super("starshiparena.silencio", { esperas: ESPERA, musica: { base: 220, bajo: 55, escala: [0, 3, 7, 10, 12, 15, 19, 22], paso: 0.17, vol: 0.022, tipo: "square" } });
     }
 
     // Cada nave suena un poco distinta (más aguda la 1, más grave la 2): se sabe de quién es el disparo.

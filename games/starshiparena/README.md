@@ -133,6 +133,31 @@ Sigue las capas de los demás juegos: reglas sin DOM en UMD y probadas en Node; 
 - `?efectos=poco|nada`: menos partículas, o ninguna;
 - teclas: R reinicia, M silencia, D abre el duelo y 1–5 las misiones.
 
+## Estética neón
+
+Inspirada en los arcades de los 80, con luces de neón sobre una arena oscura, y sin copiar ningún juego. Está en `js/render.js` y la disparan los sucesos de `js/efectos.js`.
+
+**El escenario**
+- **La rejilla de luz:** el suelo es una rejilla de neón (cada 4 casillas, una línea más brillante) con viñeta de pantalla de tubo.
+- **Responde a lo que pasa:** se enciende bajo cada nave, de su color. Hace **ondas** con los impactos, las explosiones, la energía recogida, las naves que llegan y **cada toque** en la arena (del color de la mitad, en el duelo).
+- **El marco:** una línea de neón que respira. En el duelo, cada mitad va con el color de su jugador.
+- **El muro láser (duelo):** la línea del medio son dos haces de los colores de los jugadores y uno blanco que vibra, con pulsos de energía que lo recorren. Chispea cuando lo cruza un disparo.
+
+**Naves y disparos**
+- **Estelas de luz:** cada nave deja una cinta de su color que se apaga en 1,3 s, como las motos de los arcades. Se ve también con las piezas físicas, porque sale de donde pasa la pieza.
+- **Disparos:** son haces de luz.
+- **Halos:** ámbar en los meteoritos (peligro) y magenta en los drones. El escudo de cada nave es un anillo de neón.
+
+**Golpes y explosiones**
+- Las explosiones son **fragmentos de neón** (el efecto común `fragmentos`).
+- Los golpes fuertes (una nave alcanzada o averiada, un meteorito grande) traen un **temblor** corto y pequeño y un **destello** de su color.
+
+**Pantalla y música**
+- Unas líneas de barrido muy suaves, como una pantalla de tubo.
+- La música son arpegios rápidos de onda cuadrada, muy bajitos.
+
+Con `?efectos=nada` no hay ondas, estelas, temblores, destellos ni barrido (la rejilla queda quieta); con `?efectos=poco`, menos partículas. El dibujo cuesta unos 0,4 ms por fotograma, a 60 fps.
+
 ## Gráficos
 
 Sprites 3D low-poly prerenderizados por la fábrica común (`tools/fabrica-sprites/juegos/starshiparena/`), en vista cenital, con estética de juguete:
