@@ -72,8 +72,8 @@
     // hacia ahí, si es una nave de pantalla (una pieza física la gira la propia pieza). Devuelve el
     // jugador de esa mitad (o null).
     apuntar(x, y) {
-      const P = this.partida, w = this.aMundo(x, y), medio = P.C.mundo.alto / 2;
-      const n = P.naves.find((o) => (o.base.y < medio) === (w.y < medio));
+      const P = this.partida, w = this.aMundo(x, y), medio = P.C.mundo.ancho / 2;
+      const n = P.naves.find((o) => (o.base.x < medio) === (w.x < medio));
       if (!n) return null;
       if (n.vinculada && n.conectada && (n.origen === "ficha" || n.origen === "dedo")) P.orientarNave(n.jugador, F.angulo(w.x - n.x, w.y - n.y));
       return n.jugador;

@@ -29,10 +29,12 @@
       reconexion: 1.8,                  // × radio: hasta dónde se puede volver a coger una nave perdida
     },
 
-    // Las bases de salida, junto al borde de cada jugador (enfrentados), y hacia dónde miran.
+    // Las bases de salida: los jugadores, enfrentados en los LADOS ESTRECHOS de la mesa (el 1 a la
+    // izquierda, el 2 a la derecha), cada base mirando hacia la arena. Un poco desplazadas, cada una a
+    // la izquierda de su jugador (en diagonal): así las naves no se apuntan solas al empezar.
     bases: [
-      { jugador: 1, x: 500, y: 150, angulo: 180, color: "#39d6ff", nombre: "Jugador 1" },
-      { jugador: 2, x: 1420, y: 930, angulo: 0, color: "#ffad54", nombre: "Jugador 2" },
+      { jugador: 1, x: 190, y: 340, angulo: 90, color: "#39d6ff", nombre: "Jugador 1" },
+      { jugador: 2, x: 1730, y: 740, angulo: 270, color: "#ffad54", nombre: "Jugador 2" },
     ],
     radioBase: 1.45,                    // × radio de la nave
 
@@ -74,6 +76,8 @@
       rondas: 2,                        // rondas para ganar (al mejor de 3)
       danoDisparo: 10,                  // lo que quita un disparo a la nave rival
       danoMeteorito: 18,                // y un meteorito que la alcanza
+      vidaDisparo: 1.9,                 // s (los disparos cruzan toda la arena: las naves están a lo largo)
+      alcanceAsistencia: 1150,          // (desde su base, la rival queda fuera: hay que girar para apuntarle)
       tormenta: { intervalo: 2.2, minimo: 0.8, acelera: 0.015 },   // s entre meteoritos (cada vez menos)
       energia: 7,                       // s entre energías en cada mitad
       margen: 0.55,                     // × radio: lo que se puede acercar a la línea del medio

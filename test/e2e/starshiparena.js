@@ -21,6 +21,8 @@ const estado = (page) => page.evaluate(() => {
 // Dónde está en la pantalla (px CSS) un punto del mundo, y cuántos px son tantos mm.
 const pantalla = (page, x, y) => page.evaluate(([x, y]) => starshiparena.render.aPantalla(x, y), [x, y]);
 const mmAPx = (page, mm) => page.evaluate((mm) => starshiparena.mesa.mmAPx(mm), mm);
+// Las bases (en los lados estrechos): dónde están en la pantalla y hacia dónde miran.
+const bases = (page) => page.evaluate(() => starshiparena.C.bases.map((b) => ({ ...starshiparena.render.aPantalla(b.x, b.y), angulo: b.angulo })));
 
 // Toques reales con CDP (como la pantalla táctil): cada «pieza de dos contactos» son dos toques.
 async function tactil(page) {
@@ -74,28 +76,28 @@ prueba("piezas de dos contactos (toques reales): se vinculan en su base mirando 
   const page = await abrir(nav, base, "?fichas=0", { hasTouch: true });
   const toque = await tactil(page);
   const r = (await mmAPx(page, 30)) / 2;
-  const b1 = await pantalla(page, 500, 150), b2 = await pantalla(page, 1420, 930);
-  // las dos piezas a la vez, cada una en su base (el eje vertical: los 180° los resuelve la base)
-  await toque("touchStart", [...dos(1, b1.x, b1.y, r), ...dos(3, b2.x, b2.y, r)]);
-  for (let k = 0; k < 10; k++) { await toque("touchMove", [...dos(1, b1.x, b1.y, r), ...dos(3, b2.x, b2.y, r)]); await page.waitForTimeout(20); }
+  const [b1, b2] = await bases(page), g1 = b1.angulo, g2 = b2.angulo;
+  // las dos piezas a la vez, cada una en su base y alineada hacia la arena (los 180° los resuelve la base)
+  await toque("touchStart", [...dos(1, b1.x, b1.y, r, g1), ...dos(3, b2.x, b2.y, r, g2)]);
+  for (let k = 0; k < 10; k++) { await toque("touchMove", [...dos(1, b1.x, b1.y, r, g1), ...dos(3, b2.x, b2.y, r, g2)]); await page.waitForTimeout(20); }
   let e = await estado(page);
   if (!e.naves.every((n) => n.v && n.c && n.o === "pareja")) throw new Error("no se han vinculado: " + JSON.stringify(e));
-  if (e.naves[0].a !== 180 || e.naves[1].a !== 0) throw new Error("rumbos: " + e.naves.map((n) => n.a));
+  if (e.naves[0].a !== g1 || e.naves[1].a !== g2) throw new Error("rumbos: " + e.naves.map((n) => n.a));
   // el 1 se mueve y gira un poco; el 2 se queda
-  for (let k = 1; k <= 25; k++) { await toque("touchMove", [...dos(1, b1.x + k * 8, b1.y + k * 10, r, k), ...dos(3, b2.x, b2.y, r)]); await page.waitForTimeout(16); }
+  for (let k = 1; k <= 25; k++) { await toque("touchMove", [...dos(1, b1.x + k * 8, b1.y + k * 10, r, g1 + k), ...dos(3, b2.x, b2.y, r, g2)]); await page.waitForTimeout(16); }
   e = await estado(page);
   const p1 = await pantalla(page, e.naves[0].x, e.naves[0].y);
   if (Math.hypot(p1.x - (b1.x + 200), p1.y - (b1.y + 250)) > 4) throw new Error("nave 1 no sigue a su pieza: " + JSON.stringify(p1));
-  if (Math.abs(e.naves[0].a - 205) > 3) throw new Error("rumbo continuo esperado 205: " + e.naves[0].a);
+  if (Math.abs(e.naves[0].a - (g1 + 25)) > 3) throw new Error(`rumbo continuo esperado ${g1 + 25}: ` + e.naves[0].a);
   // se suelta la pieza 2 (desaparecen sus contactos): perdida; vuelve un poco más allá: recuperada
-  await toque("touchEnd", dos(3, b2.x, b2.y, r));
+  await toque("touchEnd", dos(3, b2.x, b2.y, r, g2));
   await page.waitForTimeout(400);
   e = await estado(page);
   if (e.naves[1].c) throw new Error("la nave 2 debería haber perdido el contacto");
-  await toque("touchStart", [...dos(1, b1.x + 200, b1.y + 250, r, 25), ...dos(5, b2.x - 30, b2.y - 20, r)]);
-  for (let k = 0; k < 10; k++) { await toque("touchMove", [...dos(1, b1.x + 200, b1.y + 250, r, 25), ...dos(5, b2.x - 30, b2.y - 20, r)]); await page.waitForTimeout(20); }
+  await toque("touchStart", [...dos(1, b1.x + 200, b1.y + 250, r, g1 + 25), ...dos(5, b2.x - 30, b2.y - 20, r, g2)]);
+  for (let k = 0; k < 10; k++) { await toque("touchMove", [...dos(1, b1.x + 200, b1.y + 250, r, g1 + 25), ...dos(5, b2.x - 30, b2.y - 20, r, g2)]); await page.waitForTimeout(20); }
   e = await estado(page);
-  if (!e.naves[1].c || e.naves[1].a !== 0) throw new Error("la nave 2 debería volver mirando hacia donde miraba: " + JSON.stringify(e.naves[1]));
+  if (!e.naves[1].c || e.naves[1].a !== g2) throw new Error("la nave 2 debería volver mirando hacia donde miraba: " + JSON.stringify(e.naves[1]));
   await toque("touchEnd", [...dos(1, 0, 0, r), ...dos(5, 0, 0, r)]);
   sinErrores(page); await page.close();
 });
@@ -103,7 +105,7 @@ prueba("piezas de dos contactos (toques reales): se vinculan en su base mirando 
 prueba("un dedo suelto no es una nave, y dos dedos que no guardan la distancia tampoco", async ({ nav, base }) => {
   const page = await abrir(nav, base, "?fichas=0", { hasTouch: true });
   const toque = await tactil(page);
-  const b1 = await pantalla(page, 500, 150), r = (await mmAPx(page, 30)) / 2;
+  const [b1] = await bases(page), r = (await mmAPx(page, 30)) / 2;
   await toque("touchStart", [[1, b1.x, b1.y]]);
   await page.waitForTimeout(300);
   await toque("touchEnd", [[1, b1.x, b1.y]]);
@@ -121,7 +123,7 @@ prueba("simulador (F2): la bandeja trae la pieza de dos contactos y, arrastrada 
   await page.waitForSelector(".mesa-sim-bandeja");
   const item = page.locator(".mesa-sim-item", { hasText: "dos puntos" });
   if (!(await item.count())) throw new Error("no está la pieza de dos contactos en la bandeja");
-  const b2 = await pantalla(page, 1420, 930);
+  const [, b2] = await bases(page);
   const caja = await item.first().boundingBox();
   await page.mouse.move(caja.x + 20, caja.y + caja.height / 2); await page.mouse.down();
   for (let k = 1; k <= 20; k++) { await page.mouse.move(caja.x + 20 + ((b2.x - caja.x - 20) * k) / 20, caja.y + ((b2.y - caja.y) * k) / 20); await page.waitForTimeout(16); }
@@ -153,13 +155,13 @@ prueba("duelo (el modo de entrada): tocar cada mitad pone las naves y las gira h
   const page = await abrir(nav, base, "", { hasTouch: true });
   if (!(await page.evaluate(() => starshiparena.partida.duelo))) throw new Error("el modo de entrada debería ser el duelo");
   const toque = await tactil(page);
-  const a = await pantalla(page, 1100, 330), b = await pantalla(page, 700, 760);
+  const a = await pantalla(page, 600, 300), b = await pantalla(page, 1300, 800);
   await toque("touchStart", [[1, a.x, a.y], [2, b.x, b.y]]);
   for (let k = 0; k < 10; k++) { await toque("touchMove", [[1, a.x, a.y], [2, b.x, b.y]]); await page.waitForTimeout(16); }
   await toque("touchEnd", [[1, a.x, a.y], [2, b.x, b.y]]);
   const e = await estado(page);
   if (!e.naves.every((n) => n.v && n.o === "ficha")) throw new Error(JSON.stringify(e));
-  const esperado = await page.evaluate(() => { const p = starshiparena.partida, F = SAFisica; return [F.angulo(1100 - p.nave(1).x, 330 - p.nave(1).y), F.angulo(700 - p.nave(2).x, 760 - p.nave(2).y)].map(Math.round); });
+  const esperado = await page.evaluate(() => { const p = starshiparena.partida, F = SAFisica; return [F.angulo(600 - p.nave(1).x, 300 - p.nave(1).y), F.angulo(1300 - p.nave(2).x, 800 - p.nave(2).y)].map(Math.round); });
   if (Math.abs(e.naves[0].a - esperado[0]) > 2 || Math.abs(e.naves[1].a - esperado[1]) > 2) throw new Error(`rumbos ${e.naves.map((n) => n.a)} y debían ser ${esperado}`);
   await page.waitForTimeout(3600);
   const d = await page.evaluate(() => { const p = starshiparena.partida; return { estado: p.estado, de: [...new Set(p.disparos.map((x) => x.de))].sort() }; });
@@ -170,17 +172,17 @@ prueba("duelo (el modo de entrada): tocar cada mitad pone las naves y las gira h
 prueba("duelo con piezas de dos contactos: girar la pieza gira la nave; con una sola pieza, el rival es el ordenador", async ({ nav, base }) => {
   const page = await abrir(nav, base, "?fichas=0", { hasTouch: true });
   const toque = await tactil(page);
-  const r = (await mmAPx(page, 30)) / 2, b2 = await pantalla(page, 1420, 930);
-  await toque("touchStart", dos(1, b2.x, b2.y, r, 0));
-  for (let g = 0; g <= 60; g += 2) { await toque("touchMove", dos(1, b2.x, b2.y, r, g)); await page.waitForTimeout(16); }
+  const r = (await mmAPx(page, 30)) / 2, [, b2] = await bases(page), g0 = b2.angulo, gf = (g0 + 60) % 360;
+  await toque("touchStart", dos(1, b2.x, b2.y, r, g0));
+  for (let g = 0; g <= 60; g += 2) { await toque("touchMove", dos(1, b2.x, b2.y, r, g0 + g)); await page.waitForTimeout(16); }
   let e = await estado(page);
-  if (e.naves[1].o !== "pareja" || Math.abs(e.naves[1].a - 60) > 2) throw new Error("debería mirar a 60°: " + JSON.stringify(e.naves[1]));
+  if (e.naves[1].o !== "pareja" || Math.abs(e.naves[1].a - gf) > 2) throw new Error(`debería mirar a ${gf}°: ` + JSON.stringify(e.naves[1]));
   await page.waitForTimeout(3400);
-  for (let k = 0; k < 10; k++) { await toque("touchMove", dos(1, b2.x, b2.y, r, 60)); await page.waitForTimeout(16); }
+  for (let k = 0; k < 10; k++) { await toque("touchMove", dos(1, b2.x, b2.y, r, g0 + 60)); await page.waitForTimeout(16); }
   e = await estado(page);
   const bot = await page.evaluate(() => starshiparena.partida.nave(1).bot);
   if (e.estado !== "jugando" || !bot) throw new Error("debería jugar contra el ordenador: " + JSON.stringify(e));
-  await toque("touchEnd", dos(1, b2.x, b2.y, r, 60));
+  await toque("touchEnd", dos(1, b2.x, b2.y, r, g0 + 60));
   sinErrores(page); await page.close();
 });
 

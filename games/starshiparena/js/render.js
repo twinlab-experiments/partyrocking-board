@@ -6,8 +6,8 @@
 //   - Las naves de las piezas físicas NO se dibujan (la pieza las tapa): solo lo de fuera de su
 //     silueta, a su tamaño en mm: el halo, el anillo del escudo, la marca del frente, la llama del
 //     propulsor y los disparos, que salen del borde. Las fichas de la pantalla sí llevan su nave.
-//   - Lo de cada jugador (su panel, sus mensajes) mira hacia su borde: el jugador 1 está arriba
-//     (girado 180°) y el 2 abajo.
+//   - Lo de cada jugador (su panel, sus mensajes) mira hacia su borde: los jugadores están en los
+//     lados estrechos, el 1 a la izquierda (girado 90°) y el 2 a la derecha (girado −90°).
 //   - Sprites de la fábrica (SASprites) con dibujo por código de respaldo; partículas del módulo
 //     común (MesaEfectos).
 (function (raiz) {
@@ -80,10 +80,10 @@
         circulo(g, x, y, 0.8 + r() * (t < 0.05 ? 2.4 : 1.4)); g.fill();
       }
       g.globalAlpha = 1;
-      // planetas lejanos, apagados
+      // planetas lejanos, apagados (junto a los bordes largos, donde no hay jugadores)
       g.globalAlpha = 0.55;
-      if (!(SP() && SP().dibujar(g, "backdrop/planeta-1.png", 140, 930, 230))) this._planeta(g, 140, 930, 115, "#6a5ac8", "#3b2f7a");
-      if (!(SP() && SP().dibujar(g, "backdrop/planeta-2.png", 1820, 110, 170))) this._planeta(g, 1820, 110, 85, "#2fb3a6", "#1b5d6a", true);
+      if (!(SP() && SP().dibujar(g, "backdrop/planeta-1.png", 420, 990, 230))) this._planeta(g, 420, 990, 115, "#6a5ac8", "#3b2f7a");
+      if (!(SP() && SP().dibujar(g, "backdrop/planeta-2.png", 1520, 90, 170))) this._planeta(g, 1520, 90, 85, "#2fb3a6", "#1b5d6a", true);
       g.globalAlpha = 1;
       // el marco de la arena
       g.strokeStyle = "rgba(150,170,220,0.22)"; g.lineWidth = 3;
@@ -142,18 +142,18 @@
     // Cada mitad con un poco del color de su jugador, y en el medio un campo de fuerza (las naves no
     // lo cruzan; los disparos sí).
     _campo(ctx, t) {
-      const { ancho, alto } = this.C.mundo, medio = alto / 2;
+      const { ancho, alto } = this.C.mundo, medio = ancho / 2;
       for (const b of this.C.bases) {
-        const arriba = b.y < medio, g = ctx.createLinearGradient(0, arriba ? 0 : alto, 0, medio);
+        const izq = b.x < medio, g = ctx.createLinearGradient(izq ? 0 : ancho, 0, medio, 0);
         g.addColorStop(0, COLOR[b.jugador] + "1c"); g.addColorStop(1, COLOR[b.jugador] + "00");
-        ctx.fillStyle = g; ctx.fillRect(0, arriba ? 0 : medio, ancho, medio);
+        ctx.fillStyle = g; ctx.fillRect(izq ? 0 : medio, 0, medio, alto);
       }
       ctx.save();
-      const brillo = ctx.createLinearGradient(0, medio - 26, 0, medio + 26);
+      const brillo = ctx.createLinearGradient(medio - 26, 0, medio + 26, 0);
       brillo.addColorStop(0, "rgba(150,170,255,0)"); brillo.addColorStop(0.5, "rgba(150,170,255,0.16)"); brillo.addColorStop(1, "rgba(150,170,255,0)");
-      ctx.fillStyle = brillo; ctx.fillRect(0, medio - 26, ancho, 52);
+      ctx.fillStyle = brillo; ctx.fillRect(medio - 26, 0, 52, alto);
       ctx.strokeStyle = "rgba(190,205,255,0.55)"; ctx.lineWidth = 4; ctx.setLineDash([26, 18]); ctx.lineDashOffset = -t * 40;
-      ctx.beginPath(); ctx.moveTo(40, medio); ctx.lineTo(ancho - 40, medio); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(medio, 40); ctx.lineTo(medio, alto - 40); ctx.stroke();
       ctx.restore();
     }
 
@@ -519,22 +519,32 @@
 
     // ---------------------------------------------------------------- paneles (cada uno hacia su jugador)
 
-    // Dibuja con el texto hacia el jugador j: el 1 está arriba (girado 180°), el 2 abajo.
+    // Dibuja con el texto hacia el jugador j: el 1 está en el lado estrecho de la izquierda (lo lee
+    // girado 90°) y el 2 en el de la derecha (−90°).
     _hacia(ctx, j, cx, cy, fn) {
       ctx.save(); ctx.translate(cx, cy);
-      if (j === 1) ctx.rotate(Math.PI);
+      ctx.rotate(j === 1 ? Math.PI / 2 : -Math.PI / 2);
       fn(ctx);
       ctx.restore();
+    }
+
+    // Dónde va lo de cada jugador: su panel, pegado a su borde y en el extremo contrario a su base
+    // (a su derecha), y sus mensajes, en el centro de su mitad.
+    _sitioPanel(b) {
+      const { ancho, alto } = this.C.mundo;
+      return { x: b.x < ancho / 2 ? 50 : ancho - 50, y: b.y < alto / 2 ? alto - 300 : 300 };
+    }
+    _sitioMensaje(j) {
+      const { ancho, alto } = this.C.mundo;
+      return { x: j === 1 ? ancho / 4 : (ancho * 3) / 4, y: alto / 2 };
     }
 
     _paneles(ctx, t) {
       const P = this.juego.partida, { ancho, alto } = this.C.mundo;
       for (const b of this.C.bases) {
         const n = P.nave(b.jugador), c = COLOR[b.jugador];
-        // el panel va en la esquina de su borde, a la derecha de quien lo mira
-        // en su borde, en el extremo contrario a su base (para no taparla)
-        const cx = b.x < ancho / 2 ? ancho - 420 : 420, cy = b.jugador === 1 ? 50 : alto - 50;
-        this._hacia(ctx, b.jugador, cx, cy, (g) => {
+        const s = this._sitioPanel(b);
+        this._hacia(ctx, b.jugador, s.x, s.y, (g) => {
           g.fillStyle = "rgba(14,22,44,0.82)"; g.strokeStyle = c; g.lineWidth = 3;
           rr(g, -210, -36, 420, 72, 22); g.fill(); g.stroke();
           g.fillStyle = c; circulo(g, -170, 0, 22); g.fill();
@@ -550,34 +560,16 @@
           g.fillStyle = "rgba(255,255,255,0.12)"; rr(g, -136, -20, 220, 16, 8); g.fill(); rr(g, -136, 6, 220, 10, 5); g.fill();
           g.fillStyle = n.averiada ? "#ff6b6b" : c; rr(g, -136, -20, Math.max(16, 220 * f), 16, 8); g.fill();
           g.fillStyle = P.superActivo(n) ? "#fff6c8" : "#ffe27a"; rr(g, -136, 6, Math.max(10, (220 * (P.superActivo(n) ? 1 : n.super)) / 100), 10, 5); g.fill();
-          g.fillStyle = "#eef3ff"; g.font = `900 30px ${LETRA}`; g.textAlign = "right";
           if (P.duelo) {      // las rondas ganadas, en estrellas
             for (let k = 0; k < this.C.duelo.rondas; k++) { g.fillStyle = k < P.rondas[b.jugador] ? "#ffe27a" : "rgba(255,255,255,0.2)"; this._estrella(g, 128 + k * 40, 0, 16); }
             return;
           }
-          g.fillText(String(n.puntos), 190, 1);
-          this._rayo(g, 106, -1, 13, "#ffe27a");
-        });
-      }
-      if (P.duelo) {          // la ronda, en el centro de cada borde
-        if (P.estado !== "esperando") for (const j of [1, 2]) this._hacia(ctx, j, ancho / 2, j === 1 ? 46 : alto - 46, (g) => {
-          g.fillStyle = "rgba(14,22,44,0.82)"; rr(g, -90, -24, 180, 48, 24); g.fill();
-          g.font = `800 24px ${LETRA}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#c9d4f2";
-          g.fillText(`RONDA ${P.ronda}`, 0, 1);
-        });
-        return;
-      }
-      // oleadas: puntitos en el centro de cada borde (uno hacia cada jugador)
-      if (P.oleada >= 0 || P.estado === "cuentaAtras") {
-        for (const j of [1, 2]) this._hacia(ctx, j, ancho / 2, j === 1 ? 46 : alto - 46, (g) => {
+          // las misiones: las oleadas, en puntitos (verdes las superadas)
           const N = P.oleadas();
-          g.fillStyle = "rgba(14,22,44,0.82)"; rr(g, -40 - N * 22, -24, 80 + N * 44, 48, 24); g.fill();
-          g.font = `800 22px ${LETRA}`; g.textAlign = "right"; g.textBaseline = "middle"; g.fillStyle = "#c9d4f2";
-          g.fillText("OLEADA", -N * 22 + 6, 1);
           for (let k = 0; k < N; k++) {
-            const x = -N * 22 + 30 + k * 44, hecha = k < P.oleada || (k === P.oleada && P.estado === "entreOleadas") || P.estado === "ganado";
+            const x = 190 - (N - 1 - k) * 28, hecha = k < P.oleada || (k === P.oleada && P.estado === "entreOleadas") || P.estado === "ganado";
             g.fillStyle = hecha ? ENERGIA : k === P.oleada ? "#ffffff" : "rgba(255,255,255,0.2)";
-            circulo(g, x, 0, k === P.oleada && !hecha ? 11 + Math.sin(t * 5) * 2 : 10); g.fill();
+            circulo(g, x, 0, k === P.oleada && !hecha ? 10 + Math.sin(t * 5) * 2 : 9); g.fill();
           }
         });
       }
@@ -594,7 +586,8 @@
       else if (P.estado === "jugando" && P.t - (this.inicioOleada || -9) < 1.6) { texto = `Oleada ${P.oleada + 1}`; color = "#ffffff"; }
       if (!texto) return;
       const { ancho, alto } = this.C.mundo;
-      for (const j of [1, 2]) this._hacia(ctx, j, ancho / 2, j === 1 ? alto / 2 - 200 : alto / 2 + 200, (g) => {
+      void ancho; void alto;
+      for (const j of [1, 2]) this._hacia(ctx, j, this._sitioMensaje(j).x, this._sitioMensaje(j).y, (g) => {
         g.textAlign = "center"; g.textBaseline = "middle";
         g.font = `900 ${texto.length < 4 ? 120 : 64}px ${LETRA}`;
         g.lineWidth = 12; g.strokeStyle = "rgba(10,15,31,0.85)"; g.fillStyle = color;
@@ -623,7 +616,8 @@
         color = P.resultado.ganador === j ? "#ffe27a" : "#c9d4f2";
       }
       if (!texto || (n.bot && P.estado !== "esperando")) continue;
-      this._hacia(ctx, j, ancho / 2, j === 1 ? alto / 2 - 230 : alto / 2 + 230, (g) => {
+      void ancho; void alto;
+      this._hacia(ctx, j, this._sitioMensaje(j).x, this._sitioMensaje(j).y, (g) => {
         g.textAlign = "center"; g.textBaseline = "middle";
         g.font = `900 ${texto.length < 4 ? 120 : 64}px ${LETRA}`;
         g.lineWidth = 12; g.strokeStyle = "rgba(10,15,31,0.85)"; g.fillStyle = color;

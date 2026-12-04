@@ -2,6 +2,12 @@
 
 Arena espacial cenital de acción físico-digital para 1 o 2 jugadores de 4 años en adelante. Cada jugador pilota una nave de juguete **girándola (y moviéndola) directamente sobre la pantalla**. Los disparos, los escudos, las estelas y los peligros son digitales. La pieza es la protagonista, no un mando.
 
+**Los jugadores se sientan en los lados estrechos de la mesa**, uno frente al otro a lo largo de la pantalla: el jugador 1 (cian) a la izquierda y el 2 (naranja) a la derecha.
+- Cada uno tiene su base junto a su borde, un poco a su izquierda. Así las dos naves quedan en diagonal y no se apuntan solas al empezar.
+- Su panel (escudo, súper y rondas u oleadas) va pegado a su borde, a su derecha.
+- Los mensajes y los carteles salen en el centro de su mitad, girados hacia él.
+- La barra de botones (☰, ↻, 🔊) va en el centro del borde largo de arriba, igual de lejos para los dos.
+
 Dos modos:
 - **⚔️ Duelo** (el de entrada): un jugador a cada lado del tablero. Se gira la nave y dispara sola a los meteoritos que se acercan y a la nave rival. Con un solo jugador, el rival lo lleva el ordenador.
 - **Misiones** cooperativas (☰, o `?modo=coop`): proteger juntos el núcleo durante varias oleadas.
@@ -20,13 +26,13 @@ Todas pasan por las mismas operaciones de la partida.
 Lo más sencillo para empezar, y lo primero que sale al abrir el juego.
 
 - **Cada uno en su lado:**
-  - el jugador 1 (cian) arriba y el 2 (naranja) abajo, con su nave en su base;
-  - la línea del medio es un campo de fuerza: cada nave se queda en su mitad, y los disparos sí la cruzan.
+  - el jugador 1 (cian) en el lado estrecho de la izquierda y el 2 (naranja) en el de la derecha, cada uno con su nave en su base;
+  - la línea del medio (vertical) es un campo de fuerza: cada nave se queda en su mitad, y los disparos sí la cruzan y llegan hasta el otro lado.
 - **Girar y disparar:** la nave dispara sola hacia donde mira; una línea de puntos enseña la mira.
   - **Con una pieza física,** se gira la pieza (y se puede deslizar por su mitad).
   - **Sin pieza,** se toca o se arrastra el dedo en tu mitad y la nave gira hacia el dedo; tocar tu mitad también la pone en juego.
   - Una pequeña ayuda de puntería lleva el disparo al meteorito o a la nave rival si están cerca de la mira.
-- **Los meteoritos** entran por los lados, por turnos hacia cada nave. Si dan a una nave, le quitan escudo. Llegan cada vez más a menudo (la «tormenta»), así que ninguna ronda se eterniza.
+- **Los meteoritos** entran por los bordes largos (arriba y abajo), sobre la mitad de la nave a la que le toca, por turnos. Si dan a una nave, le quitan escudo. Llegan cada vez más a menudo (la «tormenta»), así que ninguna ronda se eterniza.
   - En cada mitad aparece **energía**, que devuelve escudo y carga el súper.
 - **Rondas:**
   - quien deja sin escudo al otro gana la ronda (si caen los dos a la vez, nadie suma);
@@ -41,7 +47,7 @@ Las reglas están en `js/duelo.js`: una Partida con otras reglas, las mismas ope
 
 ## Cómo se juegan las misiones (cooperativo)
 
-- **Empezar:** cada jugador pone su nave en **su base**, la plataforma junto a su borde. El jugador 1 tiene el lado de arriba (cian) y el 2 el de abajo (naranja). Al ponerla empieza la cuenta atrás, y el otro jugador se puede unir en cualquier momento.
+- **Empezar:** cada jugador pone su nave en **su base**, la plataforma junto a su borde. El jugador 1 (cian) está en el lado estrecho de la izquierda y el 2 (naranja) en el de la derecha. Al ponerla empieza la cuenta atrás, y el otro jugador se puede unir en cualquier momento.
 - **Mover y disparar:** la nave **dispara sola** hacia donde mira, con una pequeña ayuda de puntería hacia el enemigo más cercano dentro de un cono.
   - Las piezas físicas dicen hacia dónde miran.
   - Las fichas y los dedos miran hacia donde se mueven; con el ratón, la rueda gira la ficha.

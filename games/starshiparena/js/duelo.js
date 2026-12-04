@@ -1,7 +1,8 @@
 // Starship Arena: el DUELO (sin DOM; también en Node: test/starshiparena.js).
 //
-// Cada jugador está en su lado de la mesa y su nave se queda en su mitad del tablero (la línea del
-// medio es un campo de fuerza que las naves no cruzan; los disparos sí). Se juega de la forma más
+// Cada jugador está en un lado estrecho de la mesa (el 1 a la izquierda, el 2 a la derecha) y su nave
+// se queda en su mitad del tablero (la línea del medio, vertical, es un campo de fuerza que las naves
+// no cruzan; los disparos sí). Se juega de la forma más
 // sencilla: GIRAR la nave (la pieza, o apuntando con el dedo) y dispara sola. Se dispara a los
 // meteoritos que vienen hacia cada nave y a la nave rival. Quien deja sin escudo al otro gana la
 // ronda; gana el duelo quien gana 2 rondas. Los meteoritos llegan cada vez más a menudo (la
@@ -42,17 +43,26 @@
     oleadas() { return 0; }
     estrellas() { return 0; }
     enSuBase() { return false; }          // (en el duelo no hay hangar: se juega desde el sitio)
-    _blancos(n) { const r = this.rival(n); return r && this._activa(r) ? [...this.meteoritos, r] : this.meteoritos; }
+    _blancos(n) {
+      const r = this.rival(n), lista = r && this._activa(r) ? [...this.meteoritos, r] : this.meteoritos;
+      return lista.filter((b) => Math.hypot(b.x - n.x, b.y - n.y) <= this.C.duelo.alcanceAsistencia);
+    }
     rival(n) { return this.naves.find((o) => o.jugador !== n.jugador && o.vinculada); }
 
-    // La mitad de cada jugador: la nave no pasa de la línea del medio.
+    // La mitad de cada jugador (la izquierda o la derecha): la nave no pasa de la línea del medio.
+    izquierda(n) { return n.base.x < this.C.mundo.ancho / 2; }
     moverNave(j, x, y) {
       const n = this.nave(j);
       if (!n || !n.vinculada || !n.conectada) return;
-      const { ancho, alto } = this.C.mundo, r = this.C.nave.radio, medio = alto / 2, m = r * this.C.duelo.margen;
-      const arriba = n.base.y < medio;
-      n.x = Math.max(r * 0.5, Math.min(ancho - r * 0.5, x));
-      n.y = arriba ? Math.max(r * 0.5, Math.min(medio - m, y)) : Math.max(medio + m, Math.min(alto - r * 0.5, y));
+      const { ancho, alto } = this.C.mundo, r = this.C.nave.radio, medio = ancho / 2, m = r * this.C.duelo.margen;
+      n.y = Math.max(r * 0.5, Math.min(alto - r * 0.5, y));
+      n.x = this.izquierda(n) ? Math.max(r * 0.5, Math.min(medio - m, x)) : Math.max(medio + m, Math.min(ancho - r * 0.5, x));
+    }
+
+    // Los disparos llegan al otro lado, y la asistencia de puntería mira más lejos.
+    _disparar(n, p, angulo) {
+      super._disparar(n, p, angulo);
+      this.disparos[this.disparos.length - 1].hasta = this.t + this.C.duelo.vidaDisparo;
     }
 
     // ---------------------------------------------------------------- tiempo
@@ -113,20 +123,20 @@
         if (!n.vinculada) continue;
         if ((this.energiaEn[n.jugador] -= dt) > 0) continue;
         this.energiaEn[n.jugador] = D.energia;
-        const arriba = n.base.y < alto / 2;
-        this.energias.push({ x: this.r.e(220, ancho - 220), y: arriba ? this.r.e(140, alto / 2 - 140) : this.r.e(alto / 2 + 140, alto - 140), vx: 0, vy: 0, hasta: this.t + this.C.energia.vida, nace: this.t });
+        const izq = this.izquierda(n);
+        this.energias.push({ x: izq ? this.r.e(180, ancho / 2 - 160) : this.r.e(ancho / 2 + 160, ancho - 180), y: this.r.e(160, alto - 160), vx: 0, vy: 0, hasta: this.t + this.C.energia.vida, nace: this.t });
       }
     }
 
-    // Por dónde entra un meteorito: por un lado, a la altura de la mitad de la nave a la que le toca,
-    // y hacia ella (con algo de desvío).
+    // Por dónde entra un meteorito: por el borde largo (arriba o abajo), sobre la mitad de la nave a la
+    // que le toca, y hacia ella (con algo de desvío).
     _entrada() {
       const { ancho, alto } = this.C.mundo, r = this.r;
       const naves = this.naves.filter((n) => n.vinculada);
       let objetivo = naves.find((n) => n.jugador === this.turno) || naves[0];
       this.turno = this.turno === 1 ? 2 : 1;
-      const arriba = objetivo.base.y < alto / 2;
-      const izq = r() < 0.5, x = izq ? 30 : ancho - 30, y = arriba ? r.e(110, alto / 2 - 90) : r.e(alto / 2 + 90, alto - 110);
+      const izq = this.izquierda(objetivo);
+      const arriba = r() < 0.5, y = arriba ? 30 : alto - 30, x = izq ? r.e(120, ancho / 2 - 90) : r.e(ancho / 2 + 90, ancho - 120);
       const angulo = F.norm(F.angulo(objetivo.x - x, objetivo.y - y) + r.e(-1, 1) * this.C.meteorito.desvio);
       return { x, y, angulo };
     }
@@ -149,16 +159,16 @@
       for (const n of this.naves) {
         if (!n.bot || !this._activa(n)) continue;
         if ((n.cambioBot -= dt) <= 0) { n.cambioBot = B.cambio; n.errorBot = this.r.e(-1, 1) * B.error; }
-        const arriba = n.base.y < this.C.mundo.alto / 2;
-        const amenazas = this.meteoritos.filter((m) => (arriba ? m.y < this.C.mundo.alto / 2 + 80 : m.y > this.C.mundo.alto / 2 - 80));
+        const izq = this.izquierda(n), medio = this.C.mundo.ancho / 2;
+        const amenazas = this.meteoritos.filter((m) => (izq ? m.x < medio + 80 : m.x > medio - 80));
         const rival = this.rival(n);
         const objetivo = amenazas.length ? amenazas.reduce((a, b) => (F.dist(a, n) < F.dist(b, n) ? a : b)) : rival && this._activa(rival) ? rival : null;
         if (!objetivo) continue;
         const querido = F.angulo(objetivo.x - n.x, objetivo.y - n.y) + n.errorBot;
         const giro = ((querido - n.angulo + 540) % 360) - 180, max = B.giro * dt;
         n.angulo = F.norm(n.angulo + Math.max(-max, Math.min(max, giro)));
-        const dx = Math.max(-B.deslizar * dt, Math.min(B.deslizar * dt, Math.max(n.base.x - 260, Math.min(n.base.x + 260, objetivo.x)) - n.x));
-        this.moverNave(n.jugador, n.x + dx, n.y);
+        const dy = Math.max(-B.deslizar * dt, Math.min(B.deslizar * dt, Math.max(n.base.y - 260, Math.min(n.base.y + 260, objetivo.y)) - n.y));
+        this.moverNave(n.jugador, n.x, n.y + dy);
       }
     }
 

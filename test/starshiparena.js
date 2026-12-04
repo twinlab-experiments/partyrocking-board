@@ -330,15 +330,16 @@ prueba("de la pantalla a la partida: dos piezas de dos contactos por el Seguidor
   const contactos = (x, y, g, ids) => { const r = 15 / mmPorPx, t = (g * Math.PI) / 180; return [{ id: ids[0], x: x - Math.sin(t) * r, y: y + Math.cos(t) * r }, { id: ids[1], x: x + Math.sin(t) * r, y: y - Math.cos(t) * r }]; };
   let t = 0;
   const tick = (toques) => { t += 8; for (const s of seg.actualizar(toques, t)) if (s.pieza) e.pieza(s.tipo, s.pieza); };
-  for (let k = 0; k < 30; k++) tick([...contactos(B1.x, B1.y, 0, ["a", "b"]), ...contactos(B2.x, B2.y, 0, ["c", "d"])]);
+  // (las piezas, con su eje a lo largo de hacia donde mira su base: los 180° los resuelve la base)
+  for (let k = 0; k < 30; k++) tick([...contactos(B1.x, B1.y, B1.angulo, ["a", "b"]), ...contactos(B2.x, B2.y, B2.angulo, ["c", "d"])]);
   assert.ok(p.nave(1).vinculada && p.nave(2).vinculada);
-  assert.strictEqual(p.nave(1).angulo, 180, "el 1 mira hacia abajo (la arena)");
-  assert.strictEqual(p.nave(2).angulo, 0);
+  assert.strictEqual(p.nave(1).angulo, B1.angulo, "el 1 mira hacia la arena");
+  assert.strictEqual(p.nave(2).angulo, B2.angulo);
   // el 1 se mueve; el 2 suelta su pieza un momento (parpadeo) y vuelve
-  for (let k = 0; k < 60; k++) tick([...contactos(B1.x + k * 5, B1.y + k * 4, 0, ["a", "b"]), ...(k > 20 && k < 40 ? [] : contactos(B2.x, B2.y, 0, k < 40 ? ["c", "d"] : ["e", "f"]))]);
+  for (let k = 0; k < 60; k++) tick([...contactos(B1.x + k * 5, B1.y + k * 4, B1.angulo, ["a", "b"]), ...(k > 20 && k < 40 ? [] : contactos(B2.x, B2.y, B2.angulo, k < 40 ? ["c", "d"] : ["e", "f"]))]);
   assert.ok(Math.abs(p.nave(1).x - (B1.x + 295)) < 2, "el 1 sigue a su pieza");
   assert.ok(p.nave(2).conectada, "el 2 ha vuelto");
-  assert.strictEqual(p.nave(1).angulo, 180, "y ninguna ha dado la vuelta");
+  assert.strictEqual(p.nave(1).angulo, B1.angulo, "y ninguna ha dado la vuelta");
 });
 
 // ---------------------------------------------------------------- misiones
@@ -377,17 +378,18 @@ const duelo = (jug = [1, 2], semilla = 5) => { const p = new Duelo(C, { semilla 
 function apuntador(p, j) {
   const n = p.nave(j);
   if (!p.activa(n)) return;
-  const abajo = n.base.y > C.mundo.alto / 2;
-  const am = p.meteoritos.filter((m) => (abajo ? m.y > C.mundo.alto / 2 - 80 : m.y < C.mundo.alto / 2 + 80)), r = p.rival(n);
+  const izq = n.base.x < C.mundo.ancho / 2;
+  const am = p.meteoritos.filter((m) => (izq ? m.x < C.mundo.ancho / 2 + 80 : m.x > C.mundo.ancho / 2 - 80)), r = p.rival(n);
   const o = am.length ? am.reduce((a, b) => (F.dist(a, n) < F.dist(b, n) ? a : b)) : r;
   if (o) p.orientarNave(j, F.angulo(o.x - n.x, o.y - n.y));
 }
 
-prueba("duelo: cada nave se queda en su mitad (la línea del medio no se cruza), y se dispara desde cualquier sitio", () => {
+prueba("duelo: los jugadores en los lados estrechos; cada nave se queda en su mitad (la línea del medio no se cruza), y se dispara desde cualquier sitio", () => {
   const p = duelo();
   assert.strictEqual(p.estado, "jugando");
-  p.moverNave(1, 900, 900); p.moverNave(2, 900, 100);
-  assert.ok(p.nave(1).y < C.mundo.alto / 2 && p.nave(2).y > C.mundo.alto / 2, "cada una en su mitad");
+  assert.ok(B1.x < 300 && B2.x > C.mundo.ancho - 300, "las bases, junto a los lados estrechos");
+  p.moverNave(1, 1500, 500); p.moverNave(2, 300, 500);
+  assert.ok(p.nave(1).x < C.mundo.ancho / 2 && p.nave(2).x > C.mundo.ancho / 2, "cada una en su mitad");
   p.moverNave(1, B1.x, B1.y); p.disparos = [];
   pasos(p, 0.5);
   assert.ok(p.disparos.some((d) => d.de === 1), "en el duelo no hay hangar: dispara desde su base");
@@ -395,17 +397,17 @@ prueba("duelo: cada nave se queda en su mitad (la línea del medio no se cruza),
 
 prueba("duelo: los disparos dan a la nave rival (escudo y puntos) y a los meteoritos; los meteoritos van hacia las naves", () => {
   const p = duelo();
-  p.programa = []; p.meteoritos = []; p.proximo = 1e9;
+  p.programa = []; p.meteoritos = []; p.proximo = 1e9; p.energias = []; p.energiaEn = { 1: 1e9, 2: 1e9 };
   const n1 = p.nave(1), n2 = p.nave(2);
-  p.moverNave(1, 900, 300); p.moverNave(2, 900, 800);
-  p.orientarNave(1, 180); p.orientarNave(2, 90);
+  p.moverNave(1, 700, 540); p.moverNave(2, 1250, 540);
+  p.orientarNave(1, 90); p.orientarNave(2, 0);
   pasos(p, 1);
   assert.ok(n2.escudo < 100, "el rival ha recibido: " + n2.escudo);
   assert.ok(n1.puntos > 0 && n2.puntos === 0);
   // los meteoritos entran por un lado, a la altura de la mitad de la nave a la que le toca, y hacia ella
   for (let k = 0; k < 6; k++) {
     const e = p._entrada(), j = p.turno === 1 ? 2 : 1, n = p.nave(j);
-    assert.ok((e.y < C.mundo.alto / 2) === (n.base.y < C.mundo.alto / 2), "por la mitad de su objetivo");
+    assert.ok((e.x < C.mundo.ancho / 2) === (n.base.x < C.mundo.ancho / 2), "por la mitad de su objetivo");
     assert.ok(F.difAng(e.angulo, F.angulo(n.x - e.x, n.y - e.y)) <= C.meteorito.desvio + 0.01);
   }
 });

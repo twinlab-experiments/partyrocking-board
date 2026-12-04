@@ -1,5 +1,5 @@
 // Starship Arena: la interfaz en HTML (encima del lienzo). Todo lo que hay que leer o tocar sale
-// dos veces, una hacia cada lado de la mesa (el lado 1, arriba, girado 180°). Botones con
+// dos veces, una hacia cada lado estrecho de la mesa (el 1 a la izquierda y el 2 a la derecha). Botones con
 // mesa.alTocar (dedos y ratón, nunca las patas de una pieza).
 (function (raiz) {
   "use strict";
@@ -10,7 +10,7 @@
     constructor(op) {
       Object.assign(this, op);
       this.lados = [1, 2].map((j) => this._lado(j));
-      // barra en el borde derecho, a mano de los dos lados
+      // barra en el centro del borde largo de arriba, igual de lejos para los dos
       const barra = $("barra");
       this._boton(barra, "b-misiones", "☰", "Misiones", () => this.mostrarMisiones());
       this._boton(barra, "b-reiniciar", "↻", "Otra vez (R)", () => this.reiniciar());

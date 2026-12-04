@@ -2,7 +2,8 @@
 // dedos), la entrada, la partida, el dibujo, el sonido y la interfaz, y lleva el bucle: la
 // simulación a paso fijo (1/60 s) y el dibujo a lo que dé la pantalla (120 Hz en la Lenovo).
 //
-// Dos modos: el DUELO (por defecto: cada jugador en su lado, gira y dispara a los meteoritos y al
+// Los jugadores están en los lados estrechos de la mesa (el 1 a la izquierda, el 2 a la derecha).
+// Dos modos: el DUELO (por defecto: cada jugador en su mitad, gira y dispara a los meteoritos y al
 // rival; con uno solo, el rival es el ordenador) y las MISIONES cooperativas (?modo=coop).
 //
 // En la dirección: ?modo=duelo|coop · ?mision=<id> (cooperativo) · ?fichas=0 (sin fichas en pantalla: solo piezas físicas) ·
