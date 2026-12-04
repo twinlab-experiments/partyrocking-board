@@ -11,3 +11,5 @@ __pycache__/
 # Circle & Snap: material protegido de consulta privada y recursos autorizados locales
 /ejemplos/circleandsnap/referencias-privadas/
 /games/circleandsnap/assets/privados/
+# Circle & Snap: locuciones generadas en cada equipo con la voz del sistema (tools/locuciones/)
+/games/circleandsnap/assets/voces/

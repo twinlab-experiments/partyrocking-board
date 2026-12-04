@@ -1,0 +1,758 @@
+[
+ {
+  "id": "objetos/apple",
+  "ruta": "objetos/apple.png",
+  "tam": [
+   304,
+   316
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "manzana roja con hoja"
+ },
+ {
+  "id": "objetos/banana",
+  "ruta": "objetos/banana.png",
+  "tam": [
+   422,
+   232
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "plátano amarillo"
+ },
+ {
+  "id": "objetos/milk",
+  "ruta": "objetos/milk.png",
+  "tam": [
+   248,
+   438
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cartón de leche azul"
+ },
+ {
+  "id": "objetos/bread",
+  "ruta": "objetos/bread.png",
+  "tam": [
+   472,
+   282
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pan de molde dorado"
+ },
+ {
+  "id": "objetos/cheese",
+  "ruta": "objetos/cheese.png",
+  "tam": [
+   376,
+   256
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cuña de queso con agujeros"
+ },
+ {
+  "id": "objetos/spoon",
+  "ruta": "objetos/spoon.png",
+  "tam": [
+   460,
+   158
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cuchara de metal"
+ },
+ {
+  "id": "objetos/cup",
+  "ruta": "objetos/cup.png",
+  "tam": [
+   326,
+   248
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "taza rosa con lunares"
+ },
+ {
+  "id": "objetos/carrot",
+  "ruta": "objetos/carrot.png",
+  "tam": [
+   434,
+   182
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "zanahoria con hojas"
+ },
+ {
+  "id": "objetos/egg",
+  "ruta": "objetos/egg.png",
+  "tam": [
+   196,
+   252
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "huevo"
+ },
+ {
+  "id": "props/kitchen-puerta",
+  "ruta": "props/kitchen-puerta.png",
+  "tam": [
+   310,
+   716
+  ],
+  "categoria": "props",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "puerta de la nevera con imanes y un dibujo"
+ },
+ {
+  "id": "props/kitchen-olla",
+  "ruta": "props/kitchen-olla.png",
+  "tam": [
+   208,
+   143
+  ],
+  "categoria": "props",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "olla roja con tapa"
+ },
+ {
+  "id": "props/kitchen-planta",
+  "ruta": "props/kitchen-planta.png",
+  "tam": [
+   135,
+   170
+  ],
+  "categoria": "props",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "maceta con una planta"
+ },
+ {
+  "id": "objetos/cow-pata",
+  "ruta": "objetos/cow-pata.png",
+  "tam": [
+   84,
+   208
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de cow"
+ },
+ {
+  "id": "objetos/cow",
+  "ruta": "objetos/cow.png",
+  "tam": [
+   534,
+   294
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "vaca blanca con manchas negras"
+ },
+ {
+  "id": "objetos/cow-cabeza",
+  "ruta": "objetos/cow-cabeza.png",
+  "tam": [
+   260,
+   268
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de vaca"
+ },
+ {
+  "id": "objetos/pig-pata",
+  "ruta": "objetos/pig-pata.png",
+  "tam": [
+   80,
+   138
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de pig"
+ },
+ {
+  "id": "objetos/pig",
+  "ruta": "objetos/pig.png",
+  "tam": [
+   456,
+   236
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cerdito rosa"
+ },
+ {
+  "id": "objetos/pig-cabeza",
+  "ruta": "objetos/pig-cabeza.png",
+  "tam": [
+   222,
+   218
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de cerdito"
+ },
+ {
+  "id": "objetos/sheep-pata",
+  "ruta": "objetos/sheep-pata.png",
+  "tam": [
+   64,
+   144
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de sheep"
+ },
+ {
+  "id": "objetos/sheep",
+  "ruta": "objetos/sheep.png",
+  "tam": [
+   460,
+   312
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "oveja de lana blanca"
+ },
+ {
+  "id": "objetos/sheep-cabeza",
+  "ruta": "objetos/sheep-cabeza.png",
+  "tam": [
+   192,
+   192
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de oveja"
+ },
+ {
+  "id": "objetos/horse-pata",
+  "ruta": "objetos/horse-pata.png",
+  "tam": [
+   76,
+   280
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de horse"
+ },
+ {
+  "id": "objetos/horse",
+  "ruta": "objetos/horse.png",
+  "tam": [
+   512,
+   276
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "caballo marrón"
+ },
+ {
+  "id": "objetos/horse-cabeza",
+  "ruta": "objetos/horse-cabeza.png",
+  "tam": [
+   304,
+   328
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza y cuello de caballo con crin"
+ },
+ {
+  "id": "objetos/cat-pata",
+  "ruta": "objetos/cat-pata.png",
+  "tam": [
+   60,
+   116
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de cat"
+ },
+ {
+  "id": "objetos/cat",
+  "ruta": "objetos/cat.png",
+  "tam": [
+   278,
+   220
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "gato naranja"
+ },
+ {
+  "id": "objetos/cat-cabeza",
+  "ruta": "objetos/cat-cabeza.png",
+  "tam": [
+   158,
+   158
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de gato"
+ },
+ {
+  "id": "objetos/dog-pata",
+  "ruta": "objetos/dog-pata.png",
+  "tam": [
+   64,
+   136
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de dog"
+ },
+ {
+  "id": "objetos/dog",
+  "ruta": "objetos/dog.png",
+  "tam": [
+   314,
+   206
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "perro marrón con collar rojo"
+ },
+ {
+  "id": "objetos/dog-cabeza",
+  "ruta": "objetos/dog-cabeza.png",
+  "tam": [
+   186,
+   144
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de perro con oreja caída"
+ },
+ {
+  "id": "objetos/lion-pata",
+  "ruta": "objetos/lion-pata.png",
+  "tam": [
+   84,
+   188
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de lion"
+ },
+ {
+  "id": "objetos/lion",
+  "ruta": "objetos/lion.png",
+  "tam": [
+   510,
+   238
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "león con melena"
+ },
+ {
+  "id": "objetos/lion-cabeza",
+  "ruta": "objetos/lion-cabeza.png",
+  "tam": [
+   320,
+   320
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de león"
+ },
+ {
+  "id": "objetos/elephant-pata",
+  "ruta": "objetos/elephant-pata.png",
+  "tam": [
+   124,
+   284
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de elephant"
+ },
+ {
+  "id": "objetos/elephant",
+  "ruta": "objetos/elephant.png",
+  "tam": [
+   618,
+   388
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "elefante gris"
+ },
+ {
+  "id": "objetos/elephant-cabeza",
+  "ruta": "objetos/elephant-cabeza.png",
+  "tam": [
+   346,
+   426
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de elefante con trompa y oreja"
+ },
+ {
+  "id": "objetos/giraffe-pata",
+  "ruta": "objetos/giraffe-pata.png",
+  "tam": [
+   72,
+   352
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de giraffe"
+ },
+ {
+  "id": "objetos/giraffe",
+  "ruta": "objetos/giraffe.png",
+  "tam": [
+   416,
+   288
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "jirafa con manchas"
+ },
+ {
+  "id": "objetos/giraffe-cabeza",
+  "ruta": "objetos/giraffe-cabeza.png",
+  "tam": [
+   216,
+   544
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cuello y cabeza de jirafa"
+ },
+ {
+  "id": "objetos/zebra-pata",
+  "ruta": "objetos/zebra-pata.png",
+  "tam": [
+   72,
+   236
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "pata de zebra"
+ },
+ {
+  "id": "objetos/zebra",
+  "ruta": "objetos/zebra.png",
+  "tam": [
+   458,
+   246
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cebra de rayas"
+ },
+ {
+  "id": "objetos/zebra-cabeza",
+  "ruta": "objetos/zebra-cabeza.png",
+  "tam": [
+   274,
+   302
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cabeza de cebra"
+ },
+ {
+  "id": "objetos/chicken",
+  "ruta": "objetos/chicken.png",
+  "tam": [
+   298,
+   286
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "gallina blanca"
+ },
+ {
+  "id": "objetos/duck",
+  "ruta": "objetos/duck.png",
+  "tam": [
+   340,
+   228
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "patito amarillo"
+ },
+ {
+  "id": "objetos/monkey",
+  "ruta": "objetos/monkey.png",
+  "tam": [
+   248,
+   442
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "mono colgado de una mano"
+ },
+ {
+  "id": "objetos/butterfly",
+  "ruta": "objetos/butterfly.png",
+  "tam": [
+   268,
+   200
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "mariposa rosa y lila"
+ },
+ {
+  "id": "objetos/parrot",
+  "ruta": "objetos/parrot.png",
+  "tam": [
+   240,
+   334
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "loro rojo en una rama"
+ },
+ {
+  "id": "objetos/frog",
+  "ruta": "objetos/frog.png",
+  "tam": [
+   264,
+   180
+  ],
+  "categoria": "objetos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "rana verde"
+ },
+ {
+  "id": "personajes/cachorro-a/cuerpo",
+  "ruta": "personajes/cachorro-a/cuerpo.png",
+  "tam": [
+   272,
+   374
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional A (crema y chocolate, pañuelo verde): cuerpo"
+ },
+ {
+  "id": "personajes/cachorro-a/cabeza",
+  "ruta": "personajes/cachorro-a/cabeza.png",
+  "tam": [
+   364,
+   368
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional A (crema y chocolate, pañuelo verde): cabeza"
+ },
+ {
+  "id": "personajes/cachorro-a/oreja",
+  "ruta": "personajes/cachorro-a/oreja.png",
+  "tam": [
+   132,
+   256
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional A (crema y chocolate, pañuelo verde): oreja"
+ },
+ {
+  "id": "personajes/cachorro-a/brazo",
+  "ruta": "personajes/cachorro-a/brazo.png",
+  "tam": [
+   88,
+   218
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional A (crema y chocolate, pañuelo verde): brazo"
+ },
+ {
+  "id": "personajes/cachorro-a/cola",
+  "ruta": "personajes/cachorro-a/cola.png",
+  "tam": [
+   128,
+   182
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional A (crema y chocolate, pañuelo verde): cola"
+ },
+ {
+  "id": "personajes/cachorro-b/cuerpo",
+  "ruta": "personajes/cachorro-b/cuerpo.png",
+  "tam": [
+   272,
+   374
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional B (blanco con lunares, lazo amarillo): cuerpo"
+ },
+ {
+  "id": "personajes/cachorro-b/cabeza",
+  "ruta": "personajes/cachorro-b/cabeza.png",
+  "tam": [
+   364,
+   400
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional B (blanco con lunares, lazo amarillo): cabeza"
+ },
+ {
+  "id": "personajes/cachorro-b/oreja",
+  "ruta": "personajes/cachorro-b/oreja.png",
+  "tam": [
+   132,
+   256
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional B (blanco con lunares, lazo amarillo): oreja"
+ },
+ {
+  "id": "personajes/cachorro-b/brazo",
+  "ruta": "personajes/cachorro-b/brazo.png",
+  "tam": [
+   88,
+   218
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional B (blanco con lunares, lazo amarillo): brazo"
+ },
+ {
+  "id": "personajes/cachorro-b/cola",
+  "ruta": "personajes/cachorro-b/cola.png",
+  "tam": [
+   128,
+   182
+  ],
+  "categoria": "personajes",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cachorro provisional B (blanco con lunares, lazo amarillo): cola"
+ },
+ {
+  "id": "fondos/kitchen",
+  "ruta": "fondos/kitchen.png",
+  "tam": [
+   1920,
+   1080
+  ],
+  "categoria": "fondos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "cocina: armarios verde agua, ventana con cortinas, encimera, horno, nevera y mesa con mantel"
+ },
+ {
+  "id": "fondos/farm",
+  "ruta": "fondos/farm.png",
+  "tam": [
+   1920,
+   1080
+  ],
+  "categoria": "fondos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "granja: cielo, colinas, granero rojo, molino, valla, estanque y prado con flores"
+ },
+ {
+  "id": "props/farm-aspas",
+  "ruta": "props/farm-aspas.png",
+  "tam": [
+   248,
+   248
+  ],
+  "categoria": "props",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "aspas del molino"
+ },
+ {
+  "id": "props/farm-puerta",
+  "ruta": "props/farm-puerta.png",
+  "tam": [
+   182,
+   210
+  ],
+  "categoria": "props",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "puerta del granero"
+ },
+ {
+  "id": "fondos/safari",
+  "ruta": "fondos/safari.png",
+  "tam": [
+   1920,
+   1080
+  ],
+  "categoria": "fondos",
+  "fuente": "procedural",
+  "licencia": "propio (scripts de tools/fabrica-sprites)",
+  "notas": "safari: cielo cálido, montañas, sabana, acacia, roca, charca y arbustos"
+ }
+]

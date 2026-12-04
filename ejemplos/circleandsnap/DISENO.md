@@ -1,6 +1,6 @@
 # Circle & Snap — My Little Photo Album
 
-**Estado: propuesta pendiente de implementación.** Aventura educativa familiar no oficial para 4–8 años (prioridad: 5 años). Inspirada en Bluey's Happy Snaps, con Bluey y Bingo como referencias reconocibles del prototipo familiar. Su mecánica propia es escuchar inglés, buscar un objeto, rodearlo, fotografiarlo y completar un álbum. No requiere piezas físicas en el MVP. El juego debe ser divertido sin parecer una ficha escolar.
+**Estado: implementado y jugable** (ver [`games/circleandsnap/README.md`](../../games/circleandsnap/README.md)); falta la prueba en la Lenovo. Aventura educativa familiar no oficial para 4–8 años (prioridad: 5 años). Inspirada en Bluey's Happy Snaps, con Bluey y Bingo como referencias reconocibles del prototipo familiar. Su mecánica propia es escuchar inglés, buscar un objeto, rodearlo, fotografiarlo y completar un álbum. No requiere piezas físicas en el MVP. El juego debe ser divertido sin parecer una ficha escolar.
 
 ## Experiencia y alcance
 

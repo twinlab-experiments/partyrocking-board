@@ -1,0 +1,9 @@
+{
+  "name": "Circle & Snap",
+  "icon": "📷",
+  "order": 50,
+  "description": "My Little Photo Album: escucha en inglés, busca, rodea con el dedo y haz la foto para el álbum. Para aprender inglés a partir de 4 años.",
+  "minPlayers": 1,
+  "maxPlayers": 2,
+  "pieces": []
+}

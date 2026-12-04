@@ -1,0 +1,40 @@
+/* Circle & Snap: el lienzo a pantalla completa y los botones grandes encima. */
+body { background: #3a2c22; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+#lienzo { position: fixed; inset: 0; touch-action: none; }
+
+/* La vista girada 180° (la niña al otro lado de la mesa): lienzo y botones a la vez. */
+body.girada #lienzo, body.girada #barra, body.girada #confirmar { transform: rotate(180deg); }
+body.girada #barra { transform-origin: 50vw 50vh; }
+
+/* Botones abajo a la derecha (los guías están abajo a la izquierda). */
+#barra {
+  position: fixed; right: 18px; bottom: 18px; z-index: 20;
+  display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 14px;
+}
+.cs-boton {
+  position: relative; width: 84px; height: 84px; border-radius: 42px;
+  display: grid; place-items: center; font-size: 40px; cursor: pointer;
+  background: #fffaf0; border: 5px solid #e8a23a; box-shadow: 0 6px 0 #c98a2a, 0 10px 20px rgba(60, 40, 20, 0.3);
+  transition: transform 0.12s;
+}
+.cs-boton.grande { width: 112px; height: 112px; border-radius: 56px; font-size: 54px; background: #ffe27a; border-color: #e8573f; box-shadow: 0 7px 0 #b8432f, 0 12px 24px rgba(60, 40, 20, 0.35); }
+.cs-boton.mesa-pulsado, .cs-boton:active { transform: translateY(4px); }
+.cs-boton.oculto, .oculto { display: none !important; }
+.cs-boton .cuenta {
+  position: absolute; top: -10px; right: -10px; min-width: 38px; height: 38px; padding: 0 8px; border-radius: 19px;
+  background: #e8573f; color: #fff; font: bold 22px/38px "Trebuchet MS", sans-serif; border: 3px solid #fff;
+}
+.cs-boton.salta { animation: cs-salta 0.6s; }
+@keyframes cs-salta { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-8deg); } 60% { transform: scale(0.92); } 100% { transform: scale(1); } }
+#btn-repetir .icono { animation: cs-late 1.8s infinite; }
+@keyframes cs-late { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* Con la voz del sistema (sin audios locales), un aviso discreto para los mayores. */
+body[data-voz="sistema"] #btn-silencio::after {
+  content: "voz del sistema"; position: absolute; bottom: -24px; white-space: nowrap; font-size: 13px; color: #fff3dc; opacity: 0.8;
+}
+
+#confirmar { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(40, 25, 15, 0.45); }
+#confirmar .tarjeta { background: #fffaf0; border: 5px solid #e8a23a; border-radius: 30px; padding: 30px 40px; text-align: center; font-size: 30px; color: #4a3426; }
+#confirmar .fila { display: flex; gap: 20px; justify-content: center; margin-top: 10px; }
+#confirmar .cs-boton { width: auto; padding: 0 30px; font-size: 26px; font-weight: bold; color: #4a3426; }

@@ -20,7 +20,8 @@ function sprites(dir, base = "") {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const rel = base ? base + "/" + e.name : e.name;
-    if (e.isDirectory()) out.push(...sprites(path.join(dir, e.name), rel));
+    // (assets/privados/: recursos autorizados locales, fuera de Git y del manifest público)
+    if (e.isDirectory()) { if (e.name !== "privados") out.push(...sprites(path.join(dir, e.name), rel)); }
     else if (/\.(png|webp)$/.test(e.name)) out.push(rel);
   }
   return out;

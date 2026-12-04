@@ -14,8 +14,8 @@ Ya está hecho:
 
 - servidor local sin dependencias;
 - SDK de la mesa (`mesa.js`), con **fichas en pantalla** (`fichas.js`) para arrastrar y soltar;
-- cuatro juegos: ✏️ **Paper Ball Physics**, 🐣 **Tiny Rescue**, 🍳 **Tiny Chefs** y 🚀 **Starship Arena** (el primero físico-digital, para piezas que se mueven sobre la pantalla; ver [Juegos](#juegos));
-- piezas comunes para los juegos: gestor de niveles y progreso (`gestor-niveles.js`), sintetizador de sonido (`sonido.js`), sprites (`sprites.js` y la fábrica `tools/fabrica-sprites/`) y efectos visuales (`efectos.js`); ver [Componentes reutilizables](#componentes-reutilizables);
+- cinco juegos: ✏️ **Paper Ball Physics**, 🐣 **Tiny Rescue**, 🍳 **Tiny Chefs**, 🚀 **Starship Arena** (el primero físico-digital, para piezas que se mueven sobre la pantalla) y 📷 **Circle & Snap** (inglés para peques: rodear y fotografiar); ver [Juegos](#juegos);
+- piezas comunes para los juegos: gestor de niveles y progreso (`gestor-niveles.js`), sintetizador de sonido (`sonido.js`), sprites (`sprites.js` y la fábrica `tools/fabrica-sprites/`, también con un motor 2d sin Blender), efectos visuales (`efectos.js`) y geometría de trazos (`geometria.js`); ver [Componentes reutilizables](#componentes-reutilizables);
 - un juego de ejemplo (🏠 **Cada una a su casa**) que sirve de plantilla;
 - menú principal;
 - para la fase 2, ya preparado:
@@ -51,6 +51,7 @@ npm run e2e      # pruebas de Tiny Chefs y Starship Arena en el navegador (neces
 | 🐣 **Tiny Rescue** | 1–4 | Los tinis salen de casa y andan solos: hay que colocar piezas (puente, rampa, escalera, barrera, trampolín, ventilador, flecha, colchón, globo y portal) para llevarlos a la meta. 14 niveles con dificultad progresiva y varias soluciones, botones que abren puertas, cintas, charcos, erizos dormidos y tinis de colores que van cada uno a su casa, un modo cooperativo con un inventario a cada lado de la mesa, una carrera para dos con la pantalla partida (11 niveles, gana quien lleva antes sus tinis a casa en 3 rondas), un editor de niveles (se prueban, graban su solución y se juegan en «Mis niveles»), la vista que se gira 180°, inventario lateral con arrastrar y soltar, bayas para la tercera estrella, una línea de puntos que enseña por dónde irán y una mano que enseña en los primeros niveles. Pensado para piezas físicas: toda la entrada pasa por un gestor de piezas (`colocar`, `mover`, `rotar`, `quitar`) y ya escucha los sucesos `pieza:*` de la mesa. Detalles en [`games/tinyrescue/README.md`](games/tinyrescue/README.md). |
 | 🍳 **Tiny Chefs** | 1–4 | Cocina cooperativa sin personajes que manejar: los comensales piden platos con dibujos y los jugadores tocan la cocina directamente. Se arrastran ingredientes de la despensa a las estaciones, se corta con toques, se bate y se remueve manteniendo pulsado, y la sartén, la olla, la parrilla y el horno cocinan solos (y se queman si se olvidan). Cuatro locales que cambian al subir de nivel (cocina casera, hamburguesería, pizzería y braserí, cada uno con sus estaciones y su aspecto) y un restaurante final, 16 recetas con extras, platos que vuelven sucios al fregadero, utensilios opcionales (cuchillo, batidor, espátula, cuchara, molinillo y esponja), 13 niveles que abren las estaciones poco a poco, una cocina libre sin prisas, un recetario en dibujos, hora punta y rachas, música por nivel, un editor de niveles, la vista que se gira 180°, un modo para los dos lados de la mesa, estrellas y cocina que se adaptan a cuántos cocinan y varias manos a la vez. Toda la entrada pasa por operaciones semánticas (`coger`, `soltar`, `tocar`, `empezarAccion`, `utensilio`) que ya escuchan también los utensilios físicos. Detalles en [`games/tinychefs/README.md`](games/tinychefs/README.md). |
 | 🚀 **Starship Arena** | 1–2 | Acción espacial físico-digital: cada jugador gira (y mueve) su nave de juguete sobre la pantalla (o una ficha), que dispara sola. Los jugadores se sientan en los **lados estrechos** de la mesa, frente a frente. **⚔️ Duelo** (el modo de entrada): cada uno en su mitad del tablero, dispara a los meteoritos que se le acercan y a la nave rival, al mejor de 3 rondas; con un solo jugador, el rival es el ordenador. **Misiones** cooperativas: Hay que esquivar meteoritos que se parten y drones que persiguen, recoger energía, recargarse, evitar agujeros negros y proteger juntos el núcleo durante varias oleadas. 5 misiones, súper automático (ráfaga o escudo), bases que son hangar y taller, HUD hacia cada jugador, sprites de juguete y partículas que salen de fuera de las piezas, en una **estética neón** de arcade de los 80 (rejilla de luz que reacciona a naves, impactos y toques, estelas de luz, muro láser, haces y explosiones de neón). Funciona con fichas, piezas de **dos contactos** (experimental), de tres patas (tipo y orientación) y un contacto. Detalles en [`games/starshiparena/README.md`](games/starshiparena/README.md). |
+| 📷 **Circle & Snap** | 1–2 | Juego educativo de inglés para peques (a partir de 4 años): dos guías piden «Find the apple!», la niña busca, **rodea con el dedo** (vale un círculo irregular o casi cerrado) y hace la foto: el trazo se convierte en marco, enfoque, obturador y destello local, sale la foto instantánea recortada de la escena real, se revela, se dice la palabra y vuela al **álbum** (persistente, con pegatinas; tocar una foto dice su nombre). Tres destinos de seis palabras (The Kitchen, The Farm y The Safari) con animales que pasean y props que reaccionan, sin tiempo ni vidas, pistas progresivas, fallos que nombran lo rodeado, dos niveles (con dibujo o solo escuchar), voces en cola con la música que baja, música original por destino, guías animados por capas (provisionales originales, sustituibles por recursos autorizados locales) y arte 2D plano hecho con el motor 2d de la fábrica. Detalles en [`games/circleandsnap/README.md`](games/circleandsnap/README.md). |
 | 🏠 **Cada una a su casa** | 1–4 | Ejemplo y plantilla de fichas en pantalla: lleva cada ficha a su casa. |
 | 🔍 **Detector de piezas** | — | Herramienta para la fase 2: toques, piezas reconocidas y calibración. |
 
@@ -166,7 +167,7 @@ La hoja es una referencia del repertorio visual (naves, meteoritos, disparos, es
 
 **Nota:** las capturas comerciales se enlazan desde sus fuentes externas; las tres láminas SVG originales sí están almacenadas localmente. Todas son material de inspiración y no assets del juego. Claude Code puede consultar los enlaces originales; el juego final debe funcionar sin internet y usar recursos locales de licencia compatible o arte propio.
 
-### 📷 Circle & Snap — My Little Photo Album (propuesta)
+### 📷 Circle & Snap — My Little Photo Album
 
 Juego educativo de inglés para una niña de cinco años: Bluey y Bingo como referencia reconocible del prototipo familiar guían la exploración de cocina, granja y safari. Escuchar «Find the apple!», rodear el objeto con el dedo, efecto fotográfico y añadir la captura al álbum. Sin presión de tiempo, con ayudas, voces diferenciadas y música instrumental. Prioridad: fidelidad de arte 2D cuando existan derechos, animaciones por poses/fotogramas, efectos de fotografía y celebración, audio claro. Reutilizar geometría de Paper Ball, sprites y fábrica común (adaptación 2D/Pillow), MesaEfectos y MesaSonido. MVP sin piezas físicas; cooperación y cantidades después.
 
@@ -176,7 +177,7 @@ Juego educativo de inglés para una niña de cinco años: Bluey y Bingo como ref
 
 ![Flujo de Circle & Snap](ejemplos/circleandsnap/01-cocina-y-captura.svg)
 
-Estado: pendiente de implementación. El repositorio público contiene enlaces y bocetos propios, no imágenes/sonidos protegidos; el modo familiar con personajes fieles requiere recursos autorizados y locales.
+Estado: **jugable** (los tres destinos, el mapa, el álbum, las voces, la música y la foto; ver [`games/circleandsnap/README.md`](games/circleandsnap/README.md)). El repositorio solo contiene arte, música y sonidos propios. Los guías son provisionales originales; los personajes autorizados se ponen en `games/circleandsnap/assets/privados/` (fuera de Git), y el juego los usa sin tocar código. Las locuciones se generan en cada equipo con `tools/locuciones/` (también fuera de Git). Falta probarlo en la Lenovo con la niña.
 
 ## Inspiración y diferencias
 
@@ -533,10 +534,12 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
 | `parejas.js` | `MesaParejas` | **Piezas de dos contactos** (experimental): reconocimiento por distancia en mm, centro, eje, rumbo (180° resueltos por el juego, la continuidad y el movimiento), velocidad, pérdidas breves y de un contacto, recuperación sin intercambiar identidades. Sin DOM | `new Mesa({ parejas: true })`; sucesos `pieza:*` con `puntos: 2`; `mesa.fijarRumbo(uid, g)` | Starship Arena, el Detector | `test/parejas.js` |
 | `simulador.js` | — | Piezas físicas virtuales con el ratón, que pasan por el mismo reconocedor; también de dos contactos («solo al sujetarla», «parpadeo») | `?sim=1` o F2 | todas | a mano y e2e |
 | `gestor-niveles.js` | `MesaGestorNiveles` | Orden, desbloqueo y mejores estrellas de los niveles, en `localStorage` con la clave de cada juego. Sin DOM | `new MesaGestorNiveles(niveles, almacen, "<juego>.progreso")` | Tiny Rescue, Tiny Chefs, Starship Arena | en las pruebas de cada juego |
-| `sonido.js` | `MesaSonido` | Sintetizador WebAudio (tonos, ruido, repeticiones mínimas, silencio guardado) y musiquilla pentatónica que cambia sobre la marcha. Sin ficheros de audio | cada juego lo extiende con sus sonidos (`js/audio.js`) | Tiny Rescue, Tiny Chefs, Starship Arena | a mano |
-| `sprites.js` | `MesaSprites` | Imágenes de `assets/` (manifest, WebP), decodificadas antes de usarse, con el dibujo por código de respaldo y `?sprites=0` | `centrada`, `enRect`, `enCaja` (alrededor de un apoyo), `patron` (texturas que se repiten), `tenida` (capas grises teñidas); si devuelve `false`, se dibuja por código | los cuatro | la validación de cada juego |
+| `sonido.js` | `MesaSonido` | Sintetizador WebAudio (tonos, ruido, repeticiones mínimas, silencio guardado) y musiquilla pentatónica que cambia sobre la marcha. Sin ficheros de audio | cada juego lo extiende con sus sonidos (`js/audio.js`); Circle & Snap le añade voces en cola (audio local, voz del sistema o texto), atenuación de la música y un secuenciador con acordes (`musica: false`) | Tiny Rescue, Tiny Chefs, Starship Arena, Circle & Snap | a mano y e2e |
+| `geometria.js` | `MesaGeometria` (y `PBGeometria`) | Geometría de los trazos con el dedo: longitud, área, centroide, simplificación (Ramer-Douglas-Peucker), polígono simple, punto en polígono, `prepararTrazo` (punto, abierto o cerrado). Sin DOM | `<script src="/lib/geometria.js">`; en Node, `require` | Paper Ball (sus trazos), Circle & Snap (el reconocimiento del círculo) | `test/paperball.js`, `test/circleandsnap.js` |
+| `sprites.js` | `MesaSprites` | Imágenes de `assets/` (manifest, WebP), decodificadas antes de usarse, con el dibujo por código de respaldo y `?sprites=0` | `centrada`, `enRect`, `enCaja` (alrededor de un apoyo), `patron` (texturas que se repiten), `tenida` (capas grises teñidas); si devuelve `false`, se dibuja por código | los cinco | la validación de cada juego |
 | `efectos.js` | `MesaEfectos` | Partículas y efectos visuales: fuego, llamarada, ascuas, humo, vapor, chispas (también en cono, con `angulo`), estrellitas, purpurina, confeti (también de papel), polvo, gotas, trozos, virutas, corazones, **propulsor** (emisor direccional, con `angulo`), **fragmentos** (trazos de neón), estela, onda y destello. Sin dependencias y **sin efectos secundarios**: no crea lienzos, no tiene bucle propio, no escucha toques, no deja nada global; dibuja con la transformación que ya tenga el juego. Sin DOM | `const ef = new MesaEfectos()`; `ef.lanzar("purpurina", x, y, {n, color, colores, fuerza, escala, capa})` para una ráfaga; `ef.seguir(clave, "fuego", x, y, op)` en cada fotograma para lo continuo (se apaga solo); `ef.actualizar(dt)` y `ef.dibujar(ctx, capa)`. Un juego puede poner sus texturas con `imagen(textura, color)` | los cuatro | `test/efectos.js` |
-| `tools/fabrica-sprites/` | — | Fábrica de sprites: Blender sin ventana y Pillow, con un núcleo común y un módulo por juego. Escribe el manifest, revisa cada sprite y hace hojas de contacto. No la usa el navegador | `fabricar.sh <juego>` (ver su [README](tools/fabrica-sprites/README.md)) | los cuatro | `validar-assets.js` en `npm test` |
+| `tools/fabrica-sprites/` | — | Fábrica de sprites: Blender sin ventana y Pillow, con un núcleo común y un módulo por juego; y un **motor 2d** sin Blender (`nucleo/dibujo2d.py`) que pinta con Pillow las formas que describe el juego, las mismas de su dibujo por código. Escribe el manifest (sin las carpetas `privados/`), revisa cada sprite y hace hojas de contacto. No la usa el navegador | `fabricar.sh <juego>` (ver su [README](tools/fabrica-sprites/README.md)) | los cinco (Circle & Snap con el motor 2d) | `validar-assets.js` en `npm test` |
+| `tools/locuciones/` | — | Locuciones en cada equipo con la voz del sistema de Windows (sin internet): una voz por guía (tono), sin silencios y con el volumen igualado, a `assets/voces/` con su manifest (fuera de Git) | `tools/locuciones/generar.sh` (ver su [README](tools/locuciones/README.md)) | Circle & Snap | e2e (que suenan) |
 
 **Ajustes comunes por la dirección o por la mesa:**
 - `?sprites=0`: sin sprites, todo con el dibujo por código.
@@ -549,11 +552,13 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
 - **Fondo fijo en caché**, pintado una vez por nivel, y en cada fotograma solo lo que se mueve. Lo que se mueve del fondo (los decorados de Paper Ball, las nubes de Tiny Rescue) se pinta una vez en su propio recorte y se mueve en cada fotograma; si va detrás de algo fijo, el fondo se parte en dos capas.
 - **Los sucesos de la lógica deciden los efectos** en un solo sitio (`js/efectos.js` en Tiny Rescue y Tiny Chefs, `js/lado.js` en Paper Ball): la lógica emite «se ha quemado», «ha llegado a casa», «ha chocado», y ahí se elige el sonido, la partícula y la animación.
 - **Las animaciones de reacción solo cambian el dibujo**, nunca la física ni las reglas: la bola que se aplasta al chocar, la papelera que se tambalea, el muelle que se aplasta.
-- **Un asa para depurar en la consola**: `window.paperball`, `window.tinyrescue`, `window.tinychefs`, `window.starshiparena`.
+- **Un asa para depurar en la consola**: `window.paperball`, `window.tinyrescue`, `window.tinychefs`, `window.starshiparena`, `window.circleandsnap`.
+- **Arte como datos** (Circle & Snap): las figuras 2D son formas en un módulo sin DOM que pintan igual la fábrica (sprites) y el juego (respaldo); los personajes y animales van por capas con sus articulaciones (`RIGS`).
+- **Recursos con derechos fuera de Git** (Circle & Snap): una carpeta `privados/` ignorada que el juego usa si existe, sin tocar código, y que no entra en el manifest.
 - **Operaciones semánticas para toda la entrada** (Tiny Chefs, Tiny Rescue, Starship Arena): fichas, dedos y piezas físicas de dos o de tres contactos pasan por las mismas operaciones, y un adaptador sin DOM (`js/entrada.js`) las traduce, con sus pruebas en Node.
 - **Zonas de salida para piezas que se mueven** (Starship Arena): una pieza es del jugador en cuya base se pone; fuera de las bases solo recupera una nave perdida cercana sin dudas; tras una pérdida larga, deja de actuar sin perder su sitio.
 
-**Candidatos a común** (están en un juego; pasarlos a `public/lib/` cuando otro juego los necesite): de Starship Arena, `js/fisica.js` (choques rápidos de segmento contra círculo, campos de fuerza, asistencia de puntería, direcciones con los ángulos de la mesa), los proyectiles y las habilidades por clase de nave (datos en `config.js`), y su `js/entrada.js` como plantilla de entrada para piezas que se mueven.
+**Candidatos a común** (están en un juego; pasarlos a `public/lib/` cuando otro juego los necesite): de Circle & Snap, la cola de voces con atenuación de la música y el secuenciador de `js/audio.js`, el álbum con miniaturas en IndexedDB (`js/album.js`) y el formato de arte 2D con su pintor (`js/arte.js`, `js/pintor.js`); de Starship Arena, `js/fisica.js` (choques rápidos de segmento contra círculo, campos de fuerza, asistencia de puntería, direcciones con los ángulos de la mesa), los proyectiles y las habilidades por clase de nave (datos en `config.js`), y su `js/entrada.js` como plantilla de entrada para piezas que se mueven.
 
 ## Pruebas
 
@@ -583,7 +588,8 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
     - comensales, paciencia, puntos, estrellas y modos;
     - unos cocineros de prueba que juegan cada nivel con las operaciones semánticas (estrellas ajustadas según cuántos cocinan).
 - Starship Arena (`test/starshiparena.js`): reglas de las misiones y del duelo (mitades, rondas, el robot, que siempre termina), entrada de todos los orígenes, pérdidas y recuperación, colisiones rápidas, que cada misión se gana con un piloto de prueba y no sin hacer nada, puntuación y reinicio.
-- `npm run e2e` juega Tiny Chefs y Starship Arena en Chromium con el ratón y con dedos (eventos táctiles reales; en Starship Arena, también piezas de dos contactos hechas con toques reales y el simulador F2) y comprueba que no hay errores en la consola. Usa Playwright, que **no** es una dependencia del proyecto: `npm i --no-save playwright && npx playwright install chromium`.
+- Circle & Snap (`test/circleandsnap.js`): el reconocimiento del círculo (perfecto, irregular, casi cerrado, pasado de largo, línea, zigzag, enorme, ambiguo, «casi», vacío, encima), el reparto de objetos (sin solapes, fuera de guías y botones, distinto entre partidas), la cocina entera, fallos y pistas, dos dedos sin duplicados, cancelación, animales, álbum (persistencia, medalla, borrar, cuota llena), vocabulario, retos futuros, datos, arte y sprites.
+- `npm run e2e` juega Tiny Chefs, Starship Arena y Circle & Snap en Chromium (en Circle & Snap: la cocina entera rodeando con el ratón, fotos capturadas, álbum tras recargar, fallos, dos dedos con toques reales, sin sprites ni efectos, voces y álbum) con el ratón y con dedos (eventos táctiles reales; en Starship Arena, también piezas de dos contactos hechas con toques reales y el simulador F2) y comprueba que no hay errores en la consola. Usa Playwright, que **no** es una dependencia del proyecto: `npm i --no-save playwright && npx playwright install chromium`.
 - A mano: los juegos con el ratón o en una pantalla táctil, y el Detector, con el simulador o con piezas de verdad.
 
 ## Estructura
@@ -602,27 +608,31 @@ public/lib/
   sonido.js             sintetizador WebAudio (lo comparten los juegos)
   sprites.js            cargador de sprites con su dibujo por código de respaldo (lo comparten los juegos)
   efectos.js            partículas y efectos visuales (fuego, humo, purpurina, confeti…; sin DOM, lo comparten los juegos)
+  geometria.js          geometría de los trazos con el dedo (sin DOM; Paper Ball y Circle & Snap)
 games/
   _menu/                menú principal
   paperball/            ✏️ Paper Ball Physics (js/ módulos, vendor/ Matter.js, README.md propio)
   tinyrescue/           🐣 Tiny Rescue (js/ módulos, README.md propio)
   tinychefs/            🍳 Tiny Chefs (js/ módulos, assets/ sprites, README.md e inventario de gráficos ASSETS.md)
   starshiparena/        🚀 Starship Arena (js/ módulos, assets/ sprites, README.md y ASSETS.md)
+  circleandsnap/        📷 Circle & Snap (js/ módulos y arte como formas, assets/ sprites; assets/privados/ y assets/voces/ fuera de Git; README.md y ASSETS.md)
   ejemplo/              🏠 Cada una a su casa: juego de ejemplo y plantilla
   detector/             diagnóstico de piezas físicas y calibración
 ejemplos/               imágenes de referencia de diseño de los juegos (ver su README.md)
 tools/
-  fabrica-sprites/      fábrica de sprites de los juegos (Blender + Pillow; nucleo/ común y juegos/<juego>/; no la usa el navegador, ver su README.md)
+  fabrica-sprites/      fábrica de sprites de los juegos (Blender + Pillow, y el motor 2d solo con Pillow; nucleo/ común y juegos/<juego>/; no la usa el navegador, ver su README.md)
+  locuciones/           voces de Circle & Snap generadas en cada equipo (voz del sistema de Windows; ver su README.md)
 test/
   piezas.js             pruebas del reconocimiento y el seguimiento
   servidor.js           pruebas del servidor
   efectos.js            pruebas de los efectos comunes
   parejas.js            pruebas de las piezas de dos contactos
   starshiparena.js      pruebas de Starship Arena (reglas, entrada, pérdidas y misiones con un piloto de prueba)
+  circleandsnap.js      pruebas de Circle & Snap (círculos, reparto, misiones, pistas, dos dedos, álbum, datos y arte)
   paperball.js          pruebas de Paper Ball Physics (físicas, reglas y niveles)
   tinyrescue.js         pruebas de Tiny Rescue (piezas, tinis y niveles)
   tinychefs.js          pruebas de Tiny Chefs (recetas, estaciones, comensales, editor y niveles con cocineros de prueba)
-  e2e/                  pruebas en el navegador (npm run e2e): navegador.js (Playwright, servidor), tinychefs.js y starshiparena.js
+  e2e/                  pruebas en el navegador (npm run e2e): navegador.js (Playwright, servidor), tinychefs.js, starshiparena.js y circleandsnap.js
 ```
 
 ## Hoja de ruta
@@ -667,7 +677,8 @@ test/
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.
 - [ ] **Fase 4: más juegos.** Ideas por explorar:
-  - [ ] 📷 **Circle & Snap**: exploración educativa en inglés, gesto de rodear, fotografía, álbum, sprites 2D animados y audio. Ver [diseño](ejemplos/circleandsnap/DISENO.md).
+  - [x] 📷 **Circle & Snap**: inglés para peques con el gesto de rodear, la foto y el álbum; cocina, granja y safari, guías animados por capas (provisionales originales y paquete autorizado local), voces en cola, música original y motor 2d de la fábrica. Ver [README del juego](games/circleandsnap/README.md) y [diseño](ejemplos/circleandsnap/DISENO.md).
+  - [ ] Circle & Snap: probarlo en la Lenovo con la niña (tamaños, comodidad de dibujar, comprensión oral, volumen), retos de colores y cantidades, más destinos y locuciones grabadas con permiso.
   - carreras con piezas;
   - defensa de torres colocando fichas;
   - exploración de un mapa que se descubre bajo las piezas;

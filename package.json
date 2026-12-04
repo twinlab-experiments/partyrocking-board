@@ -5,8 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "e2e": "node test/e2e/tinychefs.js && node test/e2e/starshiparena.js",
-    "test": "node test/piezas.js && node test/parejas.js && node test/servidor.js && node test/efectos.js && node test/paperball.js && node test/tinyrescue.js && node test/tinychefs.js && node test/starshiparena.js"
+    "e2e": "node test/e2e/tinychefs.js && node test/e2e/starshiparena.js && node test/e2e/circleandsnap.js",
+    "test": "node test/piezas.js && node test/parejas.js && node test/servidor.js && node test/efectos.js && node test/paperball.js && node test/tinyrescue.js && node test/tinychefs.js && node test/starshiparena.js && node test/circleandsnap.js"
   },
   "engines": {
     "node": ">=18"

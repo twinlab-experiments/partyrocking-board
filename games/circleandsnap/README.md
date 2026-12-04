@@ -1,0 +1,217 @@
+# 📷 Circle & Snap — My Little Photo Album
+
+Juego educativo de inglés para una niña de cinco años (4–8 años). Dos guías llevan a la niña por la cocina, la granja y el safari, y le piden cosas en inglés. Ella las busca y las rodea con el dedo para hacerles una foto. Las fotos van a su álbum.
+
+No hay temporizador, ni vidas, ni penalizaciones: los fallos solo traen ayuda. No hace falta saber leer. Se juega con el dedo o el ratón, sin piezas físicas. El diseño completo está en [`ejemplos/circleandsnap/DISENO.md`](../../ejemplos/circleandsnap/DISENO.md).
+
+## Cómo se juega
+
+1. **Portada:** se toca el botón ▶.
+2. **Mapa:** se elige destino (The Kitchen, The Farm o The Safari). Cada postal enseña cuántas fotos tiene su página, y la medalla si está completa.
+3. **Misión:** el guía dice «Find the apple!».
+   - En el **nivel 1**, una tarjeta enseña el dibujo y la palabra.
+   - En el **nivel 2**, solo se oye (👂 en el mapa) y la tarjeta sale como pista.
+4. **Rodear:** la niña rodea el objeto con el dedo, con un trazo de cera de colores.
+   - Vale un círculo **irregular, casi cerrado o que se pasa de largo**, y también un circulito encima del objeto.
+   - No vale rodear media pantalla.
+5. **La foto:**
+   1. el trazo se convierte en un marco;
+   2. enfoque con pulso;
+   3. obturador y destello suave, solo dentro del marco;
+   4. sale la foto instantánea y se revela.
+6. **La palabra:** se dice («Apple!»), luego «Say it with me: apple!» y una pausa para repetirla. La foto vuela al álbum.
+7. **Fin de página:** tras seis fotos, fiesta con confeti y medalla, y se abre la página del álbum.
+
+**Si rodea otra cosa:** el guía la nombra con amabilidad («That's a banana!») y vuelve a pedir la de antes («Can you find the apple?»). El objeto se mueve un poco. No hay cruces rojas.
+
+**Otros trazos que no valen:**
+
+| Trazo | Lo que dice el guía |
+|---|---|
+| Vacío | «Oops! Nothing in there» |
+| Abierto | «Close your circle» |
+| Demasiado grande | «Try a smaller one» |
+| Con dos objetos dentro | «Circle just one» |
+| A medias | «Draw all the way around it» |
+
+**Pistas progresivas:** suben con los fallos o con el tiempo, sin que se vea ningún reloj, y también con el botón 🔊.
+1. Repite la pregunta («Where's the apple?»).
+2. Bingo señala hacia el objeto y aparece la tarjeta.
+3. El objeto brilla con un pulso suave.
+
+**Tocar** (sin rodear) un objeto o un animal lo hace reaccionar y sonar. Los props también reaccionan:
+- la nevera y la puerta del granero se abren;
+- la olla hierve más;
+- el molino gira más rápido;
+- el sol brilla;
+- el reloj hace tic-tac.
+
+**Álbum:** una página por destino, con seis huecos.
+- Las fotos son **capturas recortadas de la escena real**, sin interfaz, sin trazo y sin guías. No son imágenes predefinidas.
+- Al completar una página se añade una medalla, y con cada foto, una pegatina.
+- Tocar una foto dice su palabra.
+- Las pestañas cambian de destino.
+- 🗑️ borra el álbum, con confirmación en español para los mayores.
+
+**Botones** (abajo a la derecha; los guías están abajo a la izquierda):
+- 🔊 repetir
+- 📖 álbum, con cuántas fotos tiene
+- 🗺️ mapa
+- 👀/👂 nivel
+- 🔄 girar la vista 180°, para el otro lado de la mesa
+- 🔈 sonido
+
+**Dos manos a la vez:** cada dedo dibuja con su color. Un acierto cancela los demás trazos y no hay fotos repetidas. El álbum es común.
+
+En la dirección:
+- `?destino=kitchen|farm|safari`: empieza ahí.
+- `?nivel=1|2`
+- `?semilla=N`: el mismo reparto de objetos.
+- `?sprites=0`: el dibujo por código.
+- `?efectos=poco|nada`
+- `?voces=sistema`: sin los audios locales.
+- `?privados=0`: sin el paquete autorizado de personajes.
+
+## Los guías: huecos `bluey` y `bingo`
+
+Los papeles son fijos (`config.js`, `guias`): `bluey` propone los retos y `bingo` ayuda y celebra. El aspecto lo da el **paquete activo**:
+
+- **Por defecto: dos guías provisionales originales.** Son dos cachorros de orejas caídas dibujados para este juego (`js/arte-personajes.js`): uno crema y chocolate con pañuelo verde, otro blanco con lunares y lazo amarillo. No imitan a ningún personaje existente.
+  - Van **por capas**: cuerpo, cabeza, orejas, brazos y cola.
+  - La cara la dibuja el juego (`js/personajes.js`).
+  - Poses: reposo, parpadeo, hablar, señalar (hacia un punto), saludar, sorpresa, alegría y celebrar.
+  - Se mueven: respiran, botan con aplastado, se les balancean las orejas y la cola, y abren la boca con el volumen real de la voz.
+- **Recursos autorizados de la familia, que el juego no dibuja.** Se dejan en `assets/privados/`, carpeta que ignora Git: no entran ni en el repositorio ni en el manifest público.
+  - Si existe `assets/privados/personajes.json`, sus imágenes sustituyen a los provisionales sin tocar código.
+  - El juego **solo muestra esos ficheros**. Los mueve con transformaciones (respirar, botar, inclinarse, estirarse) y cambia de imagen según la pose si el paquete trae varias.
+  - `?privados=0` vuelve a los provisionales.
+
+```json
+{
+  "bluey": { "alto": 380, "apoyo": [0.5, 0.97], "voltear": false,
+             "poses": { "reposo": "bluey.png", "hablar": "bluey-habla.png", "señalar": "bluey-señala.png",
+                        "saludar": "bluey-saluda.png", "sorpresa": "…", "alegria": "…", "celebrar": "…", "parpadeo": "…" } },
+  "bingo": { "alto": 310, "poses": { "reposo": "bingo.png" } }
+}
+```
+
+Solo `reposo` es obligatoria. `alto` es la altura en px del mundo, y `apoyo` el punto de la imagen que va en el suelo (fracciones del ancho y del alto).
+
+## Voces, música y sonidos
+
+- **Locuciones:** cada frase de `js/vocabulario.js` tiene un id, su texto y quién la dice (197 frases: instrucciones, vocabulario, pistas y felicitaciones). Suenan, por orden:
+  1. **audio local**: `assets/voces/<id>.wav` y su `manifest.json`;
+  2. **voz del sistema** (`speechSynthesis`), sin internet: solo voces locales, prefiriendo inglés de Australia, luego de Reino Unido y luego cualquier inglés, cada guía con su tono. Se avisa con «voz del sistema» bajo el botón de sonido;
+  3. el **bocadillo** de texto, durante el tiempo que tardaría en decirse.
+
+  Las frases van **en cola**, sin solaparse, y la música **baja sola** mientras se habla.
+- **`tools/locuciones/`** genera los audios locales en cada equipo con la voz del sistema de Windows (SAPI, sin internet).
+  - Prefiere una voz de inglés de Australia si está instalada.
+  - Da a cada guía su tono (más agudo `bingo`) e iguala el volumen.
+  - `assets/voces/` **no va a Git**: la licencia de redistribución de las voces del sistema no está clara.
+  - Las definitivas pueden ser **grabaciones autorizadas** con los mismos nombres de fichero (`find_apple.wav`…).
+  - No se clonan ni se imitan voces de nadie.
+- **Música original**, hecha por el propio juego (`js/audio.js`):
+  - un secuenciador con acordes, una melodía inventada con semilla para cada destino (frases A A' B A') y percusión suave;
+  - estilos: pizzicato en la cocina, banjo en la granja, marimba en el safari y caja de música en el menú y el álbum.
+- **Efectos sintetizados** (`MesaSonido`):
+  - cera al dibujar, enfoque, obturador, revelado, vuelo, pegatina y página;
+  - fiesta, pistas y fallo suave;
+  - puertas, burbujas, tic-tac, hojas y viento;
+  - un sonido de dibujos animados para cada animal y cada cosa.
+
+## Arquitectura
+
+| Fichero | Qué es |
+|---|---|
+| `js/config.js` | Números: mundo 1920 × 1080, tolerancias del círculo, pistas, tiempos de la foto, ceras, guías y zonas sin objetos (guías y botones). |
+| `js/vocabulario.js` | Palabras (inglés, español, artículo, sonido) y frases con quién las dice; plantillas por palabra; retos futuros (colores, tamaños, cantidades, posiciones: `textoReto`, `cumple`). |
+| `js/escenarios.js` | Destinos como datos: fondo, música, 6 objetivos, distractores, **sitios** por tipo (estante, encimera, mesa, prado, agua, rama…) y props interactivos; `OBJETOS` con su tamaño, su silueta para el círculo, dónde pueden ir y su animación. |
+| `js/reconocimiento.js` | El círculo (sin DOM), sobre la geometría común `public/lib/geometria.js` (la de Paper Ball). |
+| `js/partida.js` | Reglas de una expedición (sin DOM): reparto al azar en sitios compatibles, misiones, trazos por puntero, aciertos, fallos, pistas, toques, animales que pasean (más despacio mientras se dibuja), captura sin duplicados. |
+| `js/album.js` | El álbum (sin DOM en su lógica): progreso y pegatinas en `localStorage` (`circleandsnap.album`), miniaturas JPEG en IndexedDB (`circleandsnap`), a prueba de cuota llena. |
+| `js/arte.js` + `arte-objetos/animales/personajes/fondos.js` | **El arte como formas** (sin DOM): elipses, manchas suaves, polígonos, trazos. La misma descripción la pinta la fábrica (Pillow) y, si falta el sprite, el juego. `RIGS`: partes y articulaciones de animales y guías. |
+| `js/pintor.js` | Pinta una figura: su sprite o su dibujo por código (en caché). |
+| `js/personajes.js` | Los guías: poses, parpadeo, boca, saltos; el paquete autorizado opcional. |
+| `js/render.js` | Escena (fondo en caché, props, objetos y animales por capas), trazo de cera, tarjeta, bocadillo, mapa, álbum, polaroids, pegatinas, portada y transiciones. |
+| `js/foto.js` | La secuencia de la foto (marco, enfoque, disparo, revelar, mostrar, vuelo). |
+| `js/audio.js` | Voces (cola, atenuación de la música, boca), música y efectos. |
+| `js/ui.js`, `js/juego.js` | Botones (`mesa.alTocar`) y el arranque: entrada por Pointer Events con eventos coalescidos (como Paper Ball), bucle a paso fijo, pantallas y la captura recortada. `window.circleandsnap` para depurar y para las pruebas. |
+
+**El círculo** (`reconocimiento.js`):
+1. Primero se cierra el trazo:
+   - si se cruza consigo mismo, se toma el lazo;
+   - si no, se cierra cuando el hueco entre el principio y el final es de hasta el 42 % de su diagonal (70 px como mínimo);
+   - también se cierra si ha dado más de 0,8 vueltas alrededor de su centro.
+2. Luego se descartan los trazos que no valen:
+   - el área mínima;
+   - la redondez (4πA/P² ≥ 0,18, que quita los zigzags);
+   - un máximo del 30 % de la pantalla.
+3. Después se mide cada objeto:
+   - **cobertura**: qué parte de su silueta, muestreada en rejilla, queda dentro;
+   - **precisión**: su área sobre la del círculo.
+4. Se decide:
+   - un objeto con cobertura ≥ 55 %: ese, salvo que la precisión baje del 6 %, que es un círculo demasiado grande;
+   - varios dentro: gana el mejor si saca 1,8 veces al segundo; si no, «ambiguo».
+
+Los animales se evalúan donde están al terminar el trazo y van a un 25 % de su velocidad mientras alguien dibuja.
+
+## Gráficos
+
+- **Arte 2D plano de dibujos animados**: contornos limpios, colores cálidos, fondos con menos contraste que los objetos. No se usa Blender ni low-poly.
+- **Sprites:** los genera la fábrica (`tools/fabrica-sprites/`, **motor 2d**), con Pillow y supermuestreo ×4, a partir de las formas de `js/arte*.js`.
+  - Son 63, en WebP con transparencia: 3 fondos, 55 piezas de objetos y animales, 10 capas de guías y 5 props.
+  - Inventario en [`ASSETS.md`](ASSETS.md); hoja de contacto en `tools/fabrica-sprites/juegos/circleandsnap/revision/`.
+  - El dibujo por código pinta las mismas formas: con `?sprites=0` se ve casi igual.
+- **Animaciones:**
+  - los cuadrúpedos (vaca, caballo, cerdo, oveja, gato, perro, león, elefante, jirafa y cebra) andan con las patas por capas, pastan, cabecean y parpadean;
+  - las gallinas picotean y el pato flota con ondas;
+  - el mono se columpia colgado de una liana, la mariposa aletea y vuela, la rana salta y el loro se balancea;
+  - la comida se tambalea de vez en cuando;
+  - en la escena hay nubes y pájaros, una ventana con cielo, el reloj con sus agujas, vapor de la olla (`MesaEfectos`), el molino, el sol y la hierba que se mece.
+- **Efectos (`MesaEfectos`):** purpurina en la punta de la cera, destello y estrellitas del disparo, estela de estrellitas del vuelo, corazones y estrellitas al tocar, confeti de fiesta y vapor. Con `?efectos=poco|nada` se reducen o desaparecen, y se mantiene toda la respuesta funcional (marco, foto, voces). No hay destellos a pantalla completa.
+
+## Pruebas
+
+- **`npm test` (`test/circleandsnap.js`, 24 pruebas):**
+  - círculos perfectos, irregulares, ovalados, al revés, casi cerrados y pasados de largo;
+  - C abierta, línea, toque y zigzag;
+  - círculos enormes, ambiguos, «casi», vacíos y circulito encima;
+  - reparto sin solapes y fuera de guías y botones, en 25 semillas por destino, y que el reparto cambia entre partidas;
+  - la cocina entera;
+  - fallos que nombran y suben las pistas;
+  - pistas por tiempo y botón;
+  - dos dedos (un acierto, sin duplicados), cancelación;
+  - animales que pasean y frenan;
+  - toques;
+  - álbum (páginas, medalla, recarga, borrar, cuota llena);
+  - vocabulario, retos futuros, datos y arte dentro de su caja;
+  - validación de sprites.
+- **`npm run e2e` (`test/e2e/circleandsnap.js`, 7 pruebas en Chromium):**
+  - portada → mapa → cocina con toques;
+  - la cocina entera con el ratón: seis fotos JPEG capturadas, fiesta, álbum, y el álbum sigue al **recargar** (IndexedDB);
+  - fallo amable, repetir y círculo enorme;
+  - **dos dedos a la vez** con toques reales (CDP): una foto;
+  - sin sprites y sin efectos;
+  - voces locales (o del sistema);
+  - pestañas del álbum y tocar una foto dice su palabra.
+  - Comprueba la consola. Los 404 esperados no cuentan: el paquete privado o las voces sin generar.
+
+## Pruebas pendientes en la mesa (Lenovo T24D)
+
+No se ha validado nada en la mesa real: las pruebas en Chromium no sustituyen a la niña con el dedo. Queda por probar en la Lenovo:
+- **Tamaño de los objetivos y comodidad de dibujar.** ¿Rodea bien los pequeños (la cuchara, el huevo, la rana)? ¿Las tolerancias de `config.js` (`trazo`) son generosas sin dejar pasar círculos enormes?
+- **Comprensión oral:** ¿entiende las locuciones? ¿Las prefiere más lentas o con otra voz? ¿Hace falta el nivel 2?
+- **Volumen:** música frente a voces, y la atenuación mientras se habla.
+- **Toques sin querer:** la palma apoyada mientras dibuja, y si los botones están bien colocados.
+- **Dos manos a la vez:** padre o madre e hija.
+- Rendimiento a 60 fps con los efectos, y si `?efectos=poco` es más agradable.
+
+## Evolución
+
+- Retos de colores, tamaños, cantidades y posiciones: las frases y la comprobación ya están (`vocabulario.js`). Faltan variantes de objetos (colores) y misiones con `reto`.
+- Destinos nuevos: Bedroom, Park, Beach, Supermarket, City, School, Birthday Party. Se añaden como datos y arte.
+- Un modo libre que fotografíe cualquier cosa y diga su nombre.
+- Más poses en los paquetes de personajes.
+- Locuciones grabadas con permiso.
+- Lupa o cámara física opcional (fase 2).

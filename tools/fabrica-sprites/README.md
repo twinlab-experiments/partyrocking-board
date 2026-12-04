@@ -4,6 +4,7 @@ Genera los sprites de los juegos de forma reproducible:
 
 - **Blender sin ventana** monta modelos 3D con scripts de Python: modelos CC0 de Kenney y modelos propios hechos con primitivas.
 - **Pillow** los procesa: limpia las sombras, los pasa a WebP, los revisa y hace hojas de contacto.
+- **Motor 2d** (sin Blender), para el arte plano de dibujos animados: Pillow pinta las formas que describe el propio juego (elipses, manchas suaves, polígonos, trazos), las mismas que pinta el juego cuando falta el sprite. Lo usa Circle & Snap; un juego lo elige con `"motor": "2d"` en su `juego.json`.
 
 Nadie dibuja a mano: cambiar un color, una cámara o un modelo es cambiar el script y volver a lanzar la fábrica.
 
@@ -15,6 +16,7 @@ Los juegos **no** dependen de esto: solo usan las imágenes de su carpeta `asset
 | 🐣 Tiny Rescue | [`juegos/tinyrescue/`](juegos/tinyrescue/README.md) | 36 sprites (tinis, piezas de madera, casas, elementos, decoración, nubes y texturas del terreno), en vista lateral |
 | ✏️ Paper Ball | [`juegos/paperball/`](juegos/paperball/README.md) | 29 sprites de papel recortado (la bola, la papelera, las máquinas por trozos, decorados, la cera con cara y la cartulina), de frente |
 | 🚀 Starship Arena | [`juegos/starshiparena/`](juegos/starshiparena/README.md) | 15 sprites de juguetes espaciales vistos desde arriba (naves en dos colores, meteoritos, dron, núcleo, energía, recarga, agujero negro, base y planetas) |
+| 📷 Circle & Snap | [`juegos/circleandsnap/`](juegos/circleandsnap/README.md) | 63 sprites 2D planos con el **motor 2d** (sin Blender): 3 fondos, comida, 16 animales (los de cuatro patas por partes: cuerpo, cabeza y pata), los dos guías provisionales por capas y los props |
 
 ## Qué hace falta
 
@@ -61,6 +63,7 @@ Regenerar todo da imágenes prácticamente iguales: la diferencia media es de 0,
 | `nucleo/generar.py` | Punto de entrada en Blender: carga el juego, importa sus módulos (que registran sus recursos), monta cada escena, la renderiza y escribe el catálogo del juego. |
 | `nucleo/procesar.py <juego> …` | Procesado con Pillow: `sombras`, `webp`, `revisar` y `hoja` (hoja de contacto sobre fondo claro y oscuro). |
 | `nucleo/explorar.py` | Renderiza modelos sueltos de Kenney con el estilo común, para elegir cuáles usar. |
+| `nucleo/dibujo2d.py <juego>` | El **motor 2d**: pinta con Pillow (supermuestreo y reducción con alfa premultiplicado) las figuras planas que exporta el juego (`juegos/<juego>/exportar.js` → `salida/<juego>/figuras.json`), escribe el catálogo y la lista de generados. `fabricar.sh` lo usa en lugar de Blender si el `juego.json` dice `"motor": "2d"`, y sigue igual con el WebP, el manifest y la revisión. |
 | `generar-manifest.js`, `validar-assets.js` | Manifest y validación común. La validación revisa el manifest, la transparencia, los tamaños por categoría, las licencias del catálogo y las reglas propias del juego (`juegos/<juego>/validar.js`). La usa `npm test`. |
 | `juegos/<juego>/` | Lo de cada juego. Detalle en la sección siguiente. |
 
@@ -100,6 +103,13 @@ El estilo común (`nucleo/estilo.py`) define:
    - lo que se repite (terreno, cartulina, tramos), con `patron(ctx, ruta, periodo, color)`.
 4. **La validación:** en la prueba del juego, `require("../tools/fabrica-sprites/validar-assets.js").validar("<id>")` debe devolver `[]`. Si el juego tiene reglas propias (por ejemplo, tamaños que dependen de su escenario), van en `juegos/<id>/validar.js`.
 5. Primero, **validar el estilo con unos pocos sprites** y una captura del juego; después, el resto. Por último, el inventario y las licencias en la documentación del juego (como `games/tinychefs/ASSETS.md`).
+
+**Con el motor 2d** (arte plano, sin Blender), en vez de módulos de Python:
+- `juego.json` lleva `"motor": "2d"` y `"supermuestreo"`;
+- el dibujo vive en el juego como formas (`games/circleandsnap/js/arte.js` y su formato);
+- `juegos/<id>/exportar.js` escribe las figuras aplanadas, cada una con su `ruta`, su `caja` alrededor del apoyo y su `escala`.
+
+**Recursos privados:** `generar-manifest.js` se salta las carpetas `privados/` (recursos con derechos que aporta el usuario, fuera de Git). No entran en el manifest público ni en la validación.
 
 ## Problemas conocidos de Blender (ya resueltos en `nucleo/estilo.py`)
 

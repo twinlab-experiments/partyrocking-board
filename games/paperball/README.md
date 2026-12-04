@@ -98,7 +98,7 @@ Las reglas, los datos y la física no tocan el DOM: funcionan igual en el navega
 | Módulo | Fichero | Qué hace |
 |---|---|---|
 | Configuración | `js/config.js` | Todos los parámetros: mundo, bola, trazos, papelera, tiempos. |
-| Geometría | `js/geometria.js` | Simplificar trazos (Ramer-Douglas-Peucker), detectar formas cerradas y polígonos simples, áreas y centroides. |
+| Geometría | `public/lib/geometria.js` (común; `js/geometria.js` la deja como `PBGeometria`) | Simplificar trazos (Ramer-Douglas-Peucker), detectar formas cerradas y polígonos simples, áreas y centroides. La usa también Circle & Snap para reconocer los círculos. |
 | Niveles (datos) | `js/niveles.js` | Los 5 niveles como datos. |
 | Level Manager | `js/gestor-niveles.js` | Orden, desbloqueo, progreso y mejores estrellas guardados. |
 | Physics Engine | `js/fisica.js` | Envuelve Matter.js: monta el nivel y convierte los trazos en cuerpos dinámicos. Chinchetas (restricciones al papel con rozamiento de bisagra), papelera móvil, paso fijo, límites y sucesos de choque. |
