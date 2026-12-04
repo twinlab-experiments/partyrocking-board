@@ -1,6 +1,6 @@
 // PartyRocking Board: efectos visuales comunes (partículas). Fuego, humo, vapor, ascuas, chispas,
-// purpurina, confeti, polvo, gotas, trozos, corazones, virutas, estelas y ondas, para los tres
-// juegos. Es una pieza propia y sin dependencias, y SIN EFECTOS SECUNDARIOS: no crea lienzos en la
+// purpurina, confeti, polvo, gotas, trozos, corazones, virutas, propulsores, estelas y ondas, para
+// todos los juegos. Es una pieza propia y sin dependencias, y SIN EFECTOS SECUNDARIOS: no crea lienzos en la
 // página, no tiene bucle propio, no escucha toques ni deja nada global (salvo MesaEfectos). El
 // juego le dice cuándo avanzar y en qué contexto dibujar, con la transformación que ya tenga (la
 // vista girada, el escalado del mundo). Sin DOM: se prueba en Node (test/efectos.js).
@@ -92,9 +92,11 @@
     // op.brillo suman luz (sobre fondos oscuros: el fuego, la noche)
     chispas(r, x, y, op) {
       const s = op.escala || 1, f = op.fuerza || 1, out = [];
+      // (con op.angulo, en un cono de ± op.abre grados hacia ahí: las chispas de un impacto)
+      const cono = op.angulo !== undefined ? [((op.angulo - 90) * Math.PI) / 180, ((op.abre || 50) * Math.PI) / 180] : null;
       for (let i = 0; i < (op.n || 10); i++) {
-        const a = r.e(0, TAU), v = r.e(60, 210) * f * s;
-        out.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40 * s, g: 120 * s, arrastre: 0.8, vida: r.e(0.55, 1), tam: r.e(6, 11) * s, tam1: 0,
+        const a = cono ? cono[0] + r.e(-1, 1) * cono[1] : r.e(0, TAU), v = r.e(60, 210) * f * s;
+        out.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - (cono ? 0 : 40 * s), g: 120 * s, arrastre: 0.8, vida: r.e(0.55, 1), tam: r.e(6, 11) * s, tam1: 0,
           giro: r.e(0, TAU), vgiro: r.e(-5, 5), alfa: 1, tex: "destello", color: op.color || pick(r, op.colores || ["#ffd34d", "#ffe98a", "#fff4b0"]), mezcla: op.brillo ? "lighter" : undefined });
       }
       return out;
@@ -186,6 +188,18 @@
       }
       return out;
     },
+    // propulsor: la llama de un motor que sale hacia `op.angulo` (grados de la mesa: 0 = arriba),
+    // abriéndose `op.abre` grados; con su color (op.colores, de dentro a fuera). Es un emisor
+    // direccional: con seguir() a cada fotograma, detrás de lo que se mueve.
+    propulsor(r, x, y, op) {
+      const s = op.escala || 1, a = ((op.angulo === undefined ? 180 : op.angulo) * Math.PI) / 180, abre = ((op.abre || 12) * Math.PI) / 180, out = [];
+      for (let i = 0; i < (op.n || 1); i++) {
+        const g = a + r.e(-1, 1) * abre, v = r.e(140, 260) * s * (op.fuerza || 1);
+        out.push({ x: x + r.e(-2, 2) * s, y: y + r.e(-2, 2) * s, vx: Math.sin(g) * v + (op.vx || 0), vy: -Math.cos(g) * v + (op.vy || 0), arrastre: 2.5, vida: r.e(0.16, 0.32),
+          tam: r.e(8, 13) * s, tam1: r.e(1.5, 3) * s, alfa: op.alfa || 0.9, tex: "suave", colores: op.colores || ["#ffffff", "#bff4ff", "#39d6ff", "#1b3f7a"], mezcla: "lighter", estira: 0.004 });
+      }
+      return out;
+    },
     // estela: un punto suave que se apaga enseguida (el juego lo emite tras algo que va deprisa)
     estela(r, x, y, op) {
       const s = op.escala || 1;
@@ -206,7 +220,7 @@
     },
   };
   // cuántas partículas por segundo da cada efecto con seguir()
-  const RITMO = { fuego: 70, ascuas: 6, humo: 4, vapor: 5, estela: 40, polvo: 6, chispas: 4, purpurina: 10 };
+  const RITMO = { propulsor: 60, fuego: 70, ascuas: 6, humo: 4, vapor: 5, estela: 40, polvo: 6, chispas: 4, purpurina: 10 };
 
   function pick(r, lista) { return lista[Math.floor(r() * lista.length) % lista.length]; }
 
