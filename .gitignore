@@ -7,3 +7,7 @@ Thumbs.db
 tools/fabrica-sprites/descargas/
 tools/fabrica-sprites/salida/
 __pycache__/
+
+# Circle & Snap: material protegido de consulta privada y recursos autorizados locales
+/ejemplos/circleandsnap/referencias-privadas/
+/games/circleandsnap/assets/privados/

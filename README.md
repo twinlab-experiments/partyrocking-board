@@ -166,6 +166,18 @@ La hoja es una referencia del repertorio visual (naves, meteoritos, disparos, es
 
 **Nota:** las capturas comerciales se enlazan desde sus fuentes externas; las tres láminas SVG originales sí están almacenadas localmente. Todas son material de inspiración y no assets del juego. Claude Code puede consultar los enlaces originales; el juego final debe funcionar sin internet y usar recursos locales de licencia compatible o arte propio.
 
+### 📷 Circle & Snap — My Little Photo Album (propuesta)
+
+Juego educativo de inglés para una niña de cinco años: Bluey y Bingo como referencia reconocible del prototipo familiar guían la exploración de cocina, granja y safari. Escuchar «Find the apple!», rodear el objeto con el dedo, efecto fotográfico y añadir la captura al álbum. Sin presión de tiempo, con ayudas, voces diferenciadas y música instrumental. Prioridad: fidelidad de arte 2D cuando existan derechos, animaciones por poses/fotogramas, efectos de fotografía y celebración, audio claro. Reutilizar geometría de Paper Ball, sprites y fábrica común (adaptación 2D/Pillow), MesaEfectos y MesaSonido. MVP sin piezas físicas; cooperación y cantidades después.
+
+- [Diseño completo y criterios de implementación](ejemplos/circleandsnap/DISENO.md).
+- [Referencias visuales, voces, música y descarga local](ejemplos/circleandsnap/README.md).
+- [Boceto original de cocina y captura](ejemplos/circleandsnap/01-cocina-y-captura.svg).
+
+![Flujo de Circle & Snap](ejemplos/circleandsnap/01-cocina-y-captura.svg)
+
+Estado: pendiente de implementación. El repositorio público contiene enlaces y bocetos propios, no imágenes/sonidos protegidos; el modo familiar con personajes fieles requiere recursos autorizados y locales.
+
 ## Inspiración y diferencias
 
 La idea se inspira en [Board](https://board.fun), una consola de mesa con una pantalla táctil de 24" que reconoce piezas físicas con marcas conductoras en la base. **PartyRocking Board es un diseño propio:** no copia su nombre, su arte, sus piezas, sus juegos ni su aspecto. Tomamos la idea del género (juego cara a cara alrededor de una pantalla compartida, con piezas que se pueden coger) y la construimos con hardware corriente y tecnología web.
@@ -655,6 +667,7 @@ test/
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.
 - [ ] **Fase 4: más juegos.** Ideas por explorar:
+  - [ ] 📷 **Circle & Snap**: exploración educativa en inglés, gesto de rodear, fotografía, álbum, sprites 2D animados y audio. Ver [diseño](ejemplos/circleandsnap/DISENO.md).
   - carreras con piezas;
   - defensa de torres colocando fichas;
   - exploración de un mapa que se descubre bajo las piezas;
