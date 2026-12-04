@@ -158,7 +158,14 @@ Los animales se evalúan donde están al terminar el trazo y van a un 25 % de su
 
 ## Gráficos
 
-- **Arte 2D plano de dibujos animados**: contornos limpios, colores cálidos, fondos con menos contraste que los objetos. No se usa Blender ni low-poly.
+- **Arte 2D de dibujos animados, cálido y suave** (el estilo vive en `CSArte.ESTILO` y se aplica al aplanar, igual en la fábrica y en el dibujo por código). No se usa Blender ni low-poly.
+  - **Contornos** del tono de cada color, más finos, en vez de una línea oscura igual para todo.
+  - **Volumen automático:** cada forma grande con contorno lleva una media luna de sombra abajo a la derecha y un brillo arriba a la izquierda (luz desde arriba a la izquierda), sin cambiar su silueta.
+  - **Degradados de luz** en cielos, paredes y suelos, la luz de la ventana y resplandores.
+  - **Sombras suaves difuminadas** bajo muebles, árboles y rocas.
+  - **Grano suave de pintura** en los fondos (solo en los sprites).
+  - **Fondos con detalle:** azulejos, tablas del suelo, alfombra, lámpara, dibujo infantil enmarcado, cortinas de flores, utensilios colgados, imanes en la nevera, granero con pajar, árboles con manzanas, nenúfares, bruma en las colinas, flores…
+  - Los fondos tienen menos contraste que los objetos que hay que encontrar.
 - **Sprites:** los genera la fábrica (`tools/fabrica-sprites/`, **motor 2d**), con Pillow y supermuestreo ×4, a partir de las formas de `js/arte*.js`.
   - Son 63, en WebP con transparencia: 3 fondos, 55 piezas de objetos y animales, 10 capas de guías y 5 props.
   - Inventario en [`ASSETS.md`](ASSETS.md); hoja de contacto en `tools/fabrica-sprites/juegos/circleandsnap/revision/`.

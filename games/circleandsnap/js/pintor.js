@@ -16,25 +16,52 @@
       this.cache = new Map();
     }
 
-    // Pinta las formas planas de una figura en un contexto (con la transformación que tenga).
+    // Pinta las formas planas de una figura en un contexto (con la transformación que tenga):
+    // relleno (color o degradado), volumen (media luna de sombra y brillo), contorno, difuminado.
     static formas(ctx, plana) {
+      const camino = (pts, dx = 0, dy = 0) => {
+        ctx.moveTo(pts[0] + dx, pts[1] + dy);
+        for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i] + dx, pts[i + 1] + dy);
+        ctx.closePath();
+      };
+      const relleno = (f) => {
+        if (typeof f === "string") return f;
+        const g = f.t === "radial" ? ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r) : ctx.createLinearGradient(f.x0, f.y0, f.x1, f.y1);
+        for (const [o, c] of f.paradas) g.addColorStop(o, c);
+        return g;
+      };
       for (const s of plana.formas) {
         const pts = s.pts;
-        ctx.beginPath();
-        ctx.moveTo(pts[0], pts[1]);
-        for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+        ctx.save();
         ctx.globalAlpha = s.alfa == null ? 1 : s.alfa;
+        if (s.difuso) ctx.filter = `blur(${s.difuso}px)`;
+        ctx.beginPath();
         if (s.linea) {
+          ctx.moveTo(pts[0], pts[1]);
+          for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
           if (s.cerrado) ctx.closePath();
           ctx.strokeStyle = s.color; ctx.lineWidth = s.ancho; ctx.lineCap = "round"; ctx.lineJoin = "round";
           ctx.stroke();
-        } else {
-          ctx.closePath();
-          if (s.fill) { ctx.fillStyle = s.fill; ctx.fill(); }
-          if (s.borde && s.bw) { ctx.strokeStyle = s.borde; ctx.lineWidth = s.bw; ctx.lineJoin = "round"; ctx.stroke(); }
+          ctx.restore();
+          continue;
         }
+        camino(pts);
+        if (s.fill) { ctx.fillStyle = relleno(s.fill); ctx.fill(); }
+        if (s.vol) {
+          // dentro de la forma: lo que no tapa la forma movida hacia la luz es la sombra, y al revés el brillo
+          const d = s.vol.d;
+          ctx.save();
+          ctx.clip();
+          ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, 2e4); camino(pts, -d * 0.8, -d);
+          ctx.fillStyle = s.vol.sombra; ctx.globalAlpha = 0.6; ctx.fill("evenodd");
+          ctx.beginPath(); ctx.rect(-1e4, -1e4, 2e4, 2e4); camino(pts, d * 0.45, d * 0.5);
+          ctx.fillStyle = s.vol.luz; ctx.globalAlpha = 0.45; ctx.fill("evenodd");
+          ctx.restore();
+          ctx.beginPath(); camino(pts);
+        }
+        if (s.borde && s.bw) { ctx.strokeStyle = s.borde; ctx.lineWidth = s.bw; ctx.lineJoin = "round"; ctx.stroke(); }
+        ctx.restore();
       }
-      ctx.globalAlpha = 1;
     }
 
     // La imagen de una figura: el sprite, o la figura pintada por código (a su escala), y su caja.

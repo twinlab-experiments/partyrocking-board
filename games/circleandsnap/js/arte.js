@@ -17,7 +17,15 @@
 // Formas (constructores en CSArte.f): e(x, y, rx, ry, fill, op) elipse (op.rot en grados) ·
 // b(pts, fill, op) mancha suave · p(pts, fill, op) polígono · r(x, y, w, h, radio, fill, op) ·
 // l(pts, color, ancho, op) trazo (op.suave, op.cerrado) · a(x, y, r, a0, a1, color, ancho) arco.
-// op: borde (color del contorno), bw (su grosor), alfa.
+// op: borde (color del contorno), bw (su grosor), alfa, difuso (px: sombras suaves), vol (false: sin
+// volumen). fill puede ser un color o un degradado: CSArte.lineal(x0, y0, x1, y1, [[0, c], [1, c]]) o
+// CSArte.radial(x, y, r, paradas).
+//
+// ESTILO de dibujo animado (se aplica al aplanar, igual en la fábrica y en el juego):
+//   - contornos del tono de cada color (más oscuro), finos, en vez de una línea oscura uniforme;
+//   - volumen: cada forma grande con contorno lleva una media luna de sombra abajo a la derecha y
+//     un brillo arriba a la izquierda (la luz viene de arriba a la izquierda), sin tocar su silueta;
+//   - degradados en cielos, paredes y suelos, y sombras difuminadas (difuso).
 (function (raiz, fabrica) {
   if (typeof module === "object" && module.exports) {
     module.exports = fabrica();
@@ -38,9 +46,11 @@
     a: (x, y, r, a0, a1, color, ancho, op = {}) => ({ t: "a", x, y, r, a0, a1, color, ancho, ...op }),
   };
 
+  const ESTILO = { contorno: 0.42, grosor: 0.72, volumen: true };
+
   function figura(id, caja, formas, op = {}) {
     if (caja === undefined) return FIGURAS.get(id) || null;
-    FIGURAS.set(id, { id, caja, formas, escala: op.escala || 1, notas: op.notas || "", opaca: !!op.opaca });
+    FIGURAS.set(id, { id, caja, formas, escala: op.escala || 1, notas: op.notas || "", opaca: !!op.opaca, volumen: op.volumen != null ? op.volumen : !op.opaca });
     return FIGURAS.get(id);
   }
 
@@ -87,8 +97,13 @@
   }
 
   const redondo = (v) => Math.round(v * 10) / 10;
+  const colorBase = (fill) => (typeof fill === "string" ? fill : fill && fill.paradas ? fill.paradas[Math.floor(fill.paradas.length / 2)][1] : null);
   function aplanarForma(s) {
     const base = { fill: s.fill || null, borde: s.borde || null, bw: s.borde ? s.bw || 4 : 0, alfa: s.alfa == null ? 1 : s.alfa };
+    if (s.difuso) base.difuso = s.difuso;
+    // contorno del tono de su relleno (más oscuro y más fino): el estilo de dibujo animado
+    const cb = colorBase(s.fill);
+    if (base.borde && cb && s.contorno !== "propio") { base.borde = tono(cb, -ESTILO.contorno); base.bw = Math.max(1.5, base.bw * ESTILO.grosor); }
     let pts;
     switch (s.t) {
       case "e": pts = elipse(s.x, s.y, s.rx, s.ry, s.rot || 0); break;
@@ -103,20 +118,30 @@
       }
       default: throw new Error("forma desconocida " + s.t);
     }
-    return { pts: pts.map(redondo), ...base };
+    const out = { pts: pts.map(redondo), ...base };
+    // volumen: las formas grandes con contorno (cuerpos, cabezas, comida, muebles)
+    if (s.vol !== false && base.borde && cb && base.alfa >= 0.99) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1]); }
+      const m = Math.min(x1 - x0, y1 - y0);
+      if (m > 22 || s.vol === true) out.vol = { d: redondo(Math.max(3, Math.min(18, m * 0.13))), sombra: tono(cb, -0.2), luz: tono(cb, 0.38) };
+    }
+    return out;
   }
+  const lineal = (x0, y0, x1, y1, paradas) => ({ t: "lineal", x0, y0, x1, y1, paradas });
+  const radial = (x, y, r, paradas) => ({ t: "radial", x, y, r, paradas });
 
   const planas = new Map();
   function plana(id) {
     if (planas.has(id)) return planas.get(id);
     const fig = FIGURAS.get(id);
     if (!fig) return null;
-    const p = { id, caja: fig.caja, escala: fig.escala, opaca: fig.opaca, notas: fig.notas, formas: fig.formas.filter(Boolean).map(aplanarForma) };
+    const p = { id, caja: fig.caja, escala: fig.escala, opaca: fig.opaca, notas: fig.notas, formas: fig.formas.filter(Boolean).map((s) => aplanarForma(fig.volumen || s.vol === true ? s : { ...s, vol: false })) };
     // caja "auto": lo que ocupan sus formas (con medio grosor de contorno) y 4 px de margen
     if (p.caja === "auto") {
       let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       for (const s of p.formas) {
-        const m = (s.linea ? s.ancho : s.bw) / 2 + 4;
+        const m = (s.linea ? s.ancho : s.bw) / 2 + 4 + (s.difuso || 0) * 2;
         for (let i = 0; i < s.pts.length; i += 2) {
           x0 = Math.min(x0, s.pts[i] - m); x1 = Math.max(x1, s.pts[i] + m);
           y0 = Math.min(y0, s.pts[i + 1] - m); y1 = Math.max(y1, s.pts[i + 1] + m);
@@ -139,5 +164,5 @@
   // Refleja una lista de puntos en x.
   const espejo = (pts) => pts.map((v, i) => (i % 2 ? v : -v));
 
-  return { f, figura, plana, ids: () => [...FIGURAS.keys()], RIGS, catmull, elipse, tono, mover, espejo };
+  return { f, figura, plana, ids: () => [...FIGURAS.keys()], RIGS, catmull, elipse, tono, mover, espejo, lineal, radial, ESTILO };
 });

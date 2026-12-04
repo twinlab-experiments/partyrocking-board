@@ -21,7 +21,10 @@ tools/fabrica-sprites/fabricar.sh circleandsnap --solo objetos/apple,fondos/kitc
 | `catalogo.json` | Fuente y licencia de cada sprite: propios, «procedural». Lo escribe `nucleo/dibujo2d.py`. |
 | `revision/` | Hoja de contacto de objetos y guías, y capturas del juego a 1920 × 1080: cocina, foto, granja, safari, mapa y álbum. |
 
+El estilo (contornos del tono de cada color, volumen en media luna, degradados lineales y radiales, sombras difuminadas) lo decide el juego al aplanar (`CSArte.ESTILO`); la fábrica y el respaldo por código lo pintan igual. El grano de pintura de los fondos es solo de la fábrica.
+
 El motor está en `nucleo/dibujo2d.py`:
 - pinta cada figura con Pillow, con supermuestreo ×4 (×2 los fondos de 1920 × 1080) y reducción LANCZOS con alfa premultiplicado;
-- pinta las formas semitransparentes en su propia capa, recortada a su recuadro;
+- pinta en su propia capa, recortada a su recuadro, las formas semitransparentes, con degradado (numpy), con volumen (máscaras desplazadas) o difuminadas (desenfoque gaussiano);
+- añade a los fondos opacos un grano suave de pintura;
 - `fabricar.sh` las pasa luego a WebP, escribe el manifest y las revisa como las de los demás juegos.

@@ -3,8 +3,8 @@
   "id": "objetos/apple",
   "ruta": "objetos/apple.png",
   "tam": [
-   304,
-   316
+   300,
+   314
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -16,7 +16,7 @@
   "ruta": "objetos/banana.png",
   "tam": [
    422,
-   232
+   230
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -27,8 +27,8 @@
   "id": "objetos/milk",
   "ruta": "objetos/milk.png",
   "tam": [
-   248,
-   438
+   244,
+   436
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -39,8 +39,8 @@
   "id": "objetos/bread",
   "ruta": "objetos/bread.png",
   "tam": [
-   472,
-   282
+   468,
+   278
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -51,8 +51,8 @@
   "id": "objetos/cheese",
   "ruta": "objetos/cheese.png",
   "tam": [
-   376,
-   256
+   372,
+   252
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -63,8 +63,8 @@
   "id": "objetos/spoon",
   "ruta": "objetos/spoon.png",
   "tam": [
-   460,
-   158
+   458,
+   154
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -76,7 +76,7 @@
   "ruta": "objetos/cup.png",
   "tam": [
    326,
-   248
+   246
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -87,7 +87,7 @@
   "id": "objetos/carrot",
   "ruta": "objetos/carrot.png",
   "tam": [
-   434,
+   432,
    182
   ],
   "categoria": "objetos",
@@ -100,7 +100,7 @@
   "ruta": "objetos/egg.png",
   "tam": [
    196,
-   252
+   250
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -124,7 +124,7 @@
   "ruta": "props/kitchen-olla.png",
   "tam": [
    208,
-   143
+   142
   ],
   "categoria": "props",
   "fuente": "procedural",
@@ -135,8 +135,8 @@
   "id": "props/kitchen-planta",
   "ruta": "props/kitchen-planta.png",
   "tam": [
-   135,
-   170
+   133,
+   169
   ],
   "categoria": "props",
   "fuente": "procedural",
@@ -159,8 +159,8 @@
   "id": "objetos/cow",
   "ruta": "objetos/cow.png",
   "tam": [
-   534,
-   294
+   532,
+   292
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -171,8 +171,8 @@
   "id": "objetos/cow-cabeza",
   "ruta": "objetos/cow-cabeza.png",
   "tam": [
-   260,
-   268
+   256,
+   266
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -184,7 +184,7 @@
   "ruta": "objetos/pig-pata.png",
   "tam": [
    80,
-   138
+   136
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -195,8 +195,8 @@
   "id": "objetos/pig",
   "ruta": "objetos/pig.png",
   "tam": [
-   456,
-   236
+   454,
+   232
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -207,8 +207,8 @@
   "id": "objetos/pig-cabeza",
   "ruta": "objetos/pig-cabeza.png",
   "tam": [
-   222,
-   218
+   220,
+   216
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -232,7 +232,7 @@
   "ruta": "objetos/sheep.png",
   "tam": [
    460,
-   312
+   308
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -243,8 +243,8 @@
   "id": "objetos/sheep-cabeza",
   "ruta": "objetos/sheep-cabeza.png",
   "tam": [
-   192,
-   192
+   190,
+   190
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -256,7 +256,7 @@
   "ruta": "objetos/horse-pata.png",
   "tam": [
    76,
-   280
+   278
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -267,8 +267,8 @@
   "id": "objetos/horse",
   "ruta": "objetos/horse.png",
   "tam": [
-   512,
-   276
+   508,
+   274
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -279,8 +279,8 @@
   "id": "objetos/horse-cabeza",
   "ruta": "objetos/horse-cabeza.png",
   "tam": [
-   304,
-   328
+   302,
+   326
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -291,7 +291,7 @@
   "id": "objetos/cat-pata",
   "ruta": "objetos/cat-pata.png",
   "tam": [
-   60,
+   56,
    116
   ],
   "categoria": "objetos",
@@ -375,8 +375,8 @@
   "id": "objetos/lion",
   "ruta": "objetos/lion.png",
   "tam": [
-   510,
-   238
+   508,
+   236
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -411,8 +411,8 @@
   "id": "objetos/elephant",
   "ruta": "objetos/elephant.png",
   "tam": [
-   618,
-   388
+   616,
+   384
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -423,8 +423,8 @@
   "id": "objetos/elephant-cabeza",
   "ruta": "objetos/elephant-cabeza.png",
   "tam": [
-   346,
-   426
+   342,
+   424
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -447,8 +447,8 @@
   "id": "objetos/giraffe",
   "ruta": "objetos/giraffe.png",
   "tam": [
-   416,
-   288
+   414,
+   286
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -459,8 +459,8 @@
   "id": "objetos/giraffe-cabeza",
   "ruta": "objetos/giraffe-cabeza.png",
   "tam": [
-   216,
-   544
+   214,
+   542
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -483,8 +483,8 @@
   "id": "objetos/zebra",
   "ruta": "objetos/zebra.png",
   "tam": [
-   458,
-   246
+   456,
+   244
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -507,7 +507,7 @@
   "id": "objetos/chicken",
   "ruta": "objetos/chicken.png",
   "tam": [
-   298,
+   296,
    286
   ],
   "categoria": "objetos",
@@ -520,7 +520,7 @@
   "ruta": "objetos/duck.png",
   "tam": [
    340,
-   228
+   224
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -556,7 +556,7 @@
   "ruta": "objetos/parrot.png",
   "tam": [
    240,
-   334
+   332
   ],
   "categoria": "objetos",
   "fuente": "procedural",
@@ -579,8 +579,8 @@
   "id": "personajes/cachorro-a/cuerpo",
   "ruta": "personajes/cachorro-a/cuerpo.png",
   "tam": [
-   272,
-   374
+   268,
+   372
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -591,8 +591,8 @@
   "id": "personajes/cachorro-a/cabeza",
   "ruta": "personajes/cachorro-a/cabeza.png",
   "tam": [
-   364,
-   368
+   360,
+   364
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -603,8 +603,8 @@
   "id": "personajes/cachorro-a/oreja",
   "ruta": "personajes/cachorro-a/oreja.png",
   "tam": [
-   132,
-   256
+   130,
+   252
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -616,7 +616,7 @@
   "ruta": "personajes/cachorro-a/brazo.png",
   "tam": [
    88,
-   218
+   216
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -639,8 +639,8 @@
   "id": "personajes/cachorro-b/cuerpo",
   "ruta": "personajes/cachorro-b/cuerpo.png",
   "tam": [
-   272,
-   374
+   268,
+   372
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -651,8 +651,8 @@
   "id": "personajes/cachorro-b/cabeza",
   "ruta": "personajes/cachorro-b/cabeza.png",
   "tam": [
-   364,
-   400
+   360,
+   398
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -663,8 +663,8 @@
   "id": "personajes/cachorro-b/oreja",
   "ruta": "personajes/cachorro-b/oreja.png",
   "tam": [
-   132,
-   256
+   130,
+   252
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -676,7 +676,7 @@
   "ruta": "personajes/cachorro-b/brazo.png",
   "tam": [
    88,
-   218
+   216
   ],
   "categoria": "personajes",
   "fuente": "procedural",
@@ -705,7 +705,7 @@
   "categoria": "fondos",
   "fuente": "procedural",
   "licencia": "propio (scripts de tools/fabrica-sprites)",
-  "notas": "cocina: armarios verde agua, ventana con cortinas, encimera, horno, nevera y mesa con mantel"
+  "notas": "cocina cálida: pared con luz de ventana, azulejos, armarios verde agua, estante, ventana con cortinas de flores, dibujo enmarcado, horno, nevera con imanes, mesa con mantel de cuadros, alfombra y lámpara"
  },
  {
   "id": "fondos/farm",
@@ -717,7 +717,7 @@
   "categoria": "fondos",
   "fuente": "procedural",
   "licencia": "propio (scripts de tools/fabrica-sprites)",
-  "notas": "granja: cielo, colinas, granero rojo, molino, valla, estanque y prado con flores"
+  "notas": "granja soleada: cielo en degradado, colinas con bruma, árboles con manzanas, granero rojo con pajar, molino, valla, prado con flores, estanque con nenúfares, barro y camino"
  },
  {
   "id": "props/farm-aspas",
@@ -753,6 +753,6 @@
   "categoria": "fondos",
   "fuente": "procedural",
   "licencia": "propio (scripts de tools/fabrica-sprites)",
-  "notas": "safari: cielo cálido, montañas, sabana, acacia, roca, charca y arbustos"
+  "notas": "safari al atardecer: cielo cálido con resplandor, montañas con bruma, sabana en capas, acacia grande con sombra, árbol pequeño, roca, charca y arbustos"
  }
 ]
