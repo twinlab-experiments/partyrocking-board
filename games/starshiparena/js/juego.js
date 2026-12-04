@@ -2,7 +2,10 @@
 // dedos), la entrada, la partida, el dibujo, el sonido y la interfaz, y lleva el bucle: la
 // simulación a paso fijo (1/60 s) y el dibujo a lo que dé la pantalla (120 Hz en la Lenovo).
 //
-// En la dirección: ?mision=<id> · ?fichas=0 (sin fichas en pantalla: solo piezas físicas) ·
+// Dos modos: el DUELO (por defecto: cada jugador en su lado, gira y dispara a los meteoritos y al
+// rival; con uno solo, el rival es el ordenador) y las MISIONES cooperativas (?modo=coop).
+//
+// En la dirección: ?modo=duelo|coop · ?mision=<id> (cooperativo) · ?fichas=0 (sin fichas en pantalla: solo piezas físicas) ·
 // ?uncontacto=1 (experimental: un dedo o una pieza de un solo contacto en una base es una nave) ·
 // ?sprites=0 · ?efectos=poco|nada · ?sim=1 (o F2: simulador, también con piezas de dos contactos).
 (function (raiz) {
@@ -12,7 +15,8 @@
 
   const mesa = new Mesa({ parejas: true });
   const gestor = new MesaGestorNiveles(NIVELES, window.localStorage, "starshiparena.progreso");
-  const partida = new SAPartida(C, NIVELES);
+  const modo = q.get("modo") === "coop" || (q.get("mision") && q.get("modo") !== "duelo") ? "coop" : "duelo";
+  const partida = modo === "duelo" ? new SADuelo(C) : new SAPartida(C, NIVELES);
   const render = new SARender(document.getElementById("lienzo"), { partida, mesa, C });
   const sonido = new SASonido();
   const entrada = new SAEntrada(partida, { aMundo: (x, y) => render.aMundo(x, y), fijarRumbo: (uid, g) => mesa.fijarRumbo(uid, g) });
@@ -20,7 +24,13 @@
   SAEfectos.conectar({ partida, render, sonido });
 
   const pedida = NIVELES.findIndex((n) => n.id === q.get("mision"));
-  partida.cargar(pedida >= 0 ? pedida : gestor.inicial());
+  if (modo === "coop") partida.cargar(pedida >= 0 ? pedida : gestor.inicial());
+  // Cambiar de modo es abrir la página con el otro (conservando ?fichas, ?sim, ?sprites…).
+  function abrir(modoNuevo, mision) {
+    const p = new URLSearchParams(location.search);
+    p.set("modo", modoNuevo); if (mision) p.set("mision", mision); else p.delete("mision");
+    location.search = p.toString();
+  }
 
   // ---------------------------------------------------------------- entrada
 
@@ -28,6 +38,20 @@
     mesa.on("pieza:" + tipo, (p) => { sonido.iniciar(); entrada.pieza(tipo, p); quitarFichasSobrantes(); });
   }
   if (q.get("uncontacto") === "1") for (const tipo of ["dedo:abajo", "dedo:movido", "dedo:arriba", "dedo:cancelado"]) mesa.on(tipo, (d) => entrada.dedo(tipo, d));
+  // Duelo: tocar (o arrastrar) en tu mitad gira tu nave hacia ahí; si aún no está puesta, la pone.
+  else if (modo === "duelo") for (const tipo of ["dedo:abajo", "dedo:movido"]) mesa.on(tipo, (d) => {
+    const el = document.elementFromPoint(d.x, d.y);
+    if (el && el.closest("#barra, .sa-tarjeta")) return;
+    sonido.iniciar();
+    const j = entrada.apuntar(d.x, d.y);
+    const f = j && fichas.get(j);
+    if (f && !partida.nave(j).vinculada) { entrada.pieza("cogida", f.instantanea()); entrada.apuntar(d.x, d.y); }
+  });
+  // Al soltar una ficha, vuelve encima de su nave (la nave no sale de su mitad en el duelo).
+  mesa.on("pieza:soltada", (p) => {
+    const f = p.ficha, j = f && f.datos.jugador, n = j && partida.nave(j);
+    if (n && n.vinculada) { const s = render.aPantalla(n.x, n.y); f.mover(s.x, s.y); }
+  });
   addEventListener("pointerdown", () => sonido.iniciar(), true);
 
   // Fichas en pantalla (una nave por base) para jugar con el ratón o los dedos. Si un jugador pone
@@ -62,19 +86,21 @@
 
   const ui = new SAUI({
     mesa, partida, gestor, sonido,
-    elegir: (i) => { ui.ocultarFin(); partida.cargar(i); },
+    elegir: (i) => { if (modo !== "coop") return abrir("coop", NIVELES[i].id); ui.ocultarFin(); partida.cargar(i); },
+    duelo: () => { if (modo !== "duelo") return abrir("duelo"); ui.ocultarFin(); partida.reiniciar(); },
     reiniciar: () => { ui.ocultarFin(); partida.reiniciar(); },
     siguiente: () => { ui.ocultarFin(); partida.cargar(Math.min(NIVELES.length - 1, partida.indice + 1)); },
   });
   partida.on("fin", (r) => {
-    if (r.ok) gestor.completar(partida.indice, r.estrellas);
+    if (r.ok && !partida.duelo) gestor.completar(partida.indice, r.estrellas);
     setTimeout(() => { if (partida.resultado === r) ui.mostrarFin(r); }, 2200);
   });
   addEventListener("keydown", (e) => {
     sonido.iniciar();
     if (e.key === "r" || e.key === "R") { ui.ocultarFin(); partida.reiniciar(); }
     else if (e.key === "m" || e.key === "M") { sonido.silencio = !sonido.silencio; ui.botones(); }
-    else if (e.key >= "1" && e.key <= String(NIVELES.length)) { ui.ocultarFin(); partida.cargar(Number(e.key) - 1); }
+    else if (e.key >= "1" && e.key <= String(NIVELES.length)) ui.elegir(Number(e.key) - 1);
+    else if (e.key === "d" || e.key === "D") ui.duelo();
   });
 
   // ---------------------------------------------------------------- bucle
@@ -97,5 +123,5 @@
   }
   requestAnimationFrame(bucle);
 
-  raiz.starshiparena = { mesa, partida, render, entrada, sonido, ui, gestor, C, fichas };
+  raiz.starshiparena = { mesa, modo, partida, render, entrada, sonido, ui, gestor, C, fichas };
 })(typeof self !== "undefined" ? self : this);

@@ -4,6 +4,7 @@ const assert = require("assert");
 const C0 = require("../games/starshiparena/js/config.js");
 const NIVELES = require("../games/starshiparena/js/niveles.js");
 const Partida = require("../games/starshiparena/js/partida.js");
+const Duelo = require("../games/starshiparena/js/duelo.js");
 const Entrada = require("../games/starshiparena/js/entrada.js");
 const F = require("../games/starshiparena/js/fisica.js");
 const MP = require("../public/lib/parejas.js");
@@ -367,6 +368,100 @@ prueba("puntuación, final y reinicio: se pierde si el núcleo se queda sin ener
   assert.ok(q.nave(1).vinculada && q.nave(1).escudo === 100, "las naves siguen puestas");
   const g = jugarEntera(0, [1, 2], 4, true);
   assert.ok(g.puntos > 0 && g.puntos === g.nave(1).puntos + g.nave(2).puntos);
+});
+
+// ---------------------------------------------------------------- duelo
+
+const duelo = (jug = [1, 2], semilla = 5) => { const p = new Duelo(C, { semilla }); for (const j of jug) p.vincularNave(j, C.bases[j - 1]); pasos(p, C.cuentaAtras + 0.05); return p; };
+// Quien juega bien: gira hacia el meteorito que se le acerca o, si no hay, hacia su rival.
+function apuntador(p, j) {
+  const n = p.nave(j);
+  if (!p.activa(n)) return;
+  const abajo = n.base.y > C.mundo.alto / 2;
+  const am = p.meteoritos.filter((m) => (abajo ? m.y > C.mundo.alto / 2 - 80 : m.y < C.mundo.alto / 2 + 80)), r = p.rival(n);
+  const o = am.length ? am.reduce((a, b) => (F.dist(a, n) < F.dist(b, n) ? a : b)) : r;
+  if (o) p.orientarNave(j, F.angulo(o.x - n.x, o.y - n.y));
+}
+
+prueba("duelo: cada nave se queda en su mitad (la línea del medio no se cruza), y se dispara desde cualquier sitio", () => {
+  const p = duelo();
+  assert.strictEqual(p.estado, "jugando");
+  p.moverNave(1, 900, 900); p.moverNave(2, 900, 100);
+  assert.ok(p.nave(1).y < C.mundo.alto / 2 && p.nave(2).y > C.mundo.alto / 2, "cada una en su mitad");
+  p.moverNave(1, B1.x, B1.y); p.disparos = [];
+  pasos(p, 0.5);
+  assert.ok(p.disparos.some((d) => d.de === 1), "en el duelo no hay hangar: dispara desde su base");
+});
+
+prueba("duelo: los disparos dan a la nave rival (escudo y puntos) y a los meteoritos; los meteoritos van hacia las naves", () => {
+  const p = duelo();
+  p.programa = []; p.meteoritos = []; p.proximo = 1e9;
+  const n1 = p.nave(1), n2 = p.nave(2);
+  p.moverNave(1, 900, 300); p.moverNave(2, 900, 800);
+  p.orientarNave(1, 180); p.orientarNave(2, 90);
+  pasos(p, 1);
+  assert.ok(n2.escudo < 100, "el rival ha recibido: " + n2.escudo);
+  assert.ok(n1.puntos > 0 && n2.puntos === 0);
+  // los meteoritos entran por un lado, a la altura de la mitad de la nave a la que le toca, y hacia ella
+  for (let k = 0; k < 6; k++) {
+    const e = p._entrada(), j = p.turno === 1 ? 2 : 1, n = p.nave(j);
+    assert.ok((e.y < C.mundo.alto / 2) === (n.base.y < C.mundo.alto / 2), "por la mitad de su objetivo");
+    assert.ok(F.difAng(e.angulo, F.angulo(n.x - e.x, n.y - e.y)) <= C.meteorito.desvio + 0.01);
+  }
+});
+
+prueba("duelo: rondas: quien deja sin escudo al otro gana la ronda; la siguiente empieza con los escudos llenos; a las 2, gana el duelo", () => {
+  const p = duelo();
+  const rondas = [];
+  p.on("ronda", (e) => { if (!e.empieza) rondas.push(e.ganador); });
+  p._danar(p.nave(2), 1000, "prueba");
+  pasos(p, 0.05);
+  assert.deepStrictEqual(rondas, [1]);
+  assert.strictEqual(p.estado, "finRonda");
+  pasos(p, C.duelo.finRonda + C.duelo.cuentaRonda + 0.2);
+  assert.strictEqual(p.estado, "jugando");
+  assert.strictEqual(p.ronda, 2);
+  assert.ok(p.nave(2).escudo === 100 && !p.nave(2).averiada);
+  p.nave(2).invulnerableHasta = 0;
+  p._danar(p.nave(2), 1000, "prueba");
+  pasos(p, 0.05);
+  assert.strictEqual(p.estado, "ganado");
+  assert.strictEqual(p.resultado.ganador, 1);
+  assert.deepStrictEqual(p.resultado.rondas, { 1: 2, 2: 0 });
+  p.reiniciar();
+  assert.deepStrictEqual(p.rondas, { 1: 0, 2: 0 });
+});
+
+prueba("duelo: con un solo jugador, la otra nave la lleva el ordenador; si llega otro jugador a esa base, se la queda", () => {
+  const p = duelo([2]);
+  assert.ok(p.nave(1).vinculada && p.nave(1).bot && p.nave(1).origen === "bot");
+  const e = new Entrada(p);
+  e.pieza("puesta", { uid: "d9", puntos: 2, origen: "fisica", x: B1.x, y: B1.y, angulo: 180 });
+  assert.ok(!p.nave(1).bot && p.nave(1).origen === "pareja");
+});
+
+prueba("duelo: tocar tu mitad gira tu nave hacia ahí (fichas y dedos); las piezas físicas las gira la pieza", () => {
+  const p = duelo(), e = new Entrada(p);
+  p.nave(1).origen = "ficha"; p.nave(2).origen = "pareja";
+  assert.strictEqual(e.apuntar(B1.x + 300, B1.y), 1);
+  assert.strictEqual(Math.round(p.nave(1).angulo), 90);
+  const antes = p.nave(2).angulo;
+  assert.strictEqual(e.apuntar(B2.x - 300, B2.y), 2);
+  assert.strictEqual(p.nave(2).angulo, antes);
+});
+
+prueba("duelo: siempre termina; sin hacer nada gana el ordenador, y girando hacia los meteoritos y el rival se le gana", () => {
+  for (const s of [1, 2, 3]) {
+    const q = new Duelo(C, { semilla: s }); q.vincularNave(2, B2);
+    let t = 0; while (!q.resultado && t < 300) { q.actualizar(1 / 60); t += 1 / 60; }
+    assert.ok(q.resultado && q.resultado.ganador === 1, "sin hacer nada (semilla " + s + ")");
+    const g = new Duelo(C, { semilla: s }); g.vincularNave(2, B2);
+    t = 0; while (!g.resultado && t < 300) { apuntador(g, 2); g.actualizar(1 / 60); t += 1 / 60; }
+    assert.ok(g.resultado && g.resultado.ganador === 2, "girando bien (semilla " + s + ")");
+  }
+  const dos = new Duelo(C, { semilla: 4 }); dos.vincularNave(1, B1); dos.vincularNave(2, B2);
+  let t = 0; while (!dos.resultado && t < 300) { apuntador(dos, 1); apuntador(dos, 2); dos.actualizar(1 / 60); t += 1 / 60; }
+  assert.ok(dos.resultado, "dos jugadores: también termina");
 });
 
 prueba("sprites: manifest, transparencia, tamaños y licencias (tools/fabrica-sprites)", () => {

@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
 
   class UI {
-    // op: {mesa, partida, gestor, sonido, elegir(i), reiniciar(), siguiente()}
+    // op: {mesa, partida, gestor, sonido, elegir(i), duelo(), reiniciar(), siguiente()}
     constructor(op) {
       Object.assign(this, op);
       this.lados = [1, 2].map((j) => this._lado(j));
@@ -45,6 +45,18 @@
 
     mostrarFin(r) {
       const p = this.partida, ultima = p.indice >= p.niveles.length - 1;
+      if (p.duelo) {           // el duelo: cada lado lee lo suyo, y el marcador
+        this.lados.forEach((el, k) => {
+          const j = k + 1, gana = r.ganador === j, rival = p.nave(j === 1 ? 2 : 1);
+          if (p.nave(j).bot) return;          // (en el lado del ordenador no hay nadie que lo lea)
+          el.querySelector(".sa-fin h1").textContent = gana ? "¡Has ganado el duelo!" : rival.bot ? "¡Gana el robot!" : "¡Buen duelo!";
+          el.querySelector(".sa-estrellas").innerHTML = `<span class="ganada">${gana ? "🏆" : "🚀"}</span>`;
+          el.querySelector(".sa-puntos").textContent = `${r.rondas[j]} – ${r.rondas[j === 1 ? 2 : 1]}`;
+          el.bSiguiente.style.display = "none";
+          el.classList.add("con-fin");
+        });
+        return;
+      }
       for (const el of this.lados) {
         el.querySelector(".sa-fin h1").textContent = r.ok ? "¡Misión cumplida!" : "¡El núcleo se ha apagado!";
         el.querySelector(".sa-estrellas").innerHTML = r.ok ? [1, 2, 3].map((k) => `<span class="${k <= r.estrellas ? "ganada" : ""}" style="animation-delay:${0.2 + k * 0.25}s">★</span>`).join("") : "<span class='triste'>☄️</span>";
@@ -60,10 +72,16 @@
       for (const el of this.lados) {
         const rej = el.querySelector(".sa-rejilla");
         rej.innerHTML = "";
+        // el duelo, siempre abierto, el primero
+        const d = document.createElement("div");
+        d.className = "sa-mision duelo" + (this.partida.duelo ? " actual" : "");
+        d.innerHTML = `<div class="icono">⚔️</div><div class="nombre">Duelo</div><div class="mini">1 o 2</div>`;
+        rej.appendChild(d);
+        this.mesa.alTocar(d, () => { this.sonido.iniciar(); this.sonido.boton(); this.ocultarMisiones(); this.duelo(); });
         g.niveles.forEach((n, i) => {
           const abierta = g.desbloqueado(i), e = g.estrellas(i);
           const b = document.createElement("div");
-          b.className = "sa-mision" + (abierta ? "" : " cerrada") + (i === this.partida.indice ? " actual" : "");
+          b.className = "sa-mision" + (abierta ? "" : " cerrada") + (i === this.partida.indice && !this.partida.duelo ? " actual" : "");
           b.innerHTML = `<div class="icono">${abierta ? n.icono : "🔒"}</div><div class="nombre">${n.nombre}</div><div class="mini">${"★".repeat(e)}<i>${"★".repeat(3 - e)}</i></div>`;
           rej.appendChild(b);
           if (abierta) this.mesa.alTocar(b, () => { this.sonido.iniciar(); this.sonido.boton(); this.ocultarMisiones(); this.elegir(i); });

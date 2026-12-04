@@ -136,8 +136,8 @@ prueba("simulador (F2): la bandeja trae la pieza de dos contactos y, arrastrada 
   sinErrores(page); await page.close();
 });
 
-prueba("final y reinicio: el cartel sale hacia los dos lados y «Otra vez» vuelve a empezar", async ({ nav, base }) => {
-  const page = await abrir(nav, base);
+prueba("misiones (cooperativo): final y reinicio; el cartel sale hacia los dos lados y «Otra vez» vuelve a empezar", async ({ nav, base }) => {
+  const page = await abrir(nav, base, "?modo=coop");
   await page.evaluate(() => { const { partida: p } = starshiparena; p.vincularNave(1, p.C.bases[0]); for (let k = 0; k < 200; k++) p.actualizar(1 / 60); p._fin(true); });
   await page.waitForSelector(".sa-lado-2.con-fin", { timeout: 4000 });
   if (!(await page.locator(".sa-lado-1.con-fin").count())) throw new Error("falta el cartel del otro lado");
@@ -149,8 +149,57 @@ prueba("final y reinicio: el cartel sale hacia los dos lados y «Otra vez» vuel
   sinErrores(page); await page.close();
 });
 
+prueba("duelo (el modo de entrada): tocar cada mitad pone las naves y las gira hacia el dedo; las dos disparan", async ({ nav, base }) => {
+  const page = await abrir(nav, base, "", { hasTouch: true });
+  if (!(await page.evaluate(() => starshiparena.partida.duelo))) throw new Error("el modo de entrada debería ser el duelo");
+  const toque = await tactil(page);
+  const a = await pantalla(page, 1100, 330), b = await pantalla(page, 700, 760);
+  await toque("touchStart", [[1, a.x, a.y], [2, b.x, b.y]]);
+  for (let k = 0; k < 10; k++) { await toque("touchMove", [[1, a.x, a.y], [2, b.x, b.y]]); await page.waitForTimeout(16); }
+  await toque("touchEnd", [[1, a.x, a.y], [2, b.x, b.y]]);
+  const e = await estado(page);
+  if (!e.naves.every((n) => n.v && n.o === "ficha")) throw new Error(JSON.stringify(e));
+  const esperado = await page.evaluate(() => { const p = starshiparena.partida, F = SAFisica; return [F.angulo(1100 - p.nave(1).x, 330 - p.nave(1).y), F.angulo(700 - p.nave(2).x, 760 - p.nave(2).y)].map(Math.round); });
+  if (Math.abs(e.naves[0].a - esperado[0]) > 2 || Math.abs(e.naves[1].a - esperado[1]) > 2) throw new Error(`rumbos ${e.naves.map((n) => n.a)} y debían ser ${esperado}`);
+  await page.waitForTimeout(3600);
+  const d = await page.evaluate(() => { const p = starshiparena.partida; return { estado: p.estado, de: [...new Set(p.disparos.map((x) => x.de))].sort() }; });
+  if (d.estado !== "jugando" || d.de.join() !== "1,2") throw new Error(JSON.stringify(d));
+  sinErrores(page); await page.close();
+});
+
+prueba("duelo con piezas de dos contactos: girar la pieza gira la nave; con una sola pieza, el rival es el ordenador", async ({ nav, base }) => {
+  const page = await abrir(nav, base, "?fichas=0", { hasTouch: true });
+  const toque = await tactil(page);
+  const r = (await mmAPx(page, 30)) / 2, b2 = await pantalla(page, 1420, 930);
+  await toque("touchStart", dos(1, b2.x, b2.y, r, 0));
+  for (let g = 0; g <= 60; g += 2) { await toque("touchMove", dos(1, b2.x, b2.y, r, g)); await page.waitForTimeout(16); }
+  let e = await estado(page);
+  if (e.naves[1].o !== "pareja" || Math.abs(e.naves[1].a - 60) > 2) throw new Error("debería mirar a 60°: " + JSON.stringify(e.naves[1]));
+  await page.waitForTimeout(3400);
+  for (let k = 0; k < 10; k++) { await toque("touchMove", dos(1, b2.x, b2.y, r, 60)); await page.waitForTimeout(16); }
+  e = await estado(page);
+  const bot = await page.evaluate(() => starshiparena.partida.nave(1).bot);
+  if (e.estado !== "jugando" || !bot) throw new Error("debería jugar contra el ordenador: " + JSON.stringify(e));
+  await toque("touchEnd", dos(1, b2.x, b2.y, r, 60));
+  sinErrores(page); await page.close();
+});
+
+prueba("duelo: el final sale hacia los dos lados (quien gana y quien no) y la revancha vuelve a empezar", async ({ nav, base }) => {
+  const page = await abrir(nav, base);
+  await page.evaluate(() => { const p = starshiparena.partida; p.vincularNave(1, p.C.bases[0]); p.vincularNave(2, p.C.bases[1]); for (let k = 0; k < 200; k++) p.actualizar(1 / 60); p.rondas[1] = 1; p._danar(p.nave(2), 1000, "prueba"); p.actualizar(1 / 60); });
+  await page.waitForSelector(".sa-lado-2.con-fin", { timeout: 4000 });
+  const t = await page.evaluate(() => [...document.querySelectorAll(".sa-fin h1")].map((h) => h.textContent));
+  if (t[0] !== "¡Has ganado el duelo!" || t[1] !== "¡Buen duelo!") throw new Error(JSON.stringify(t));
+  const b = await page.locator(".sa-lado-2 .sa-fin .sa-boton", { hasText: "Otra vez" }).boundingBox();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => [starshiparena.partida.estado, starshiparena.partida.rondas]);
+  if (!["esperando", "cuentaAtras"].includes(r[0]) || r[1][1] !== 0) throw new Error(JSON.stringify(r));
+  sinErrores(page); await page.close();
+});
+
 prueba("sin sprites y sin efectos sigue funcionando (dibujo por código)", async ({ nav, base }) => {
-  for (const q of ["?sprites=0", "?efectos=nada", "?efectos=poco&uncontacto=1"]) {
+  for (const q of ["?sprites=0", "?efectos=nada&modo=coop", "?efectos=poco&uncontacto=1"]) {
     const page = await abrir(nav, base, q);
     await page.evaluate(() => { const { partida: p } = starshiparena; p.vincularNave(1, p.C.bases[0]); p.vincularNave(2, p.C.bases[1]); for (let k = 0; k < 600; k++) p.actualizar(1 / 60); });
     await page.waitForTimeout(500);

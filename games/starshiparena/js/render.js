@@ -108,10 +108,11 @@
       this._mundo(ctx);
       if (this.ef) this.ef.actualizar(dt);
       this._estrellasVivas(ctx, t);
+      if (P.duelo) this._campo(ctx, t);
       this._bases(ctx, t);
       for (const rc of P.recargas) this._recarga(ctx, rc, t);
       for (const a of P.agujeros) this._agujero(ctx, a, t);
-      this._nucleo(ctx, t);
+      if (P.nucleo) this._nucleo(ctx, t);
       for (const e of P.energias) this._energia(ctx, e, t);
       for (const a of P.avisos) this._aviso(ctx, a, t);
       if (this.ef) this.ef.dibujar(ctx, "debajo");
@@ -134,6 +135,26 @@
         ctx.fillStyle = "#ffffff"; circulo(ctx, x, y, 1 + f * 1.4); ctx.fill();
       }
       ctx.globalAlpha = 1;
+    }
+
+    // ---------------------------------------------------------------- duelo: las dos mitades
+
+    // Cada mitad con un poco del color de su jugador, y en el medio un campo de fuerza (las naves no
+    // lo cruzan; los disparos sí).
+    _campo(ctx, t) {
+      const { ancho, alto } = this.C.mundo, medio = alto / 2;
+      for (const b of this.C.bases) {
+        const arriba = b.y < medio, g = ctx.createLinearGradient(0, arriba ? 0 : alto, 0, medio);
+        g.addColorStop(0, COLOR[b.jugador] + "1c"); g.addColorStop(1, COLOR[b.jugador] + "00");
+        ctx.fillStyle = g; ctx.fillRect(0, arriba ? 0 : medio, ancho, medio);
+      }
+      ctx.save();
+      const brillo = ctx.createLinearGradient(0, medio - 26, 0, medio + 26);
+      brillo.addColorStop(0, "rgba(150,170,255,0)"); brillo.addColorStop(0.5, "rgba(150,170,255,0.16)"); brillo.addColorStop(1, "rgba(150,170,255,0)");
+      ctx.fillStyle = brillo; ctx.fillRect(0, medio - 26, ancho, 52);
+      ctx.strokeStyle = "rgba(190,205,255,0.55)"; ctx.lineWidth = 4; ctx.setLineDash([26, 18]); ctx.lineDashOffset = -t * 40;
+      ctx.beginPath(); ctx.moveTo(40, medio); ctx.lineTo(ancho - 40, medio); ctx.stroke();
+      ctx.restore();
     }
 
     // ---------------------------------------------------------------- bases y núcleo
@@ -257,6 +278,12 @@
       ctx.fillStyle = color; ctx.beginPath();
       ctx.moveTo(x + s * 0.15, y - s); ctx.lineTo(x - s * 0.55, y + s * 0.15); ctx.lineTo(x - s * 0.05, y + s * 0.15);
       ctx.lineTo(x - s * 0.2, y + s); ctx.lineTo(x + s * 0.55, y - s * 0.2); ctx.lineTo(x + s * 0.05, y - s * 0.2); ctx.closePath(); ctx.fill();
+    }
+
+    _estrella(ctx, x, y, r) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+      ctx.closePath(); ctx.fill();
     }
 
     _exclamacion(ctx, x, y, s) {
@@ -418,6 +445,14 @@
       ctx.beginPath(); ctx.moveTo(0, -r * 1.48); ctx.lineTo(-r * 0.16, -r * 1.3); ctx.lineTo(r * 0.16, -r * 1.3); ctx.closePath(); ctx.fill();
       if (fisica) { ctx.globalAlpha *= 0.5; ctx.beginPath(); ctx.moveTo(0, -r * 1.68); ctx.lineTo(-r * 0.12, -r * 1.54); ctx.lineTo(r * 0.12, -r * 1.54); ctx.closePath(); ctx.fill(); }
       ctx.restore();
+      // en el duelo, la mira: hacia dónde va a disparar (para aprender a girar)
+      if (P.duelo && activa) {
+        ctx.save(); ctx.strokeStyle = c; ctx.globalAlpha = 0.35; ctx.lineWidth = 5; ctx.setLineDash([4, 22]); ctx.lineCap = "round";
+        ctx.lineDashOffset = -t * 60;
+        ctx.beginPath(); ctx.moveTo(n.x + u.x * r * 1.7, n.y + u.y * r * 1.7); ctx.lineTo(n.x + u.x * r * 5.5, n.y + u.y * r * 5.5); ctx.stroke();
+        ctx.restore();
+      }
+      if (n.bot) this._robot(ctx, n.x - r * 1.05, n.y - r * 1.05, c);
       // ráfaga: destellos
       if (P.superActivo(n) && P._clase(n).habilidad === "rafaga") {
         ctx.strokeStyle = "#ffe27a"; ctx.lineWidth = 4; ctx.setLineDash([8, 10]); ctx.lineDashOffset = -t * 60;
@@ -455,6 +490,16 @@
       this._icono(ctx, "mano", n.x + r * 1.05, n.y - r * 1.05, c, t);
     }
 
+    // La nave del ordenador lleva una carita de robot (que se sepa que no es de nadie).
+    _robot(ctx, x, y, c) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = "rgba(16,24,46,0.92)"; ctx.strokeStyle = c; ctx.lineWidth = 4;
+      rr(ctx, -26, -20, 52, 40, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = c; circulo(ctx, -10, -2, 6); ctx.fill(); circulo(ctx, 10, -2, 6); ctx.fill();
+      ctx.fillRect(-10, 9, 20, 4); ctx.fillRect(-2, -30, 4, 10); circulo(ctx, 0, -32, 4); ctx.fill();
+      ctx.restore();
+    }
+
     _icono(ctx, tipo, x, y, c, t) {
       ctx.save(); ctx.translate(x, y + Math.sin(t * 4) * 4);
       ctx.fillStyle = "rgba(16,24,46,0.92)"; ctx.strokeStyle = c; ctx.lineWidth = 4;
@@ -487,7 +532,8 @@
       for (const b of this.C.bases) {
         const n = P.nave(b.jugador), c = COLOR[b.jugador];
         // el panel va en la esquina de su borde, a la derecha de quien lo mira
-        const cx = b.jugador === 1 ? 330 : ancho - 250, cy = b.jugador === 1 ? 50 : alto - 50;   // (el 1 deja sitio al botón ⌂)
+        // en su borde, en el extremo contrario a su base (para no taparla)
+        const cx = b.x < ancho / 2 ? ancho - 420 : 420, cy = b.jugador === 1 ? 50 : alto - 50;
         this._hacia(ctx, b.jugador, cx, cy, (g) => {
           g.fillStyle = "rgba(14,22,44,0.82)"; g.strokeStyle = c; g.lineWidth = 3;
           rr(g, -210, -36, 420, 72, 22); g.fill(); g.stroke();
@@ -505,9 +551,21 @@
           g.fillStyle = n.averiada ? "#ff6b6b" : c; rr(g, -136, -20, Math.max(16, 220 * f), 16, 8); g.fill();
           g.fillStyle = P.superActivo(n) ? "#fff6c8" : "#ffe27a"; rr(g, -136, 6, Math.max(10, (220 * (P.superActivo(n) ? 1 : n.super)) / 100), 10, 5); g.fill();
           g.fillStyle = "#eef3ff"; g.font = `900 30px ${LETRA}`; g.textAlign = "right";
+          if (P.duelo) {      // las rondas ganadas, en estrellas
+            for (let k = 0; k < this.C.duelo.rondas; k++) { g.fillStyle = k < P.rondas[b.jugador] ? "#ffe27a" : "rgba(255,255,255,0.2)"; this._estrella(g, 128 + k * 40, 0, 16); }
+            return;
+          }
           g.fillText(String(n.puntos), 190, 1);
           this._rayo(g, 106, -1, 13, "#ffe27a");
         });
+      }
+      if (P.duelo) {          // la ronda, en el centro de cada borde
+        if (P.estado !== "esperando") for (const j of [1, 2]) this._hacia(ctx, j, ancho / 2, j === 1 ? 46 : alto - 46, (g) => {
+          g.fillStyle = "rgba(14,22,44,0.82)"; rr(g, -90, -24, 180, 48, 24); g.fill();
+          g.font = `800 24px ${LETRA}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#c9d4f2";
+          g.fillText(`RONDA ${P.ronda}`, 0, 1);
+        });
+        return;
       }
       // oleadas: puntitos en el centro de cada borde (uno hacia cada jugador)
       if (P.oleada >= 0 || P.estado === "cuentaAtras") {
@@ -528,6 +586,7 @@
     // Los mensajes grandes, una vez hacia cada lado de la mesa.
     _mensajes(ctx, t) {
       const P = this.juego.partida;
+      if (P.duelo) return this._mensajesDuelo(ctx, t);
       let texto = null, sub = null, color = "#ffffff";
       if (P.estado === "esperando") { texto = P.nivel.nombre; sub = "Pon tu nave en tu base para empezar"; color = "#ffffff"; }
       else if (P.estado === "cuentaAtras") { texto = String(Math.max(1, Math.ceil(this.C.cuentaAtras - P.cuenta))); sub = P.nivel.pista; color = "#ffe27a"; }
@@ -544,6 +603,35 @@
       });
     }
   }
+
+  // El duelo: cada lado lee lo suyo («¡Ronda para ti!» / «¡Ronda para el rival!»).
+  Render.prototype._mensajesDuelo = function (ctx, t) {
+    const P = this.juego.partida, { ancho, alto } = this.C.mundo, D = this.C.duelo;
+    for (const j of [1, 2]) {
+      const n = P.nave(j);
+      let texto = null, sub = null, color = "#ffffff";
+      if (P.estado === "esperando") { texto = "Duelo"; sub = n.vinculada ? "¡Preparado!" : "Pon tu nave en tu base (o toca tu lado)"; }
+      else if (P.estado === "cuentaAtras") { texto = String(Math.max(1, Math.ceil(this.C.cuentaAtras - P.cuenta))); sub = P.ronda === 1 ? "Gira tu nave: dispara a los meteoritos y a tu rival" : `Ronda ${P.ronda}`; color = "#ffe27a"; }
+      else if (P.estado === "jugando" && P.t - (this.inicioRonda || -9) < 1.4) { texto = "¡Ya!"; color = COLOR[j]; }
+      else if (P.estado === "finRonda") {
+        const g = P.ganadorRonda;
+        texto = g === null ? "¡Empate!" : g === j ? "¡Ronda para ti!" : "¡Ronda para tu rival!";
+        color = g === j ? "#ffe27a" : "#c9d4f2";
+        sub = `${P.rondas[j]} – ${P.rondas[j === 1 ? 2 : 1]}  (gana quien llegue a ${D.rondas})`;
+      } else if (P.estado === "ganado" && P.t - P.tFin < 2.1) {      // (luego sale el cartel con los botones)
+        texto = P.resultado.ganador === j ? "¡Has ganado!" : P.nave(j === 1 ? 2 : 1).bot ? "¡Gana el robot!" : "¡Buen duelo!";
+        color = P.resultado.ganador === j ? "#ffe27a" : "#c9d4f2";
+      }
+      if (!texto || (n.bot && P.estado !== "esperando")) continue;
+      this._hacia(ctx, j, ancho / 2, j === 1 ? alto / 2 - 230 : alto / 2 + 230, (g) => {
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = `900 ${texto.length < 4 ? 120 : 64}px ${LETRA}`;
+        g.lineWidth = 12; g.strokeStyle = "rgba(10,15,31,0.85)"; g.fillStyle = color;
+        g.strokeText(texto, 0, 0); g.fillText(texto, 0, 0);
+        if (sub) { const y = texto.length < 4 ? 92 : 62; g.font = `700 30px ${LETRA}`; g.lineWidth = 8; g.fillStyle = "#c9d4f2"; g.strokeText(sub, 0, y); g.fillText(sub, 0, y); }
+      });
+    }
+  };
 
   Render.COLOR = COLOR;
   raiz.SARender = Render;

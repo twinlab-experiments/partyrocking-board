@@ -1,6 +1,10 @@
 # 🚀 Starship Arena
 
-Arena espacial cenital de acción físico-digital, cooperativa, para 1 o 2 jugadores de 4 años en adelante. Cada jugador pilota una nave de juguete **moviéndola y girándola directamente sobre la pantalla**. Los disparos, los escudos, las estelas y los peligros son digitales. La pieza es la protagonista, no un mando.
+Arena espacial cenital de acción físico-digital para 1 o 2 jugadores de 4 años en adelante. Cada jugador pilota una nave de juguete **girándola (y moviéndola) directamente sobre la pantalla**. Los disparos, los escudos, las estelas y los peligros son digitales. La pieza es la protagonista, no un mando.
+
+Dos modos:
+- **⚔️ Duelo** (el de entrada): un jugador a cada lado del tablero. Se gira la nave y dispara sola a los meteoritos que se acercan y a la nave rival. Con un solo jugador, el rival lo lleva el ordenador.
+- **Misiones** cooperativas (☰, o `?modo=coop`): proteger juntos el núcleo durante varias oleadas.
 
 Se juega con:
 - **fichas en pantalla**, con el ratón o los dedos;
@@ -11,7 +15,31 @@ Todas pasan por las mismas operaciones de la partida.
 
 > **El hardware no está validado.** Todo lo de las piezas físicas está probado con simulaciones: el simulador (F2), toques reales de Chromium y pruebas en Node. Falta probarlo en la Lenovo con piezas de verdad. Ver [Pruebas pendientes en la mesa](#pruebas-pendientes-en-la-mesa).
 
-## Cómo se juega
+## ⚔️ Duelo
+
+Lo más sencillo para empezar, y lo primero que sale al abrir el juego.
+
+- **Cada uno en su lado:**
+  - el jugador 1 (cian) arriba y el 2 (naranja) abajo, con su nave en su base;
+  - la línea del medio es un campo de fuerza: cada nave se queda en su mitad, y los disparos sí la cruzan.
+- **Girar y disparar:** la nave dispara sola hacia donde mira; una línea de puntos enseña la mira.
+  - **Con una pieza física,** se gira la pieza (y se puede deslizar por su mitad).
+  - **Sin pieza,** se toca o se arrastra el dedo en tu mitad y la nave gira hacia el dedo; tocar tu mitad también la pone en juego.
+  - Una pequeña ayuda de puntería lleva el disparo al meteorito o a la nave rival si están cerca de la mira.
+- **Los meteoritos** entran por los lados, por turnos hacia cada nave. Si dan a una nave, le quitan escudo. Llegan cada vez más a menudo (la «tormenta»), así que ninguna ronda se eterniza.
+  - En cada mitad aparece **energía**, que devuelve escudo y carga el súper.
+- **Rondas:**
+  - quien deja sin escudo al otro gana la ronda (si caen los dos a la vez, nadie suma);
+  - gana el duelo quien gana **2 rondas**;
+  - cada lado lee lo suyo: «¡Ronda para ti!», «¡Has ganado el duelo!», «¡Buen duelo!»;
+  - las rondas ganadas salen en estrellas en el panel de cada uno; «Otra vez» es la revancha.
+- **Un solo jugador:** la otra nave la lleva el **ordenador** (con una carita de robot). Es un rival tranquilo: gira despacio, apunta con algo de error y defiende su mitad.
+  - Sin hacer nada, gana el robot; girando hacia los meteoritos y hacia él, se le gana.
+  - Si llega otro jugador y pone su nave en esa base, se la queda.
+
+Las reglas están en `js/duelo.js`: una Partida con otras reglas, las mismas operaciones y lo mismo que dibujar. Los ajustes van en `config.js` (`duelo`): rondas, daños, la tormenta, la energía y el robot.
+
+## Cómo se juegan las misiones (cooperativo)
 
 - **Empezar:** cada jugador pone su nave en **su base**, la plataforma junto a su borde. El jugador 1 tiene el lado de arriba (cian) y el 2 el de abajo (naranja). Al ponerla empieza la cuenta atrás, y el otro jugador se puede unir en cualquier momento.
 - **Mover y disparar:** la nave **dispara sola** hacia donde mira, con una pequeña ayuda de puntería hacia el enemigo más cercano dentro de un cono.
@@ -48,7 +76,8 @@ Sigue las capas de los demás juegos: reglas sin DOM en UMD y probadas en Node; 
 | Configuración | `js/config.js` | Mundo de 1920 × 1080, nave (radio en **mm**, `radioMm`, que se pasa al mundo con la calibración), bases, núcleo, meteoritos, drones, energía, recarga, agujero, clases de nave y qué clase es cada pieza de tres patas. |
 | Misiones | `js/niveles.js` | Las misiones como datos: oleadas con meteoritos `[grandes, medianos, pequeños]`, drones, intervalo, energía, recarga y agujero. |
 | Geometría | `js/fisica.js` | Direcciones con los ángulos de la mesa, choques rápidos (`cruza`, segmento contra círculo, para que un disparo no atraviese nada), campos de fuerza (`campo`), asistencia de puntería (`apuntar`) y azar con semilla. |
-| Reglas | `js/partida.js` | Estados, oleadas, naves, disparos, choques, núcleo, súper y pérdidas de contacto. Toda la entrada llega por **operaciones semánticas** (abajo). No mueve nunca las naves: son las piezas. |
+| Reglas | `js/partida.js` | Las misiones: estados, oleadas, naves, disparos, choques, núcleo, súper y pérdidas de contacto. Toda la entrada llega por **operaciones semánticas** (abajo). No mueve nunca las naves: son las piezas. |
+| Duelo | `js/duelo.js` | Extiende la partida: cada nave en su mitad, disparos a la nave rival, meteoritos por turnos hacia cada nave, la tormenta, las rondas y el rival del ordenador. |
 | Entrada | `js/entrada.js` | Traduce fichas, piezas de dos y tres contactos y dedos a las operaciones. Vincula cada pieza por su **zona de salida** (la base) y la reconecta sin cambiar naves entre jugadores. Sin DOM: se prueba en Node. |
 | Dibujo | `js/render.js` | Canvas 2D (detalle debajo de la tabla). |
 | Sprites | `js/sprites.js` | Sobre `MesaSprites`: cada sprite con la fracción que ocupa su objeto (`OCUPA`) para dibujarlo a su tamaño del mundo. |
@@ -89,13 +118,14 @@ Sigue las capas de los demás juegos: reglas sin DOM en UMD y probadas en Node; 
 **Un contacto (experimental, `?uncontacto=1`).** Un dedo, o una pieza que solo da un punto, en una base es una nave que mira hacia donde se mueve. Al levantarlo, se pierde el contacto.
 
 **Ajustes en la dirección:**
-- `?mision=<id>`: empezar en esa misión;
+- `?modo=duelo|coop`: el duelo (por defecto) o las misiones;
+- `?mision=<id>`: empezar en esa misión (cooperativo);
 - `?fichas=0`: sin fichas en pantalla, solo piezas físicas;
 - `?uncontacto=1`: el modo de un contacto;
 - `?sim=1` o F2: el simulador, con la pieza de dos contactos y sus opciones «solo al sujetarla» y «parpadeo»;
 - `?sprites=0`: sin sprites;
 - `?efectos=poco|nada`: menos partículas, o ninguna;
-- teclas: R reinicia, M silencia y 1–5 cambian de misión.
+- teclas: R reinicia, M silencia, D abre el duelo y 1–5 las misiones.
 
 ## Gráficos
 
@@ -118,7 +148,14 @@ Las partículas son del módulo común `MesaEfectos`: propulsores (el emisor dir
   - la entrada con fichas, piezas de dos contactos, piezas de tres patas y un contacto, sin cambiar las naves entre jugadores;
   - la cadena entera de toques en px → Seguidor → entrada → partida;
   - que **cada misión se gana con un piloto de prueba** (con uno y con dos jugadores) y **no se gana sin hacer nada**;
-  - puntuación y reinicio, la semilla y los sprites.
+  - puntuación y reinicio, la semilla y los sprites;
+  - **el duelo:**
+    - cada nave en su mitad;
+    - disparos a la rival y meteoritos hacia cada nave;
+    - rondas y final al mejor de 3;
+    - el robot con un solo jugador, y que otro jugador se queda su nave;
+    - apuntar con el dedo;
+    - que siempre termina: sin hacer nada gana el robot, y girando bien se le gana.
 - **`node test/parejas.js`**: el reconocimiento de dos contactos.
 - **`npm run e2e`** (`test/e2e/starshiparena.js`):
   - el ratón;
@@ -126,7 +163,8 @@ Las partículas son del módulo común `MesaEfectos`: propulsores (el emisor dir
   - **dos piezas de dos contactos hechas con toques reales**: vincularse en la base mirando a la arena, moverse, girar sin saltos, soltarla y recuperarla;
   - un dedo o dos dedos que no guardan la distancia no son naves;
   - el simulador F2 con la pieza de dos contactos;
-  - el final y el reinicio, y sin sprites ni efectos.
+  - el final y el reinicio, y sin sprites ni efectos;
+  - **el duelo:** tocar cada mitad pone y gira las naves y las dos disparan; una pieza de dos contactos que gira gira la nave, con el robot de rival; el final hacia cada lado y la revancha.
 
 ## Pruebas pendientes en la mesa
 
@@ -147,7 +185,8 @@ Lo que la simulación no puede validar. Hay que comprobarlo en la **Lenovo Think
 
 ## Pendiente
 
-- Duelo (los dos jugadores por puntos, con peligros neutrales), jefe espacial, escolta y campo de meteoritos.
+- Duelo: probarlo en la mesa con niños (¿2 rondas o 3?, ¿el robot demasiado fácil?), y quizá drones neutrales y escudos que se activan girando rápido.
+- Jefe espacial, escolta y campo de meteoritos.
 - Clases asimétricas en las fichas en pantalla (elegir interceptor, tanque, ingeniero o explorador) y habilidades activadas con un botón junto al borde.
 - Un tercer jugador, si cabe en la pantalla de 24".
 - Usar el Space Kit de Kenney (CC0) para las naves, si se descarga en `tools/fabrica-sprites/descargas/` (ahora están modeladas en la fábrica).

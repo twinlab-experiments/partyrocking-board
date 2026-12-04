@@ -71,7 +71,7 @@
       if (!n) return { ok: false, motivo: "jugador" };
       if (!op.forzar && (!this.baseEn(pose.x, pose.y) || this.baseEn(pose.x, pose.y).jugador !== j)) return { ok: false, motivo: "fuera de su base" };
       const clase = this.C.clases[op.clase] ? op.clase : "estandar";
-      Object.assign(n, { vinculada: true, origen: op.origen || "ficha", clase, x: pose.x, y: pose.y });
+      Object.assign(n, { vinculada: true, origen: op.origen || "ficha", clase, x: pose.x, y: pose.y, bot: false });
       n.angulo = pose.angulo === undefined ? n.base.angulo : F.norm(pose.angulo);
       this._reponer(n);
       this._emitir("conexion", { nave: n, suceso: "vinculada" });
@@ -145,6 +145,8 @@
     }
     oleadas() { return this.nivel.oleadas.length; }
     enemigos() { return [...this.meteoritos, ...this.drones]; }
+    // A qué puede apuntar la asistencia de puntería de una nave (en el duelo, también a la rival).
+    _blancos(n) { return this.enemigos(); }
 
     _reponer(n) {
       Object.assign(n, {
@@ -327,7 +329,7 @@
           n.cadencia = N.cadencia * clase.cadencia * (rafaga ? 0.6 : 1);
           const desde = F.dir(n.angulo);
           const origen = { x: n.x + desde.x * N.radio, y: n.y + desde.y * N.radio };
-          const rumbo = F.apuntar(origen, n.angulo, this.enemigos(), N.asistencia, N.alcanceAsistencia);
+          const rumbo = F.apuntar(origen, n.angulo, this._blancos(n), N.asistencia, N.alcanceAsistencia);
           for (const d of rafaga ? [-12, 0, 12] : [0]) this._disparar(n, origen, rumbo + d);
           this._emitir("disparo", { nave: n, x: origen.x, y: origen.y, angulo: rumbo, rafaga });
         }

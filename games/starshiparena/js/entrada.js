@@ -68,6 +68,17 @@
       else if (tipo === "dedo:arriba" || tipo === "dedo:cancelado") this.pieza("quitada", p);
     }
 
+    // Apuntar con el dedo (o el ratón), en el duelo: un toque en la mitad de un jugador gira su nave
+    // hacia ahí, si es una nave de pantalla (una pieza física la gira la propia pieza). Devuelve el
+    // jugador de esa mitad (o null).
+    apuntar(x, y) {
+      const P = this.partida, w = this.aMundo(x, y), medio = P.C.mundo.alto / 2;
+      const n = P.naves.find((o) => (o.base.y < medio) === (w.y < medio));
+      if (!n) return null;
+      if (n.vinculada && n.conectada && (n.origen === "ficha" || n.origen === "dedo")) P.orientarNave(n.jugador, F.angulo(w.x - n.x, w.y - n.y));
+      return n.jugador;
+    }
+
     // ---------------------------------------------------------------- interno
 
     _pose(p) { return this.aMundo(p.x, p.y); }
@@ -80,6 +91,7 @@
         if (!libre) return;
         for (const [uid, j] of this.quien) if (j === base.jugador) this.quien.delete(uid);
         const origen = this.origen(p);
+        if (n.bot) P.desvincularNave(base.jugador);      // (llega un jugador: se queda la nave del ordenador)
         const clase = origen === "triangulo" ? this.clasePorPieza[p.tipo] : (p.datos && p.datos.clase);
         // en su base, la nave mira hacia la arena (o hacia donde diga una pieza de tres patas)
         const angulo = origen === "triangulo" ? p.angulo : base.angulo;

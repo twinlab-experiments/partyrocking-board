@@ -77,7 +77,19 @@
         ef("onda", nave.x, nave.y, { color: COLOR[nave.jugador], tam: R() * 1.1, hasta: R() * 2, alfa: 0.8 });
       }
     });
+    partida.on("ronda", ({ ganador, empieza }) => {
+      if (empieza) { render.inicioRonda = partida.t; sonido.oleada(); return; }
+      const n = ganador && partida.nave(ganador);
+      if (n) { sonido.superada(); ef("purpurina", n.x, n.y - R(), { n: 60, fuerza: 1, colores: ["#ffffff", COLOR[ganador], "#ffe27a"] }); }
+    });
     partida.on("fin", (r) => {
+      if (r.ganador) {            // el duelo: fiesta en el lado de quien gana
+        sonido.victoria();
+        const n = partida.nave(r.ganador);
+        ef("confeti", n.x, n.y, { n: 90, fuerza: 1.2 });
+        ef("purpurina", n.x, n.y, { n: 100, fuerza: 1.3, colores: ["#ffffff", COLOR[r.ganador], "#ffe27a"] });
+        return;
+      }
       const n = partida.nucleo;
       if (r.ok) {
         sonido.victoria();

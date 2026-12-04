@@ -68,6 +68,19 @@
     // Qué clase es cada pieza de tres patas del catálogo (public/lib/catalogo.js).
     clasePorPieza: { "nave-interceptor": "interceptor", "nave-tanque": "tanque" },
 
+    // Duelo: cada jugador en su mitad, junto a su borde; se gira y se dispara a los meteoritos que
+    // se acercan y a la nave rival. Gana la ronda quien deja sin escudo al otro.
+    duelo: {
+      rondas: 2,                        // rondas para ganar (al mejor de 3)
+      danoDisparo: 10,                  // lo que quita un disparo a la nave rival
+      danoMeteorito: 18,                // y un meteorito que la alcanza
+      tormenta: { intervalo: 2.2, minimo: 0.8, acelera: 0.015 },   // s entre meteoritos (cada vez menos)
+      energia: 7,                       // s entre energías en cada mitad
+      margen: 0.55,                     // × radio: lo que se puede acercar a la línea del medio
+      finRonda: 2.8, cuentaRonda: 1.6,
+      bot: { giro: 110, error: 14, cambio: 1.2, deslizar: 140 },    // la nave del ordenador (si juega uno solo)
+    },
+
     estrellas: [35, 70],                // vida del núcleo al acabar para ★★ y ★★★
     jugadores: { 1: 0.7, 2: 1 },        // cuántos enemigos salen según cuántos juegan
     entreOleadas: 2.6,                  // s de cartel entre oleadas

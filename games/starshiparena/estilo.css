@@ -52,6 +52,8 @@ body { background: #0b1122; font-family: "Trebuchet MS", "Segoe UI", system-ui, 
   background: rgba(30, 44, 84, 0.9); border: 2px solid rgba(160, 180, 230, 0.35);
 }
 .sa-mision.actual { border-color: #39d6ff; }
+.sa-mision.duelo { background: rgba(70, 40, 100, 0.9); border-color: rgba(255, 173, 84, 0.6); }
+.sa-mision.duelo .mini { color: #c9d4f2; font-size: 18px; }
 .sa-mision.cerrada { opacity: 0.45; }
 .sa-mision .icono { font-size: 44px; }
 .sa-mision .nombre { font-size: 20px; font-weight: 700; }

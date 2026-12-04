@@ -31,7 +31,7 @@
     energia() { if (this._puede("energia")) [988, 1319, 1760].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.12, vol: 0.08, retraso: i * 0.045 })); }
     golpe() { if (this._puede("golpe")) { this._ruido({ dur: 0.25, vol: 0.14, f0: 1800, f1: 300 }); this._tono({ f0: 300, f1: 140, dur: 0.2, vol: 0.08 }); } }
     nucleo() { if (this._puede("nucleo")) { this._tono({ tipo: "sawtooth", f0: 160, f1: 90, dur: 0.3, vol: 0.05 }); this._ruido({ dur: 0.2, vol: 0.08, f0: 600, f1: 200 }); } }
-    averiada() { [600, 450, 300, 200].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.18, vol: 0.09, retraso: i * 0.11 })); }
+    averiada() { if (this.activo) [600, 450, 300, 200].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.18, vol: 0.09, retraso: i * 0.11 })); }
     reparada() { if (this.activo) [523, 659, 784, 1047].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.16, vol: 0.09, retraso: i * 0.07 })); }
     super() { if (this.activo) { [784, 988, 1175, 1568, 1976].forEach((f, i) => this._tono({ f0: f, dur: 0.18, vol: 0.08, retraso: i * 0.05 })); this._ruido({ dur: 0.5, vol: 0.05, f0: 5000, f1: 2000 }); } }
     aviso() { if (this._puede("aviso")) [880, 660].forEach((f, i) => this._tono({ tipo: "square", f0: f, dur: 0.09, vol: 0.035, retraso: i * 0.12 })); }
