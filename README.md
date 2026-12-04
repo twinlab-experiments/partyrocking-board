@@ -52,6 +52,106 @@ npm run e2e      # pruebas de Tiny Chefs en el navegador (necesita Playwright, v
 | 🏠 **Cada una a su casa** | 1–4 | Ejemplo y plantilla de fichas en pantalla: lleva cada ficha a su casa. |
 | 🔍 **Detector de piezas** | — | Herramienta para la fase 2: toques, piezas reconocidas y calibración. |
 
+### 🚀 Starship Arena — próximo juego (propuesta)
+
+**Estado: diseño, todavía no implementado.** Arena espacial cenital de acción físico-digital. Cada jugador pilota una nave de juguete desplazándola y, cuando el reconocimiento lo permita, girándola sobre la mesa. Los disparos, escudos, estelas y peligros son digitales. La pieza es el protagonista y no un mando convencional.
+
+#### Jugabilidad
+
+- **Jugadores:** 1–2 en el MVP, explorar 3 tras probar el espacio de la pantalla de 24". Edad objetivo: 4 años en adelante, también para adultos. Partidas cortas (2–4 minutos como objetivo), sin lectura obligatoria.
+- Cada jugador vincula su nave en una base junto a su borde. Se mueve libremente por la arena compartida; la dirección inicial del disparo sigue el último movimiento válido. Disparo automático en el modo infantil; giro físico y habilidad especial mediante un botón junto al borde cuando estén disponibles.
+- El mundo está vivo: meteoritos móviles, enemigos que persiguen a las naves, agujeros negros, portales y estaciones de recarga. Los peligros tienen avisos anticipados y obligan a moverse. Recoger energía, esquivar, proteger al compañero y completar la misión.
+- Los impactos reducen escudo o energía; nunca desplazan físicamente el juguete. Al agotar la energía, volver a la base para reaparecer según el modo. Los portales de jugadores físicos indican dónde trasladar la pieza. No incentivar golpes, choques físicos o movimientos bruscos entre manos.
+
+| Modo | Objetivo |
+|---|---|
+| Cooperativo / supervivencia (MVP) | Resistir oleadas de enemigos y meteoritos, recoger energía y ganar juntos; también jugable en solitario. |
+| Duelo | Dos jugadores compiten por puntos o rondas en la misma arena con peligros neutrales. |
+| Campo de meteoritos | Esquivar obstáculos móviles de dificultad creciente. |
+| Jefe espacial | Derrotar un enemigo grande con patrones de ataque anunciados y habilidades complementarias. |
+| Escolta | Proteger un transporte digital que atraviesa la arena. |
+
+| Nave | Habilidad |
+|---|---|
+| Interceptor | Disparo rápido. |
+| Tanque espacial | Escudo que puede proteger al compañero. |
+| Ingeniero | Reparación de aliados y torretas digitales. |
+| Explorador | Recoge energía y utiliza portales. |
+| Caza pesado | Disparo de mayor alcance y menor cadencia. |
+
+Empezar con dos naves equivalentes. Las clases asimétricas llegan después: por ejemplo, un jugador protege al otro mientras este ataca al jefe.
+
+#### Piezas físicas y adaptación al hardware
+
+La Lenovo ThinkVision T24D-4t de 23,8" declara 120 Hz de imagen y 20 contactos. Las pruebas iniciales descritas en el proyecto muestran funcionamiento táctil con dedos y detección intermitente de dos contactos de una pieza experimental mientras se sujeta. No está validado el reconocimiento estable de tres patas, la orientación, los 20 contactos efectivos, la frecuencia de muestreo ni la detección pasiva. El juego no debe depender de detectar una pieza después de soltarla.
+
+- Fichas en pantalla con `mesa.ficha()` para ratón y multitáctil; F2 para probar patrones físicos con el reconocedor existente.
+- Prototipo de nave con base blanda conductora y acoplamiento a la mano. Si solo se detecta un contacto, adaptador experimental de `dedo:*` que vincula un puntero por zona inicial; no equivale a reconocer automáticamente el tipo. Orientar por el último desplazamiento válido y filtrar el ruido.
+- Dos contactos definen un eje (no frente y atrás inequívocos); tres patas en triángulo escaleno permiten usar `catalogo.js` y `piezas.js` para tipo y orientación, cuando se valide físicamente.
+- Pérdida breve: conservar posición y orientación durante la gracia del Seguidor (250 ms por defecto). Pérdida prolongada: detener disparos, mostrar reconexión, protección temporal limitada sin acumular puntos. Reasociar explícitamente si cambia el uid sin correspondencia inequívoca.
+- Piezas redondeadas, ligeras, sin puntas metálicas ni componentes pequeños separables; bases blandas para proteger el cristal. Validar montaje y espacio de manos.
+
+#### Arquitectura y desarrollo previsto
+
+Seguir el [stack común](#stack-arquitectura-y-convenciones): JavaScript sin compilar, Canvas 2D con sprites low-poly 2.5D prerenderizados, sin dependencias nuevas ni servicios externos. Carpeta prevista `games/starshiparena/`, con `game.json`, `index.html`, `estilo.css`, `js/` y README propio cuando se implemente. Prefijo global `SA*`, depuración `window.starshiparena`, almacenamiento `starshiparena.*`.
+
+- Reglas UMD sin DOM (`config.js`, `niveles.js`, `partida.js`), mundo lógico inicial 1920 × 1080, paso fijo 1/60 s y render con requestAnimationFrame; aprovechar refresco de imagen sin duplicar la velocidad de simulación. Colisiones sencillas, sin motor externo inicialmente.
+- Adaptadores en `entrada.js`: fichas (`pieza:cogida`, `pieza:movida`, `pieza:soltada`), físicas (`pieza:puesta`, `pieza:movida`, `pieza:quitada`) y opción experimental de un contacto a las mismas operaciones semánticas (`vincularNave`, `moverNave`, `orientarNave`, `activarHabilidad`, `perderContacto`, `recuperarContacto`). Estado independiente por jugador.
+- Reutilizar MesaGestorNiveles, MesaSonido, MesaSprites, fábrica Blender/Pillow y MesaEfectos. Sucesos de reglas para audio y partículas, fondo en caché, dibujo por código de respaldo, `?sprites=0` y `?efectos=poco|nada`. Botones con `mesa.alTocar`, HUD orientado hacia ambos bordes, giro de 180°.
+- [ ] MVP: arena para 1–2 jugadores, fichas arrastrables, disparo automático, enemigo, meteoritos, escudo, energía, oleadas, final y reinicio.
+- [ ] Validación física: un contacto, simulador de tres patas y piezas reales; pérdidas y recuperación de contacto.
+- [ ] Ampliación: duelo, jefes, clases complementarias, escolta y nuevos peligros.
+- [ ] Pulido: sprites propios, audio, progresión, estrellas, editor, README y ASSETS.md propios.
+- [ ] Pruebas: `test/starshiparena.js` en `npm test`: dos entradas independientes, orientación, disparos, impactos, colisiones rápidas, oleadas ganables que no se ganen sin actuar, pérdida/recuperación, puntuación y reinicio. E2E con ratón, multitáctil y F2; comprobar en Lenovo con dos personas. No considerar el hardware validado por el simulador.
+
+#### Referencias visuales para el desarrollo (Claude Code)
+
+**Dirección artística:** juguetes espaciales low-poly de colores vivos sobre una arena oscura y legible. Cámara ortográfica cenital, estética 2.5D, siluetas contundentes y redondeadas, partículas luminosas y sensación de maqueta interactiva. No copiar arte, personajes, marcas ni niveles de terceros. Las capturas son referencias externas; los packs CC0 son candidatos a recursos reutilizables con licencia registrada en ASSETS.md.
+
+##### 1. Arena espacial, proyectiles y peligros — Asteroids: Recharged
+
+[![Asteroids Recharged: meteoritos, proyectiles y espacio negativo](https://atari.com/cdn/shop/files/asteroids-recharged-screenshots-02.jpg?v=1657169070)](https://atari.com/products/asteroids-recharged)
+
+Fuente: [Atari — Asteroids: Recharged](https://atari.com/products/asteroids-recharged). Tomar como referencia la claridad de los proyectiles, meteoritos y peligros móviles sobre un fondo oscuro; no reproducir su estética vectorial literalmente. Mantener el escenario despejado, con avisos de entrada de meteoritos y zonas de peligro antes de activarse.
+
+##### 2. Color, escudos y efectos cooperativos — Lovers in a Dangerous Spacetime
+
+[![Lovers in a Dangerous Spacetime: escudos y disparos de colores](https://cdn.akamai.steamstatic.com/steam/apps/252110/ss_2c9c01c79209fa70ffbbd8f8d67690d36f3427bf.1920x1080.jpg?t=1646189638)](https://store.steampowered.com/app/252110/Lovers_in_a_Dangerous_Spacetime/)
+
+Fuente: [galería oficial en Steam](https://store.steampowered.com/app/252110/Lovers_in_a_Dangerous_Spacetime/). Inspiración para escudos, destellos, código cromático, enemigos expresivos y cooperación. No copiar la nave circular ni su interfaz de estaciones: cada jugador controla su propia nave física.
+
+##### 3. Naves low-poly y modelos base — Kenney
+
+| Nave compacta | Nave de minería |
+|---|---|
+| [![Spacecraft Speeder](https://static.poly.pizza/c5f96da5-4aeb-4519-9016-113849f77d80.jpg)](https://poly.pizza/m/PbD0M5Y6pS) | [![Mining Spacecraft](https://static.poly.pizza/8c95e61a-e02c-4f78-9949-9d51afb70845.jpg)](https://poly.pizza/m/wJQEGUHttY) |
+
+Modelos de Kenney, vistas previas en Poly Pizza. Referencia para crear siluetas claramente diferentes, cabinas grandes, alas robustas y propulsores visibles. Preferir [Space Kit de Kenney (CC0)](https://kenney.nl/assets/space-kit) como fuente de modelos; adaptar colores y renderizar con la fábrica Blender/Pillow del repositorio. Para la pieza física, rediseñar puntas y salientes, usar una base estable y validar su geometría de contactos antes de fabricar.
+
+##### 4. Inventario de sprites y feedback — Kenney Space Shooter
+
+[![Kenney Space Shooter: hoja de sprites](https://georgebrackpool.github.io/Space-Tracer-Website/images/kenney-spritesheet.png)](https://kenney.nl/assets/space-shooter-remastered)
+
+La hoja es una referencia del repertorio visual (naves, meteoritos, disparos, escudos, recogibles e iconos). Descargar recursos desde [Space Shooter Remastered (CC0)](https://kenney.nl/assets/space-shooter-remastered) o [Space Shooter Extension (CC0)](https://kenney.nl/assets/space-shooter-extension), no extraer los sprites de la captura. El aspecto final debe ser coherente con los sprites 2.5D de PartyRocking.
+
+##### 5. Referencias complementarias
+
+- [Board.fun — catálogo de juegos](https://board.fun/pages/games): interacción tangible sobre una pantalla compartida; consultar sus vídeos e imágenes para observar cómo las manos y piezas ocupan la mesa.
+- [Boomerang Fu](https://www.boomerangfu.com/): arenas compactas, peligros dinámicos y lectura instantánea de partidas locales.
+- [Kenney Planets (CC0)](https://kenney.nl/assets/planets), [Skyboxes Space (CC0)](https://kenney.nl/assets/skyboxes-space) y [Modular Space Kit (CC0)](https://kenney.nl/assets/modular-space-kit): fondos, planetas y estaciones espaciales; reducir contraste del decorado para no confundirlo con peligros activos.
+
+##### Guía concreta de composición para Claude Code
+
+- Arena compartida horizontal 16:9, fondo azul noche (#10182E), estrellas discretas, nebulosas de bajo contraste, sin cámara que siga a un solo jugador.
+- Jugador 1 cian (#39D6FF), jugador 2 naranja (#FFAD54); distinguir también por formas e iconos. Enemigos violetas/magenta, energía verde, peligros con anillo ámbar y patrón reconocible. No depender solo del color.
+- Dos bases de salida en bordes opuestos, indicadores de escudo y habilidad orientados hacia cada jugador, objetivo común en el centro o duplicado. HUD fuera del área de desplazamiento principal.
+- La nave física tapa su centro: dibujar halo, escudo, marcas de dirección, estela y proyectiles **fuera de su silueta**, a escala calibrada en mm. En modo ficha virtual mostrar el sprite completo. No duplicar visualmente el juguete real.
+- Meteoritos facetados con variantes de tamaño, drones con siluetas amistosas, agujero negro con anillos concéntricos, estaciones con halo de recarga, señales anticipadas de impacto. Explosiones digitales de chispas y estrellas, sin violencia gráfica.
+- Inventario inicial: dos naves (capas teñibles), tres meteoritos, un dron enemigo, proyectil, escudo, energía, estación de recarga, fondo, iconos y partículas. Crear con la fábrica común, con fallback Canvas y manifest; documentar fuentes/licencias en ASSETS.md.
+- Antes de pulir arte, construir una escena de prueba con dos naves en movimiento y peligros visibles. Revisar a tamaño real en la Lenovo, desde los dos lados de la mesa y con las piezas tapando parte de la pantalla.
+
+**Nota:** las imágenes de esta sección se enlazan desde sus fuentes externas, solo como material de inspiración y no como assets del juego. Claude Code puede consultar los enlaces originales; el juego final debe funcionar sin internet y usar recursos locales de licencia compatible o arte propio.
+
 ## Inspiración y diferencias
 
 La idea se inspira en [Board](https://board.fun), una consola de mesa con una pantalla táctil de 24" que reconoce piezas físicas con marcas conductoras en la base. **PartyRocking Board es un diseño propio:** no copia su nombre, su arte, sus piezas, sus juegos ni su aspecto. Tomamos la idea del género (juego cara a cara alrededor de una pantalla compartida, con piezas que se pueden coger) y la construimos con hardware corriente y tecnología web.
@@ -501,6 +601,7 @@ test/
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.
 - [ ] **Fase 4: más juegos.** Ideas por explorar:
+  - [ ] 🚀 **Starship Arena**: próximo juego propuesto de acción física multijugador. Ver [diseño, desarrollo y referencias visuales](#-starship-arena--próximo-juego-propuesta).
   - carreras con piezas;
   - defensa de torres colocando fichas;
   - exploración de un mapa que se descubre bajo las piezas;
