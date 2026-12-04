@@ -108,6 +108,16 @@ Seguir el [stack común](#stack-arquitectura-y-convenciones): JavaScript sin com
 
 **Dirección artística:** juguetes espaciales low-poly de colores vivos sobre una arena oscura y legible. Cámara ortográfica cenital, estética 2.5D, siluetas contundentes y redondeadas, partículas luminosas y sensación de maqueta interactiva. No copiar arte, personajes, marcas ni niveles de terceros. Las capturas son referencias externas; los packs CC0 son candidatos a recursos reutilizables con licencia registrada en ASSETS.md.
 
+##### Láminas originales disponibles localmente
+
+Estas tres imágenes forman parte del repositorio y se pueden consultar sin internet. Son bocetos originales de dirección artística, no capturas de los juegos comerciales ni sprites finales.
+
+![Arena cooperativa con dos jugadores, HUD enfrentados y peligros dinámicos](ejemplos/starshiparena/01-arena-cooperativa.svg)
+
+![Familias de naves y concepto de base física](ejemplos/starshiparena/02-familias-de-naves.svg)
+
+![Objetos, peligros y efectos visuales](ejemplos/starshiparena/03-objetos-y-efectos.svg)
+
 ##### 1. Arena espacial, proyectiles y peligros — Asteroids: Recharged
 
 [![Asteroids Recharged: meteoritos, proyectiles y espacio negativo](https://atari.com/cdn/shop/files/asteroids-recharged-screenshots-02.jpg?v=1657169070)](https://atari.com/products/asteroids-recharged)
@@ -150,7 +160,7 @@ La hoja es una referencia del repertorio visual (naves, meteoritos, disparos, es
 - Inventario inicial: dos naves (capas teñibles), tres meteoritos, un dron enemigo, proyectil, escudo, energía, estación de recarga, fondo, iconos y partículas. Crear con la fábrica común, con fallback Canvas y manifest; documentar fuentes/licencias en ASSETS.md.
 - Antes de pulir arte, construir una escena de prueba con dos naves en movimiento y peligros visibles. Revisar a tamaño real en la Lenovo, desde los dos lados de la mesa y con las piezas tapando parte de la pantalla.
 
-**Nota:** las imágenes de esta sección se enlazan desde sus fuentes externas, solo como material de inspiración y no como assets del juego. Claude Code puede consultar los enlaces originales; el juego final debe funcionar sin internet y usar recursos locales de licencia compatible o arte propio.
+**Nota:** las capturas comerciales se enlazan desde sus fuentes externas; las tres láminas SVG originales sí están almacenadas localmente. Todas son material de inspiración y no assets del juego. Claude Code puede consultar los enlaces originales; el juego final debe funcionar sin internet y usar recursos locales de licencia compatible o arte propio.
 
 ## Inspiración y diferencias
 
