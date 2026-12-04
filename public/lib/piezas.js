@@ -157,6 +157,10 @@
   // actualizar(toques, ahora) recibe TODOS los toques activos en px y devuelve una lista de
   // sucesos { tipo, pieza | dedo }, con tipo: puesta, movida, quitada, dedo-abajo,
   // dedo-movido, dedo-arriba, dedo-cancelado.
+  //
+  // Piezas de DOS contactos (experimental, op.parejas: un MesaParejas.Parejas de parejas.js): con los
+  // toques que no son de una pieza de tres patas. Dan además los sucesos perdida y recuperada, y su
+  // pieza lleva puntos: 2, eje, velocidad, parcial y dudoso. Sin op.parejas, todo sigue igual.
 
   class Seguidor {
     constructor(catalogo, op = {}) {
@@ -171,6 +175,7 @@
       this.sueltos = new Map();  // id de toque -> {id, x, y, desde, dedo}
       this.huerfanos = new Set(); // patas que quedan de piezas perdidas
       this.siguiente = 1;
+      this.parejas = op.parejas || null;
     }
 
     actualizar(toques, ahora) {
@@ -216,6 +221,22 @@
         }
       }
 
+      // 2b. Piezas de dos contactos, con los toques que quedan (y que no son patas de una perdida).
+      if (this.parejas) {
+        const r2 = this.parejas.actualizar(mm.filter((t) => !ocupados.has(t.id) && !this.huerfanos.has(t.id)), ahora);
+        for (const s of r2.sucesos) {
+          const pieza = this._publicaPareja(s.pieza);
+          if (s.tipo === "rota") ev.push({ tipo: "quitada", pieza: { ...pieza, rota: true } });
+          else ev.push({ tipo: s.tipo, pieza });
+        }
+        for (const id of r2.usados) {
+          ocupados.add(id);
+          const s = this.sueltos.get(id);
+          if (s && s.dedo) ev.push({ tipo: "dedo-cancelado", dedo: this._dedo(s) });
+          this.sueltos.delete(id);
+        }
+      }
+
       // 3. Las piezas perdidas demasiado tiempo se dan por quitadas.
       for (const p of [...this.piezas.values()]) {
         if (p.perdida && ahora - p.vista > this.gracia) {
@@ -255,7 +276,8 @@
     // Lo que hay ahora sobre la mesa (en px). Las piezas perdidas siguen dentro, con perdida: true.
     estado() {
       return {
-        piezas: [...this.piezas.values()].map((p) => this._publica(p)),
+        piezas: [...this.piezas.values()].map((p) => this._publica(p))
+          .concat(this.parejas ? this.parejas.estado().map((p) => this._publicaPareja(p)) : []),
         dedos: [...this.sueltos.values()].filter((s) => s.dedo).map((s) => this._dedo(s)),
       };
     }
@@ -285,6 +307,9 @@
         xMm: p.x, yMm: p.y, perdida: p.perdida, origen: "fisica",
       };
     }
+
+    // Una pieza de dos contactos (en mm, de parejas.js) con su posición también en px.
+    _publicaPareja(p) { return { ...p, x: p.xMm / this.mmPorPx, y: p.yMm / this.mmPorPx, vx: p.vxMm / this.mmPorPx, vy: p.vyMm / this.mmPorPx }; }
 
     _dedo(s) {
       return { id: s.id, x: s.x / this.mmPorPx, y: s.y / this.mmPorPx };

@@ -24,5 +24,9 @@
     { id: "ficha-verde",    nombre: "Ficha verde",    color: "#22c55e", lados: [21, 26, 36] },
     { id: "ficha-amarilla", nombre: "Ficha amarilla", color: "#eab308", lados: [21, 31, 40] },
     { id: "comodin",        nombre: "Comodín",        color: "#a855f7", lados: [26, 32, 44] },
+    // Naves de Starship Arena (evolución a tres patas, por validar con piezas reales): el tipo dice
+    // la clase de nave y el triángulo, su orientación completa.
+    { id: "nave-interceptor", nombre: "Interceptor",  color: "#39d6ff", lados: [17, 30, 42] },
+    { id: "nave-tanque",      nombre: "Tanque espacial", color: "#ffad54", lados: [24, 36, 45] },
   ];
 });

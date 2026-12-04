@@ -75,6 +75,10 @@ html, body {
   background: var(--fondo-2);
 }
 .mesa-sim-item i { width: 16px; height: 16px; border-radius: 50%; display: inline-block; }
+.mesa-sim-item i.mesa-sim-dos { border-radius: 4px; background: linear-gradient(var(--c), var(--c)) center / 4px 100% no-repeat, color-mix(in srgb, var(--c) 30%, transparent); border: 2px solid var(--c); }
+.mesa-sim-opcion { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto-2); }
+.mesa-sim-pieza-dos { border-style: dashed; }
+.mesa-sim-pieza-dos:not(.arrastrando) { opacity: 0.6; }
 
 .mesa-sim-pieza {
   position: fixed; left: 0; top: 0; z-index: 90;

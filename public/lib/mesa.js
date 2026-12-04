@@ -3,6 +3,7 @@
 //   <link rel="stylesheet" href="/lib/mesa.css">
 //   <script src="/lib/catalogo.js"></script>
 //   <script src="/lib/piezas.js"></script>
+//   <script src="/lib/parejas.js"></script>   (solo si el juego usa piezas de dos contactos)
 //   <script src="/lib/fichas.js"></script>
 //   <script src="/lib/mesa.js"></script>
 //   <script>
@@ -18,6 +19,7 @@
 //
 // Sucesos: pieza:cogida, pieza:movida, pieza:tocada, pieza:soltada   (fichas en pantalla)
 //          pieza:puesta, pieza:movida, pieza:quitada                 (piezas físicas)
+//          pieza:perdida, pieza:recuperada                           (piezas de dos contactos)
 //          dedo:abajo, dedo:movido, dedo:arriba, dedo:cancelado
 //          y "suceso" con cualquiera de ellos ({tipo, pieza | dedo}).
 (function () {
@@ -47,7 +49,15 @@
     constructor(op = {}) {
       if (!window.MesaPiezas || !window.MesaCatalogo) throw new Error("Carga /lib/catalogo.js y /lib/piezas.js antes que /lib/mesa.js");
       this.catalogo = op.catalogo || window.MesaCatalogo;
-      this.seguidor = new MesaPiezas.Seguidor(this.catalogo, { ...op.seguidor, mmPorPx: this.mmPorPx });
+      // Piezas de dos contactos (experimental): new Mesa({ parejas: true }) con los tipos que guarda
+      // el Detector (localStorage «mesa.parejas»), o parejas: [{id, nombre, mm, tol, eje}].
+      let parejas = null;
+      if (op.parejas) {
+        if (!window.MesaParejas) throw new Error("Carga /lib/parejas.js antes que /lib/mesa.js para usar piezas de dos contactos");
+        const tipos = Array.isArray(op.parejas) ? op.parejas : MesaParejas.tiposGuardados(window.localStorage);
+        parejas = new MesaParejas.Parejas(tipos, op.opcionesParejas || {});
+      }
+      this.seguidor = new MesaPiezas.Seguidor(this.catalogo, { ...op.seguidor, mmPorPx: this.mmPorPx, parejas });
       this.oyentes = new Map();
       this.reales = new Map(); // pointerId -> {id, x, y}
       this._fichas = new Set();
@@ -82,6 +92,10 @@
     dedos() { return this.seguidor.estado().dedos; }
     toques() { return this._ultimos || []; }          // toques en bruto (px), reales y del simulador
     tipo(id) { return this.seguidor.tipos.get(id); }  // plantilla de una pieza: nombre, color, lados, patas (mm)…
+    get parejas() { return this.seguidor.parejas; }   // piezas de dos contactos (o null)
+    // Fija hacia dónde mira una pieza de dos contactos (resuelve los 180°), o le da la vuelta.
+    fijarRumbo(uid, grados) { return this.parejas ? this.parejas.fijarRumbo(uid, grados) : null; }
+    voltear(uid) { return this.parejas ? this.parejas.voltear(uid) : null; }
 
     // ---------------------------------------------------------------- fichas en pantalla (fase 1)
 
@@ -176,13 +190,14 @@
       const abajo = (e) => {
         if (e.pointerType === "pen" || delSim(e)) return;
         if (e.pointerType === "mouse" && e.button !== 0) return;
-        this.reales.set(e.pointerId, { id: "p" + e.pointerId, x: e.clientX, y: e.clientY });
+        // (w, h: el tamaño del contacto en px, si la pantalla lo da; el Detector lo enseña)
+        this.reales.set(e.pointerId, { id: "p" + e.pointerId, x: e.clientX, y: e.clientY, w: e.width || 0, h: e.height || 0 });
         this._tick();
       };
       const mueve = (e) => {
         const t = this.reales.get(e.pointerId);
         if (!t) return;
-        t.x = e.clientX; t.y = e.clientY;
+        t.x = e.clientX; t.y = e.clientY; t.w = e.width || 0; t.h = e.height || 0;
         this._tick();
       };
       const arriba = (e) => { if (this.reales.delete(e.pointerId)) this._tick(); };

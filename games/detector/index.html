@@ -12,7 +12,7 @@
     display: flex; flex-direction: column; gap: 12px;
     padding: 16px; border-radius: 16px;
     background: rgba(26, 34, 43, 0.92); border: 1px solid var(--borde);
-    font-size: 14px;
+    font-size: 14px; overflow-y: auto;
   }
   #panel h2 { margin: 0; font-size: 18px; }
   .fila { display: flex; gap: 8px; align-items: center; }
@@ -25,6 +25,9 @@
     border: 2px dashed var(--acento); border-radius: 3.2mm; /* el radio no importa: lo que cuenta es el tamaño */
     display: grid; place-items: center; color: var(--texto-2); font-size: 12px;
   }
+  #dos .cifra { font-size: 22px; }
+  .estable { height: 10px; border-radius: 5px; background: #2a3642; overflow: hidden; display: flex; }
+  .estable i { display: block; height: 100%; }
   #registro { flex: 1; overflow: hidden; font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--texto-2); }
   #registro div:first-child { color: var(--texto); }
   small { color: var(--texto-2); }
@@ -50,15 +53,38 @@
   </div>
   <small id="escala"></small>
 
+  <h2>Piezas de dos puntos</h2>
+  <small>Sujeta la pieza con los dos contactos. Con dos toques en la pantalla se mide su distancia.</small>
+  <div id="dos">
+    <div class="fila">
+      <div><div class="cifra" id="medida">–</div><small>medida (mm)</small></div>
+      <div style="margin-left:18px"><div class="cifra" id="dispersion">–</div><small>variación</small></div>
+      <div style="margin-left:18px"><div class="cifra" id="distancia">–</div><small>buscada</small></div>
+    </div>
+    <div class="fila">
+      <div class="boton" id="dMenos">− 1 mm</div>
+      <div class="boton" id="dMas">+ 1 mm</div>
+      <div class="boton" id="dUsar">Usar medida</div>
+    </div>
+    <div class="fila">
+      <div class="boton" id="tMenos">tol −</div>
+      <div class="boton" id="tMas">tol +</div>
+      <div class="boton" id="eje">eje: largo</div>
+    </div>
+    <small id="estabilidad">Estabilidad de cada pieza en los últimos 3 s: verde, dos contactos; ámbar, uno; gris, ninguno.</small>
+    <div id="barras"></div>
+  </div>
+
   <h2>Sucesos</h2>
   <div id="registro"></div>
 </div>
 
 <script src="/lib/catalogo.js"></script>
 <script src="/lib/piezas.js"></script>
+<script src="/lib/parejas.js"></script>
 <script src="/lib/mesa.js"></script>
 <script>
-  const mesa = new Mesa();
+  const mesa = new Mesa({ parejas: true });
   const lienzo = document.getElementById("lienzo");
   const ctx = lienzo.getContext("2d");
   const $ = (id) => document.getElementById(id);
@@ -76,17 +102,51 @@
   mesa.alTocar($("reset"), () => { mesa.mmPorPx = 0; pintarTarjeta(); });
   pintarTarjeta();
 
+  // ---------------------------------------------------------------- piezas de dos puntos
+  //
+  // La distancia y la tolerancia se guardan en localStorage («mesa.parejas»): las usan todos los
+  // juegos con piezas de dos contactos (Starship Arena) en esta mesa.
+  const tipoDos = () => mesa.parejas.tipos[0];
+  function guardarDos() {
+    try { localStorage.setItem("mesa.parejas", JSON.stringify(mesa.parejas.tipos)); } catch {}
+    pintarDos();
+  }
+  function pintarDos() {
+    const t = tipoDos();
+    $("distancia").textContent = t.mm.toFixed(1);
+    $("eje").textContent = "eje: " + t.eje;
+  }
+  const medidas = [];            // distancia entre dos toques, en los últimos fotogramas
+  mesa.alTocar($("dMenos"), () => { tipoDos().mm = Math.max(10, tipoDos().mm - 1); guardarDos(); });
+  mesa.alTocar($("dMas"), () => { tipoDos().mm += 1; guardarDos(); });
+  mesa.alTocar($("tMenos"), () => { tipoDos().tol = Math.max(1, tipoDos().tol - 0.5); guardarDos(); registrar(`tolerancia ±${tipoDos().tol} mm`); });
+  mesa.alTocar($("tMas"), () => { tipoDos().tol += 0.5; guardarDos(); registrar(`tolerancia ±${tipoDos().tol} mm`); });
+  mesa.alTocar($("eje"), () => { tipoDos().eje = tipoDos().eje === "largo" ? "ancho" : "largo"; guardarDos(); });
+  mesa.alTocar($("dUsar"), () => {
+    if (medidas.length < 10) return;
+    tipoDos().mm = Math.round((medidas.reduce((a, b) => a + b, 0) / medidas.length) * 2) / 2;
+    tipoDos().nombre = `Pieza de dos puntos (${tipoDos().mm} mm)`;
+    guardarDos();
+    registrar(`distancia de dos puntos: ${tipoDos().mm} mm`);
+  });
+  pintarDos();
+  // Por cada pieza de dos: cuántos contactos tenía en cada fotograma de los últimos 3 s.
+  const historia = new Map();
+
   // ---------------------------------------------------------------- registro
 
   const lineas = [];
-  mesa.on("suceso", (s) => {
-    const o = s.pieza || s.dedo;
-    const quien = s.pieza ? `${o.nombre} #${o.uid}` : `dedo ${o.id}`;
-    const donde = s.pieza ? `(${o.xMm.toFixed(0)}, ${o.yMm.toFixed(0)}) mm ${o.angulo.toFixed(0)}°` : `(${o.x.toFixed(0)}, ${o.y.toFixed(0)}) px`;
-    if (s.tipo === "movida" || s.tipo === "dedo-movido") return; // demasiados: solo se ven en el lienzo
-    lineas.unshift(`${s.tipo.padEnd(14)} ${quien} ${donde}`);
+  function registrar(texto) {
+    lineas.unshift(texto);
     lineas.length = Math.min(lineas.length, 40);
     $("registro").innerHTML = lineas.map((l) => `<div>${l}</div>`).join("");
+  }
+  mesa.on("suceso", (s) => {
+    const o = s.pieza || s.dedo;
+    const quien = s.pieza ? `${o.nombre} #${o.uid}${o.rota ? " (rota)" : ""}` : `dedo ${o.id}`;
+    const donde = s.pieza ? `(${o.xMm.toFixed(0)}, ${o.yMm.toFixed(0)}) mm ${o.angulo.toFixed(0)}°` : `(${o.x.toFixed(0)}, ${o.y.toFixed(0)}) px`;
+    if (s.tipo === "movida" || s.tipo === "dedo-movido") return; // demasiados: solo se ven en el lienzo
+    registrar(`${s.tipo.padEnd(14)} ${quien} ${donde}`);
   });
 
   // ---------------------------------------------------------------- dibujo
@@ -114,17 +174,65 @@
       ctx.fillRect(0, Math.round(y), innerWidth, 1);
     }
 
-    // Toques en bruto
+    // Toques en bruto (con su tamaño, si la pantalla lo da: w × h px)
     ctx.font = "11px ui-monospace, Consolas, monospace";
-    for (const t of mesa.toques()) {
+    const toques = mesa.toques();
+    for (const t of toques) {
       ctx.strokeStyle = "#5b6b7b";
       ctx.beginPath(); ctx.arc(t.x, t.y, mesa.mmAPx(4), 0, Math.PI * 2); ctx.stroke();
+      if (t.w > 1 && t.h > 1) { ctx.strokeStyle = "#8b7bbb"; ctx.beginPath(); ctx.ellipse(t.x, t.y, t.w / 2, t.h / 2, 0, 0, Math.PI * 2); ctx.stroke(); }
       ctx.fillStyle = "#5b6b7b";
-      ctx.fillText(t.id, t.x + 8, t.y - 8);
+      ctx.fillText(t.id + (t.w > 1 ? ` ${t.w.toFixed(0)}×${t.h.toFixed(0)}` : ""), t.x + 8, t.y - 8);
     }
+    // Con dos toques exactos: su distancia en mm (para calibrar la pieza de dos puntos)
+    if (toques.length === 2) {
+      const d = mesa.pxAMm(Math.hypot(toques[0].x - toques[1].x, toques[0].y - toques[1].y));
+      medidas.push(d); if (medidas.length > 120) medidas.shift();
+      ctx.strokeStyle = "#ffd34d"; ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(toques[0].x, toques[0].y); ctx.lineTo(toques[1].x, toques[1].y); ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (medidas.length) {
+      const m = medidas.reduce((a, b) => a + b, 0) / medidas.length;
+      $("medida").textContent = m.toFixed(1);
+      $("dispersion").textContent = "±" + (Math.max(...medidas) - Math.min(...medidas)).toFixed(1);
+    }
+
+    // Piezas de dos puntos: los dos contactos, el centro, el rumbo elegido y la velocidad
+    const ahoraMs = performance.now();
+    for (const p of mesa.piezas().filter((q) => q.puntos === 2)) {
+      const r = mesa.mmAPx(tipoDos().mm / 2 + 8);
+      const h = historia.get(p.uid) || []; historia.set(p.uid, h);
+      h.push({ t: ahoraMs, n: p.perdida ? 0 : p.contactos });
+      while (h.length && ahoraMs - h[0].t > 3000) h.shift();
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.globalAlpha = p.perdida ? 0.35 : 1;
+      ctx.lineWidth = 3; ctx.strokeStyle = p.color; ctx.fillStyle = p.color + "33";
+      if (p.parcial) ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      // el eje (los dos contactos) y el rumbo (flecha, más tenue si aún es dudoso)
+      const e = ((p.eje + (tipoDos().eje === "ancho" ? 90 : 0)) * Math.PI) / 180;
+      ctx.beginPath(); ctx.moveTo(-Math.sin(e) * r * 0.7, Math.cos(e) * r * 0.7); ctx.lineTo(Math.sin(e) * r * 0.7, -Math.cos(e) * r * 0.7); ctx.stroke();
+      ctx.rotate((p.angulo * Math.PI) / 180);
+      ctx.globalAlpha *= p.dudoso ? 0.4 : 1;
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.moveTo(0, -r - 22); ctx.lineTo(-12, -r - 4); ctx.lineTo(12, -r - 4); ctx.fill();
+      ctx.restore();
+      if (p.velocidad > 20) { ctx.strokeStyle = "#ffd34d"; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + p.vx * 0.25, p.y + p.vy * 0.25); ctx.stroke(); }
+      ctx.fillStyle = "#eef2f6"; ctx.font = "bold 14px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`dos puntos #${p.uid}`, p.x, p.y + r + 20);
+      ctx.font = "12px ui-monospace, Consolas, monospace";
+      ctx.fillText(`${p.angulo.toFixed(0)}°${p.dudoso ? "?" : ""} · ${p.velocidad.toFixed(0)} mm/s · ${p.perdida ? "perdida" : p.parcial ? "un contacto" : "dos contactos"}`, p.x, p.y + r + 36);
+      ctx.textAlign = "start";
+    }
+    $("barras").innerHTML = [...historia.entries()].filter(([, h]) => h.length).map(([uid, h]) => {
+      const c = [2, 1, 0].map((n) => h.filter((x) => x.n === n).length / h.length * 100);
+      return `<div class="fila"><small style="width:46px">#${uid}</small><div class="estable" style="flex:1"><i style="width:${c[0]}%;background:#5cbf4f"></i><i style="width:${c[1]}%;background:#ffad54"></i><i style="width:${c[2]}%;background:#5b6b7b"></i></div><small>${c[0].toFixed(0)}%</small></div>`;
+    }).join("");
 
     // Piezas reconocidas: su base, su triángulo de patas y hacia dónde miran
     for (const p of mesa.piezas()) {
+      if (p.puntos === 2) continue;
       const pl = mesa.tipo(p.tipo);
       const k = mesa.mmPorPx;
       ctx.save();
