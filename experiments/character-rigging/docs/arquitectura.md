@@ -4,7 +4,7 @@
 
 | Pieza del repositorio | Qué hace | En el motor |
 |---|---|---|
-| `games/circleandsnap/js/personajes.js` (`CSPersonajes.Guia`) | Guías con poses (reposo, hablar, señalar, saludar, sorpresa, alegria, celebrar, parpadeo), saltos con aplastado, parpadeo, boca con el audio y cara procedural. Usa tres paquetes: los privados (`personajes.json`, imágenes completas), las guías ilustradas y los cachorros por capas. | **Se conservan** los mismos nombres de pose, el contrato de privados (`desdeContratoPrivado`, importador `privados`), la cara procedural (los mismos parámetros que `RIGS`) y la forma de la Guía (`adapters/circleandsnap.js`). **Se amplía** con piezas articuladas, IK, muelles, clips por fotogramas clave, hojas y expresiones combinables. |
+| `games/circleandsnap/js/personajes.js` (`CSPersonajes.Guia`) | Guías con poses (reposo, hablar, señalar, saludar, sorpresa, alegria, celebrar, parpadeo), saltos con aplastado, parpadeo, boca con el audio y cara procedural. Usa tres paquetes: los privados (`personajes.json`, imágenes completas), las guías ilustradas y los cachorros por capas. | **Se conservan** los mismos nombres de pose, el contrato de privados (`desdeContratoPrivado`, importador `privados`), la cara procedural (los mismos parámetros que `RIGS`) y la forma de la Guía (`games/circleandsnap/js/guias.js`). **Se amplía** con piezas articuladas, IK, muelles, clips por fotogramas clave, hojas y expresiones combinables. |
 | `CSArte.RIGS` y `arte-personajes.js` | Las piezas y articulaciones de los cachorros provisionales. | Los paquetes de prueba (`cachorro-a`, `cachorro-b`) salen de ahí, pintados con el motor 2d de la fábrica (`assets/test-characters/`). |
 | `public/lib/efectos.js` (`MesaEfectos`) | Partículas comunes. | La demo lanza estrellitas al saltar y confeti al aterrizar con los **eventos** del motor. El motor no depende de él. |
 | `public/lib/sprites.js` (`MesaSprites`) | Carga por manifest y dibujo con caja. | **No** se usa en el motor: un paquete lleva su propio manifest y su caché con cuenta de usos (para liberar al cambiar de juego). El formato de caja (`[x0, y0, x1, y1]` alrededor del apoyo) es el mismo. |
@@ -14,7 +14,7 @@
 
 ## Diseño
 
-- **`runtime/personaje.js` (`MesaPersonaje`):** UMD, sin dependencias. El núcleo no usa el DOM (clips, poses, IK, muelles, capacidades y validación de nombres), así que se prueba en Node. El dibujo recibe un contexto de Canvas 2D con la transformación que tenga (vista escalada o girada), como `MesaEfectos`.
+- **`public/lib/personaje.js` (`MesaPersonaje`):** UMD, sin dependencias. El núcleo no usa el DOM (clips, poses, IK, muelles, capacidades y validación de nombres), así que se prueba en Node. El dibujo recibe un contexto de Canvas 2D con la transformación que tenga (vista escalada o girada), como `MesaEfectos`.
 - **Unidades:** px del mundo y y hacia abajo; ángulos en grados en el sentido de las agujas del reloj (como Canvas). El apoyo (0, 0) va entre los pies.
 - **Niveles y estrategia por animación** (`estrategia(P, anim)`): `rig` (piezas con fotogramas clave propios o el catálogo sobre su esqueleto), `hoja`, `pose` (una imagen propia más movimiento) y `procedural` (la imagen de reposo más movimiento). Prioridad: rig > hoja > pose > procedural. El juego no sabe cuál usa; `capacidades()` lo dice.
 - **Catálogo** (`catalogo(caracter)`): clips por fotogramas clave para el esqueleto «bípedo» (raíz, torso, cabeza, brazos, piernas, cola y orejas). Los huesos que falten se ignoran.
@@ -69,10 +69,9 @@ p.liberar();                           // dispose
 - **Un personaje:** un paquete y `cargar`. Si usa otros nombres de hueso, sus propias `animaciones`.
 - **Una expresión:** una entrada en `EXPRESIONES` y, para la cara por capas, sus imágenes.
 
-## Llevarlo a la plataforma
+## En la plataforma
 
-Cuando un juego lo use de verdad:
-- `runtime/personaje.js` y `validators/validar.js` pasan a `public/lib/` (como `MesaPersonaje` y `MesaValidarPersonaje`);
-- sus pruebas pasan a `test/`, y el componente entra en la tabla «Componentes reutilizables» del README raíz.
-
-El adaptador de Circle & Snap pasa a `games/circleandsnap/js/`.
+Ya lo usa Circle & Snap:
+- `personaje.js` y `validar.js` están en `public/lib/` (`personaje.js` y `validar-personaje.js`, como `MesaPersonaje` y `MesaValidarPersonaje`) y entran en la tabla «Componentes reutilizables» del README raíz;
+- el adaptador está en `games/circleandsnap/js/guias.js`, y los paquetes de los guías en `games/circleandsnap/personajes/`;
+- las pruebas del motor siguen aquí y se ejecutan con `npm test` y `npm run e2e`; las del juego, en `test/circleandsnap.js` y `test/e2e/circleandsnap.js`.

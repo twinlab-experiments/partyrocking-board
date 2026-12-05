@@ -15,7 +15,7 @@ Un paquete es una carpeta con un `manifest.json` y sus imágenes (PNG o WebP con
 | **Nivel 4** `animaciones` | Fotogramas clave propios: `{nombre: {duracion, bucle, pistas: {"hueso.rot\|x\|y\|sx\|sy": [[t, valor, curva], …]}, eventos: [[t, "nombre"]], cara}}`. Las curvas son `lineal`, `escalon`, `entrada`, `salida`, `suave`, `rebote` o Bézier `[x1, y1, x2, y2]`. |
 | `cara` | `{tipo: "procedural", hueso, ojos, boca, cejas, mejillas, colores}`, o `{tipo: "capas", hueso, capas: {ojos: {abiertos, felices, cerrados}, pupilas: {neutra}, cejas: {neutra, <expresión>…}, boca: {neutra, sonrisa, abierta, o}}}`, cada capa con `{imagen, caja}` en el espacio del hueso. |
 
-**Plantillas** de cada nivel en `character-packages/templates/`. **Ejemplos** que funcionan en `character-packages/examples/`:
+**Plantillas** de cada nivel en `character-packages/templates/`. **Ejemplos** que funcionan: los de los guías en `games/circleandsnap/personajes/` (los usa el juego) y los demás en `character-packages/examples/`:
 
 | Paquete | Nivel | Arte | Qué tiene |
 |---|---|---|---|

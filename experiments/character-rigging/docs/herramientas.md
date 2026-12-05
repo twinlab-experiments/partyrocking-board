@@ -54,7 +54,7 @@ No se instaló: no aporta nada sobre OpenBone para automatizar desde Claude Code
 
 ## Decisión
 
-- **Motor en el juego: propio, en Canvas 2D y sin dependencias** (`runtime/personaje.js`, unos 30 KB sin minificar). Sigue las reglas del repositorio: JavaScript sin compilar, sin CDN ni npm en el navegador y todo local. Hace lo que necesitan los juegos: catálogo de animaciones con personalidad, IK de señalar con límites, muelles, expresiones por capas o procedurales, poses, hojas y rigs, varios personajes a la vez y caché compartida.
+- **Motor en el juego: propio, en Canvas 2D y sin dependencias** (`public/lib/personaje.js`, unos 30 KB sin minificar). Sigue las reglas del repositorio: JavaScript sin compilar, sin CDN ni npm en el navegador y todo local. Hace lo que necesitan los juegos: catálogo de animaciones con personalidad, IK de señalar con límites, muelles, expresiones por capas o procedurales, poses, hojas y rigs, varios personajes a la vez y caché compartida.
   - El runtime de OpenBone es más completo (mallas, máquinas de estados, scripts en QuickJS), pero es TypeScript con dependencias y un formato propio.
 - **Autoría: OpenBone por MCP**, opcional. Un agente puede montar y animar un rig con llamadas reales, y el importador lo trae al motor, con conformidad comprobada.
 - **Plan B para rigs que lleguen hechos** (Spine o DragonBones): convertirlos con Bone-2D o Rigby2D a JSON tipo Spine. Importar ese formato es el siguiente importador natural; no está hecho.

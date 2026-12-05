@@ -73,29 +73,48 @@ En la dirección:
 - `?efectos=poco|nada`
 - `?voces=sistema`: sin los audios locales.
 - `?privados=0`: sin el paquete autorizado de personajes.
+- `?motor=0`: los guías de siempre (`js/personajes.js`), sin el motor de personajes (para comparar).
 
 ## Los guías: huecos `bluey` y `bingo`
 
-Los papeles son fijos (`config.js`, `guias`): `bluey` propone los retos y `bingo` ayuda y celebra. El aspecto lo da el **paquete activo**, por este orden:
+Los papeles son fijos (`config.js`, `guias`): `bluey` propone los retos y `bingo` ayuda, señala las pistas y celebra. Los mueve el **motor de personajes** de la plataforma (`MesaPersonaje`, `/lib/personaje.js`) a través de `js/guias.js` (`GuiaAnimada`, con la misma forma que la Guía de siempre). Cada hueco lleva el primer **paquete** que haya:
 
-- **Recursos autorizados de la familia** (`assets/privados/`, ver abajo), si los hay.
-- **Las guías originales ilustradas del proyecto** (arte de producción, `ilustrado/guias/`), si están sus sprites: un **zorro** con bandolera en el hueco `bluey` y una **liebre** con bufanda en el hueco `bingo`, cada uno en reposo y celebrando. Conservan el sitio y el tamaño relativo de los huecos (`bingo` a 0,82). Se animan con transformaciones (respiran, botan con aplastado, se inclinan al hablar y al señalar, se mecen al saludar) y la pose de celebrar sale en la alegría y la fiesta. Las voces son las mismas (genéricas, `tools/locuciones/`).
-- **Si no, dos guías provisionales originales por capas.** Son dos cachorros de orejas caídas dibujados para este juego (`js/arte-personajes.js`): uno crema y chocolate con pañuelo verde, otro blanco con lunares y lazo amarillo. No imitan a ningún personaje existente.
-  - Van **por capas**: cuerpo, cabeza, orejas, brazos y cola.
-  - La cara la dibuja el juego (`js/personajes.js`).
-  - Poses: reposo, parpadeo, hablar, señalar (hacia un punto), saludar, sorpresa, alegría y celebrar.
-  - Se mueven: respiran, botan con aplastado, se les balancean las orejas y la cola, y abren la boca con el volumen real de la voz.
-- **Recursos autorizados de la familia, que el juego no dibuja.** Se dejan en `assets/privados/`, carpeta que ignora Git: no entran ni en el repositorio ni en el manifest público.
-  - Si existe `assets/privados/personajes.json`, sus imágenes sustituyen a las guías ilustradas o a los provisionales sin tocar código.
-  - El juego **solo muestra esos ficheros**. Los mueve con transformaciones (respirar, botar, inclinarse, estirarse) y cambia de imagen según la pose si el paquete trae varias.
-  - `?privados=0` vuelve a los provisionales.
+1. **`assets/privados/<hueco>/manifest.json`:** un paquete autorizado de cualquier nivel (poses, hojas, piezas con rig, animaciones propias). Ver el formato en [`experiments/character-rigging/docs/paquetes.md`](../../experiments/character-rigging/docs/paquetes.md).
+2. **`assets/privados/personajes.json`:** el contrato de siempre (ver abajo), que el motor lee como un paquete de nivel 1 (`desdeContratoPrivado`).
+3. **Las guías originales ilustradas** (`personajes/zorro/` y `personajes/liebre/`, nivel 1), si están sus sprites (`ilustrado/guias/`): un **zorro** con bandolera en `bluey` y una **liebre** con bufanda en `bingo`, en reposo y celebrando. Su alto y su apoyo son los de la caja de cada sprite (lo comprueba `npm test`), así que salen al mismo tamaño que antes (`bingo` a 0,82).
+4. **Los cachorros provisionales originales, articulados** (`personajes/cachorro-a/` y `cachorro-b/`, nivel 3): seis piezas cada uno (torso, piernas, cabeza, orejas, brazos y cola) con su rig y cara procedural. Son los cachorros de `js/arte-personajes.js` separados en piezas (`experiments/character-rigging/assets/test-characters/`). No imitan a ningún personaje existente.
+
+Un paquete que no carga entero (falta la imagen de reposo o una pieza del rig) se salta, sin errores. Con `?motor=0`, `?sprites=0` o sin ningún paquete se usan los guías de siempre (`js/personajes.js`, por capas y con la cara dibujada por código).
+
+**Lo que hacen** (el motor pide cada animación por su nombre y usa lo mejor que tenga el paquete: rig, hoja, pose propia o la imagen de reposo con movimiento):
+- **Siempre:** respiran, parpadean, ladean la cabeza y miran el dedo que dibuja. Al hablar, la boca se abre con el volumen real de la voz (en las ilustradas, que no tienen boca aparte, el cuerpo se estira un poco con la voz). Las transiciones son suaves, también a mitad de un salto.
+- **Personalidad:** `bluey` es enérgico (salta más alto y va más deprisa); `bingo` es tierno (movimientos más suaves y más ladeo de cabeza).
+- **Sucesos del juego** (`js/guias.js`, `EVENTOS`; siempre positivos, un fallo anima a seguir y nunca regaña):
+
+| Suceso | `bluey` | `bingo` |
+|---|---|---|
+| Cambio de escenario | Entra andando hasta su sitio (eventos `paso`) | Igual |
+| Primera misión | Saluda (bienvenida) | Alegría |
+| Presentar el objetivo (nivel 1) | Señala la tarjeta del objetivo, nunca el objeto | Reposo |
+| Habla | `hablar`, con la boca del audio | Igual |
+| Mucho rato sin rodear nada (`guiasBuscando`, 9 s) | Piensa | Piensa |
+| Acierto | Alegría | Sorpresa contenta |
+| Foto revelada | Alegría | Alegría |
+| Fallo | Reposo, sonriendo | **Anima** («¡otra vez!») |
+| Pista que señala (nivel ≥ 2) | Anima | **Señala el objetivo** (con un rastro de estrellitas hasta él) |
+| Reto completado | Celebra: salta, y al aterrizar suena y sale confeti (eventos `salta` y `aterriza`) | Igual |
+| Álbum | Saluda | — |
+
+Lo que se les pide mientras entran andando lo hacen al llegar. Al salir del juego se sueltan sus imágenes (`liberar`).
+
+**Recursos autorizados de la familia, que el juego no dibuja.** Se dejan en `assets/privados/`, carpeta que ignora Git: no entran ni en el repositorio ni en el manifest público. El motor **solo muestra esos ficheros**: los mueve con transformaciones (o con su rig, si el paquete lo trae) y cambia de imagen según la pose. `?privados=0` no los mira.
 
 ```json
 {
   "bluey": { "alto": 380, "apoyo": [0.5, 0.97], "voltear": false,
-             "poses": { "reposo": "bluey.png", "hablar": "bluey-habla.png", "señalar": "bluey-señala.png",
-                        "saludar": "bluey-saluda.png", "sorpresa": "…", "alegria": "…", "celebrar": "…", "parpadeo": "…" } },
-  "bingo": { "alto": 310, "poses": { "reposo": "bingo.png" } }
+             "poses": { "reposo": "a.png", "hablar": "a-habla.png", "señalar": "a-señala.png",
+                        "saludar": "a-saluda.png", "sorpresa": "…", "alegria": "…", "celebrar": "…", "parpadeo": "…" } },
+  "bingo": { "alto": 310, "poses": { "reposo": "b.png" } }
 }
 ```
 
@@ -137,7 +156,9 @@ Solo `reposo` es obligatoria. `alto` es la altura en px del mundo, y `apoyo` el 
 | `js/album.js` | El álbum (sin DOM en su lógica): progreso y pegatinas en `localStorage` (`circleandsnap.album`), miniaturas JPEG en IndexedDB (`circleandsnap`), a prueba de cuota llena. |
 | `js/arte.js` + `arte-objetos/animales/personajes/fondos.js` | **El arte como formas** (sin DOM): elipses, manchas suaves, polígonos, trazos. La misma descripción la pinta la fábrica (Pillow) y, si falta el sprite, el juego. `RIGS`: partes y articulaciones de animales y guías. |
 | `js/pintor.js` | Pinta una figura: su sprite o su dibujo por código (en caché); los sprites ilustrados, con su caja de `ilustrado.js` (sin sprite no se dibujan). |
-| `js/personajes.js` | Los guías: poses, parpadeo, boca, saltos; las guías ilustradas y el paquete autorizado opcional. |
+| `js/guias.js` | Los guías con el motor de personajes (`/lib/personaje.js`): `GuiaAnimada`, la carga de paquetes por hueco y los sucesos del juego (`EVENTOS`, `aplicarEvento`). |
+| `personajes/` | Los paquetes propios de los guías: `zorro` y `liebre` (nivel 1, con los sprites ilustrados) y `cachorro-a` y `cachorro-b` (nivel 3, piezas con rig). |
+| `js/personajes.js` | Los guías de siempre (respaldo: `?motor=0`, `?sprites=0` o sin paquetes): poses, parpadeo, boca, saltos; las guías ilustradas y el paquete autorizado opcional. |
 | `js/render.js` | Escena según el perfil (fondo en caché, props, objetos y animales por capas o ilustrados enteros), trazo de cera, tarjeta, bocadillo, mapa, álbum, polaroids con marco, pegatinas, portada y transiciones. |
 | `js/foto.js` | La secuencia de la foto (marco, enfoque, disparo, revelar, mostrar, vuelo), con la decoración ilustrada si está. |
 | `js/audio.js` | Voces (cola, atenuación de la música, boca), música y efectos. |
@@ -250,8 +271,9 @@ Con `?efectos=poco|nada` se reducen o desaparecen, y se mantiene toda la respues
     - cada objetivo se fotografía con un círculo tembloroso y las tolerancias de siempre;
     - los props se tocan sobre algo que se ve;
     - la receta: los másteres son los del inventario, el catálogo y el respaldo por código;
-  - validación de sprites.
-- **`npm run e2e` (`test/e2e/circleandsnap.js`, 13 pruebas en Chromium):**
+  - validación de sprites;
+  - **guías:** los cuatro paquetes propios son válidos (ilustrados de nivel 1, cachorros de nivel 3, derechos «propio»), el alto y el apoyo de las ilustradas son los de la caja de su sprite, `GuiaAnimada` tiene la forma de la Guía de siempre, los sucesos son siempre positivos y también los recibe la Guía de siempre, y lo pedido mientras andan se hace al llegar.
+- **`npm run e2e` (`test/e2e/circleandsnap.js`, 19 pruebas en Chromium):**
   - portada → mapa → cocina con toques;
   - la cocina entera con el ratón: seis fotos JPEG capturadas, fiesta, álbum, y el álbum sigue al **recargar** (IndexedDB);
   - fallo amable, repetir y círculo enorme;
@@ -264,7 +286,13 @@ Con `?efectos=poco|nada` se reducen o desaparecen, y se mantiene toda la respues
   - si falta un sprite, **ese destino juega el clásico entero**;
   - **vista girada** 180°: el mapa y el círculo;
   - una **foto pegada al borde**;
-  - `?efectos=nada` sin aclarar la pantalla fuera del marco.
+  - `?efectos=nada` sin aclarar la pantalla fuera del marco;
+  - **guías del motor:** las ilustradas por defecto, y reaccionan al fallo (anima), la pista (señala) y el acierto (alegría);
+  - **cambio de escenario:** entran andando con eventos `paso` y luego dan la bienvenida;
+  - sin los sprites de las ilustradas, **los cachorros articulados** (nivel 3) celebrando con los brazos arriba;
+  - **paquetes privados de prueba** (servidos por la prueba con arte propio): por hueco (nivel 3), el contrato `personajes.json` (nivel 1), uno incompleto que se salta y `?privados=0`;
+  - `?motor=0` y `?sprites=0` con los guías de siempre, y **liberar** deja la caché de imágenes vacía;
+  - **rendimiento** con los dos guías, la escena ilustrada, efectos y un dedo dibujando (Chromium, no la Lenovo).
   - Comprueba la consola. Los 404 esperados no cuentan: el paquete privado o las voces sin generar.
 
 ## Pruebas pendientes en la mesa (Lenovo T24D)
@@ -275,7 +303,8 @@ No se ha validado nada en la mesa real: las pruebas en Chromium no sustituyen a 
 - **Volumen:** música frente a voces, y la atenuación mientras se habla.
 - **Toques sin querer:** la palma apoyada mientras dibuja, y si los botones están bien colocados.
 - **Dos manos a la vez:** padre o madre e hija.
-- Rendimiento a 60 fps con los efectos, y si `?efectos=poco` es más agradable.
+- Rendimiento a 60 fps con los efectos, y si `?efectos=poco` es más agradable. En Chromium de este equipo, con los dos guías del motor, la granja ilustrada, efectos y un dedo dibujando: 60 FPS y unos 0,03–0,06 ms por fotograma para los dos guías (`npm run e2e`). **No es la Lenovo.**
+- **Guías animados:** ¿se entiende a qué señala la liebre (inclinación y rastro de estrellitas)? ¿Distrae la entrada andando o el «pensar»? ¿Los 9 s de `guiasBuscando` son pocos o muchos?
 - **Arte ilustrado en la pantalla real:**
   - si los objetos pequeños se distinguen bien sobre los fondos pintados, que tienen más detalle que los clásicos: el huevo y la zanahoria en las baldas, el pollo junto a la cerca, la rana en la charca;
   - si el peso de los WebP (3,7 MB en total) carga rápido en la mesa.

@@ -53,9 +53,22 @@ Lo dicen `sin_usar` y `descartes` en la receta:
 - El **vapor de partículas** de la olla: la olla ilustrada lleva su vapor dibujado.
 - El **mono colgado de una liana**: el mono ilustrado está sentado en una roca.
 
+## Paquetes de los guías (`personajes/`)
+
+Los lee el motor de personajes (`/lib/personaje.js`, ver el [README](README.md#los-guías-huecos-bluey-y-bingo)). Todo es **arte propio** (`derechos.tipo: "propio"`):
+
+| Paquete | Hueco | Nivel | Imágenes |
+|---|---|---|---|
+| `zorro/` | `bluey` | 1 (poses) | Ninguna propia: apunta a `assets/ilustrado/guias/zorro-*.webp` (reposo y celebrar). |
+| `liebre/` | `bingo` | 1 (poses) | Ninguna propia: apunta a `assets/ilustrado/guias/liebre-*.webp`. |
+| `cachorro-a/` | `bluey` | 3 (piezas con rig) | `partes/` (6 WebP: torso, pierna, cabeza, oreja, brazo, cola), pintadas con el motor 2d desde las formas de `js/arte-personajes.js` (`experiments/character-rigging/assets/test-characters/`). |
+| `cachorro-b/` | `bingo` | 3 (piezas con rig) | Igual. |
+
+No están en `assets/manifest.json` (no son sprites de la fábrica). `npm test` los valida y comprueba que el alto y el apoyo de las ilustradas son los de la caja de sus sprites.
+
 ## Personajes autorizados (`assets/privados/`, fuera de Git)
 
-Son las imágenes de Bluey y Bingo que aporta la familia con su permiso: **no están en el repositorio** y el juego no las dibuja. Si existe `assets/privados/personajes.json`, el juego muestra esas imágenes en los huecos `bluey` y `bingo` en lugar de los provisionales. El formato está en el [README](README.md#los-guías-huecos-bluey-y-bingo). `generar-manifest.js` se salta la carpeta `privados`.
+Son las imágenes de Bluey y Bingo que aporta la familia con su permiso: **no están en el repositorio** y el juego no las dibuja. Si existe `assets/privados/<hueco>/manifest.json` (un paquete del motor, de cualquier nivel) o `assets/privados/personajes.json` (el contrato de siempre), el juego muestra esas imágenes en los huecos `bluey` y `bingo` en lugar de las guías propias. El formato está en el [README](README.md#los-guías-huecos-bluey-y-bingo). `generar-manifest.js` se salta la carpeta `privados`.
 
 ## Locuciones (`assets/voces/`, fuera de Git)
 
