@@ -1,0 +1,287 @@
+{
+ "0": [
+  {
+   "bone": "torso",
+   "worldX": 0,
+   "worldY": 0,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 0,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "cola",
+   "worldX": -36,
+   "worldY": 70,
+   "worldRotation": 0,
+   "local": {
+    "x": -36,
+    "y": 70,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "brazoI",
+   "worldX": -52,
+   "worldY": 138,
+   "worldRotation": -90,
+   "local": {
+    "x": -52,
+    "y": 138,
+    "rotation": -90
+   }
+  },
+  {
+   "bone": "cabeza",
+   "worldX": 0,
+   "worldY": 150,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 150,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "brazoD",
+   "worldX": 52,
+   "worldY": 138,
+   "worldRotation": -90,
+   "local": {
+    "x": 52,
+    "y": 138,
+    "rotation": -90
+   }
+  }
+ ],
+ "0.3": [
+  {
+   "bone": "torso",
+   "worldX": 0,
+   "worldY": 8.02,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 8.02,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "cola",
+   "worldX": -36,
+   "worldY": 74.87,
+   "worldRotation": 0,
+   "local": {
+    "x": -36,
+    "y": 70,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "brazoI",
+   "worldX": -52,
+   "worldY": 139.81,
+   "worldRotation": -77,
+   "local": {
+    "x": -52,
+    "y": 138,
+    "rotation": -77.56
+   }
+  },
+  {
+   "bone": "cabeza",
+   "worldX": 0,
+   "worldY": 151.27,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 150,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "brazoD",
+   "worldX": 52,
+   "worldY": 139.81,
+   "worldRotation": -103,
+   "local": {
+    "x": 52,
+    "y": 138,
+    "rotation": -102.44
+   }
+  }
+ ],
+ "0.55": [
+  {
+   "bone": "torso",
+   "worldX": 0,
+   "worldY": 67.33,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 67.33,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "cola",
+   "worldX": -36,
+   "worldY": 140.69,
+   "worldRotation": 13.08,
+   "local": {
+    "x": -36,
+    "y": 70,
+    "rotation": 12.5
+   }
+  },
+  {
+   "bone": "brazoI",
+   "worldX": -52,
+   "worldY": 211.95,
+   "worldRotation": 118.85,
+   "local": {
+    "x": -52,
+    "y": 138,
+    "rotation": -240
+   }
+  },
+  {
+   "bone": "cabeza",
+   "worldX": 0,
+   "worldY": 224.53,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 150,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "brazoD",
+   "worldX": 52,
+   "worldY": 211.95,
+   "worldRotation": 61.15,
+   "local": {
+    "x": 52,
+    "y": 138,
+    "rotation": 60
+   }
+  }
+ ],
+ "0.8": [
+  {
+   "bone": "torso",
+   "worldX": 0,
+   "worldY": 16.95,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 16.95,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "cola",
+   "worldX": -36,
+   "worldY": 88.21,
+   "worldRotation": -25.39,
+   "local": {
+    "x": -36,
+    "y": 70,
+    "rotation": -25
+   }
+  },
+  {
+   "bone": "brazoI",
+   "worldX": -52,
+   "worldY": 157.43,
+   "worldRotation": 141.45,
+   "local": {
+    "x": -52,
+    "y": 138,
+    "rotation": -218.05
+   }
+  },
+  {
+   "bone": "cabeza",
+   "worldX": 0,
+   "worldY": 169.65,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 150,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "brazoD",
+   "worldX": 52,
+   "worldY": 157.43,
+   "worldRotation": 38.55,
+   "local": {
+    "x": 52,
+    "y": 138,
+    "rotation": 38.05
+   }
+  }
+ ],
+ "1.2": [
+  {
+   "bone": "torso",
+   "worldX": 0,
+   "worldY": -3,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": -3,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "cola",
+   "worldX": -36,
+   "worldY": 65.04,
+   "worldRotation": 16.22,
+   "local": {
+    "x": -36,
+    "y": 70,
+    "rotation": 16.67
+   }
+  },
+  {
+   "bone": "brazoI",
+   "worldX": -52,
+   "worldY": 131.14,
+   "worldRotation": 170.4,
+   "local": {
+    "x": -52,
+    "y": 138,
+    "rotation": -189.87
+   }
+  },
+  {
+   "bone": "cabeza",
+   "worldX": 0,
+   "worldY": 142.8,
+   "worldRotation": 0,
+   "local": {
+    "x": 0,
+    "y": 150,
+    "rotation": 0
+   }
+  },
+  {
+   "bone": "brazoD",
+   "worldX": 52,
+   "worldY": 131.14,
+   "worldRotation": 9.6,
+   "local": {
+    "x": 52,
+    "y": 138,
+    "rotation": 9.87
+   }
+  }
+ ]
+}

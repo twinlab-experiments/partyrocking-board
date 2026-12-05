@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Personajes animados (demo)</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main>
+  <canvas id="escena" aria-label="Escenario de la demo: toca para elegir el objetivo"></canvas>
+  <aside id="panel">
+    <h1>Personajes animados <small>experimento</small></h1>
+    <section>
+      <h2>Paquete</h2>
+      <select id="paquete" aria-label="Paquete de personaje"></select>
+      <div class="fila">
+        <button id="anadir" title="Añadir otro personaje con este paquete">+ Añadir</button>
+        <button id="quitar" title="Quitar el personaje seleccionado">− Quitar</button>
+        <button id="estres" title="Seis personajes a la vez">×6</button>
+      </div>
+      <label class="boton-fichero">Cargar carpeta de paquete… <input id="carpeta" type="file" webkitdirectory directory multiple></label>
+      <p id="nivel" class="nota"></p>
+    </section>
+    <section>
+      <h2>Animación</h2>
+      <select id="animacion" aria-label="Animación"></select>
+      <select id="expresion" aria-label="Expresión"></select>
+      <div class="fila">
+        <button id="play" title="Reproducir (espacio)">▶ Reproducir</button>
+        <button id="pausa" title="Pausar">⏸</button>
+        <button id="paso" title="Un fotograma (→)">⏭ 1</button>
+        <button id="reiniciar" title="Reiniciar">⟲</button>
+      </div>
+      <label><input id="bucle" type="checkbox" checked> En bucle</label>
+      <label>Velocidad <input id="velocidad" type="range" min="0.1" max="2" step="0.05" value="1"> <span id="velocidadV">1</span>×</label>
+      <label>Escala <input id="escala" type="range" min="0.4" max="1.6" step="0.05" value="1"> <span id="escalaV">1</span>×</label>
+      <label>Al tocar el escenario:
+        <select id="toque"><option value="señalar">señalar ahí</option><option value="mirar">mirar ahí</option><option value="mover">andar hasta ahí</option></select>
+      </label>
+      <button id="decir">💬 Decir una frase</button>
+    </section>
+    <section>
+      <h2>Ver</h2>
+      <label><input id="huesos" type="checkbox"> Huesos</label>
+      <label><input id="articulaciones" type="checkbox"> Articulaciones</label>
+      <label><input id="partes" type="checkbox"> Piezas sueltas</label>
+      <label><input id="comparar" type="checkbox"> Comparar con la imagen completa</label>
+      <label>Fondo
+        <select id="fondo"><option value="cuadricula">Cuadrícula (transparencia)</option><option value="blanco">Blanco</option><option value="oscuro">Oscuro</option><option value="cocina">The Kitchen</option></select>
+      </label>
+      <p class="nota" id="fps">— fps</p>
+    </section>
+    <section>
+      <h2>Exportar</h2>
+      <button id="exportar" title="Hoja de sprites de la animación del personaje seleccionado (nivel 3/4)">Hoja de sprites</button>
+      <a id="descarga" class="oculto" download>descargar</a>
+    </section>
+    <section>
+      <h2>Validador</h2>
+      <pre id="informe">…</pre>
+    </section>
+  </aside>
+</main>
+<script src="/lib/efectos.js"></script>
+<script src="../runtime/personaje.js"></script>
+<script src="../validators/validar.js"></script>
+<script src="../adapters/circleandsnap.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

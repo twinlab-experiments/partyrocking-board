@@ -1,0 +1,19 @@
+:root { --fondo: #1f1a17; --panel: #2b2420; --texto: #f6ead6; --acento: #f2b33a; --borde: #4a3d34; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto); font: 14px/1.4 "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+main { display: grid; grid-template-columns: 1fr 340px; height: 100vh; }
+#escena { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+#panel { overflow-y: auto; background: var(--panel); border-left: 1px solid var(--borde); padding: 10px 14px 30px; }
+h1 { font-size: 18px; margin: 4px 0 8px; } h1 small { color: #b9a58f; font-weight: normal; font-size: 12px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--acento); margin: 14px 0 6px; }
+section label { display: block; margin: 5px 0; }
+select, button, .boton-fichero { font: inherit; color: var(--texto); background: #3a302a; border: 1px solid var(--borde); border-radius: 8px; padding: 6px 9px; min-height: 36px; }
+select { width: 100%; margin: 3px 0; }
+button { cursor: pointer; } button:hover, .boton-fichero:hover { border-color: var(--acento); }
+.fila { display: flex; gap: 6px; flex-wrap: wrap; margin: 5px 0; }
+.boton-fichero { display: inline-block; cursor: pointer; margin-top: 4px; } .boton-fichero input { display: none; }
+.nota { color: #cdbaa3; font-size: 12px; margin: 6px 0; }
+pre { white-space: pre-wrap; font-size: 11px; background: #1b1613; padding: 8px; border-radius: 8px; max-height: 320px; overflow-y: auto; }
+.oculto { display: none; }
+input[type=range] { width: 140px; vertical-align: middle; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 60vh 1fr; } #panel { border-left: 0; border-top: 1px solid var(--borde); } }

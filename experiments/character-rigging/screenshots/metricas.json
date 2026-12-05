@@ -1,0 +1,63 @@
+{
+ "entorno": "Chromium (Playwright 1.65.1), win32, ventana 1920×1080; NO es la Lenovo",
+ "cargaDemoMs": 112,
+ "hojaCelebrar": {
+  "n": 44,
+  "iguales": true,
+  "ancla": [
+   206.5,
+   483
+  ],
+  "w": 3304,
+  "h": 2970,
+  "kb": 827
+ },
+ "rendimiento": {
+  "cachorro-a×1": {
+   "personajes": 1,
+   "fps": 60,
+   "p95ms": 16.7,
+   "actualizarMs": 0.05,
+   "dibujarMs": 0.1,
+   "heapMB": 9.54,
+   "imagenesEnCache": 6
+  },
+  "cachorro-a×6": {
+   "personajes": 6,
+   "fps": 60,
+   "p95ms": 16.8,
+   "actualizarMs": 0.14,
+   "dibujarMs": 0.22,
+   "heapMB": 9.54,
+   "imagenesEnCache": 6
+  },
+  "cachorro-a×12": {
+   "personajes": 12,
+   "fps": 60,
+   "p95ms": 16.8,
+   "actualizarMs": 0.16,
+   "dibujarMs": 0.3,
+   "heapMB": 9.54,
+   "imagenesEnCache": 6
+  },
+  "cachorro-a-hoja×6": {
+   "personajes": 6,
+   "fps": 60,
+   "p95ms": 16.8,
+   "actualizarMs": 0.07,
+   "dibujarMs": 4.28,
+   "heapMB": 9.54,
+   "imagenesEnCache": 4
+  },
+  "zorro×6": {
+   "personajes": 6,
+   "fps": 60,
+   "p95ms": 16.7,
+   "actualizarMs": 0.06,
+   "dibujarMs": 0.07,
+   "heapMB": 9.54,
+   "imagenesEnCache": 2
+  }
+ },
+ "imagenesTrasLiberar": 0
+}
