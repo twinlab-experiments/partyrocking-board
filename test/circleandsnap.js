@@ -318,6 +318,137 @@ prueba("arte: cada figura se aplana en formas válidas dentro de su caja", () =>
   }
 });
 
+// ---------------------------------------------------------------- perfil ilustrado
+
+const IL = require(R + "ilustrado.js");
+const TARJETA = { x0: 835, y0: 100, x1: 1085, y1: 290 };     // (la tarjeta de la misión, render.tarjeta)
+
+prueba("perfiles: el clásico y el ilustrado no se mezclan (fondo, sitios, props y figuras van juntos)", () => {
+  for (const d0 of E.DESTINOS) {
+    const cl = E.destino(d0.id), il = E.destino(d0.id, "ilustrado");
+    assert.strictEqual(cl.perfil, "clasico"); assert.strictEqual(il.perfil, "ilustrado");
+    assert.strictEqual(cl.sitios, d0.sitios); assert.strictEqual(cl.props, d0.props); assert.strictEqual(cl.figuras, null);
+    assert.ok(cl.fondoCodigo, "el fondo clásico se pinta por código (fondos/<id>.webp es el ilustrado)");
+    assert.strictEqual(il.sitios, E.PERFILES[d0.id].sitios); assert.strictEqual(il.props, E.PERFILES[d0.id].props);
+    for (const pr of il.props) assert.ok(!d0.props.includes(pr), `${d0.id}: el prop ${pr.id} del clásico está en el ilustrado`);
+    // las figuras del ilustrado son las ilustradas, con la silueta de su dibujo
+    for (const [palabra, f] of Object.entries(il.figuras)) {
+      assert.strictEqual(f.fig, "ilustrado/objetos/" + palabra);
+      const m = IL.dato(f.fig);
+      assert.ok(m, `${palabra}: sin datos en ilustrado.js`);
+      assert.ok(Math.abs(f.forma.rx - (m.visible[0] / 2) * 0.92) < 0.01 && Math.abs(f.forma.ry - (m.visible[1] / 2) * 0.92) < 0.01, `${palabra}: la silueta no es la de su dibujo`);
+    }
+    // y la partida usa las de su perfil
+    const pc = new Partida(C, cl, { semilla: 3 }), pi = new Partida(C, il, { semilla: 3 });
+    for (const o of pc.objetos) assert.strictEqual(o.def, E.OBJETOS[o.palabra]);
+    for (const o of pi.objetos) { assert.strictEqual(o.def, il.figuras[o.palabra]); assert.ok(il.sitios.some((s) => s.x === o.x0 && s.y === o.y0)); }
+  }
+});
+
+prueba("perfiles: el ilustrado solo si están todos sus sprites; si falta uno (o ninguno), el clásico entero", () => {
+  for (const d of E.DESTINOS) {
+    const req = E.requeridos(d.id);
+    assert.ok(req.includes(d.fondo), d.id + ": el fondo es requisito");
+    for (const p of [...d.objetivos, ...d.distractores]) assert.ok(req.includes("ilustrado/objetos/" + p), `${d.id}: falta ${p} en los requisitos`);
+    for (const pr of E.PERFILES[d.id].props) if (pr.fig) assert.ok(req.includes(pr.fig));
+    assert.strictEqual(E.perfilPosible(d.id, () => true), "ilustrado");
+    assert.strictEqual(E.perfilPosible(d.id, null), "clasico");
+    for (const quitado of req) assert.strictEqual(E.perfilPosible(d.id, (f) => f !== quitado), "clasico", `${d.id}: sin ${quitado} no debe ser ilustrado`);
+  }
+});
+
+prueba("perfil ilustrado: el arte está activo (manifest, datos y sprites de la receta, sin sobrescribir)", () => {
+  const manifest = require(path.join(__dirname, "..", "games", "circleandsnap", "assets", "manifest.json")).map((r) => r.replace(/\.webp$/, ".png"));
+  for (const d of E.DESTINOS) for (const id of E.requeridos(d.id)) {
+    assert.ok(manifest.includes(id + ".png"), `${id} no está en el manifest`);
+    assert.ok(IL.dato(id), `${id} no tiene datos en ilustrado.js`);
+  }
+  for (const id of ["pantallas/portada", "pantallas/mapa", "ilustrado/ui/album-pagina", "ilustrado/ui/album-tapa", "ilustrado/guias/zorro-reposo", "ilustrado/guias/liebre-reposo", "ilustrado/fx/enfoque"]) {
+    assert.ok(manifest.includes(id + ".png") && IL.dato(id), id + " no está activo");
+  }
+  // (validar.js comprueba además que cada fichero es el que produjo la importación)
+});
+
+prueba("perfil ilustrado: sin solapes, fuera de los guías, los botones y la tarjeta, en pantalla (25 semillas)", () => {
+  for (const d0 of E.DESTINOS) for (let s = 1; s <= 25; s++) {
+    const d = E.destino(d0.id, "ilustrado"), p = new Partida(C, d, { semilla: s });
+    assert.deepStrictEqual(p.objetos.filter((o) => o.objetivo).map((o) => o.palabra).sort(), d.objetivos.slice().sort(), d.id + " semilla " + s);
+    assert.strictEqual(p.objetos.length, d.objetivos.length + d.distractores.length, `${d.id}: no caben los distractores`);
+    for (const a of p.objetos) {
+      const fa = p.forma(a), Z = C.zonaGuias, B = C.zonaBotones;
+      // (la mariposa vuela: su recorrido entero)
+      const m = a.def.mov && a.def.anim === "volar" ? a.def.mov : { rx: 0, ry: 0 };
+      const x0 = fa.x - fa.rx - m.rx, x1 = fa.x + fa.rx + m.rx, y0 = fa.y - fa.ry - m.ry, y1 = fa.y + fa.ry + m.ry;
+      assert.ok(x0 >= 0 && x1 <= 1920 && y0 >= 0 && y1 <= 1080, `${d.id}: ${a.palabra} se sale de la pantalla`);
+      assert.ok(!(x1 > Z.x0 && x0 < Z.x1 && y1 > Z.y0), `${d.id}: ${a.palabra} tapa a los guías`);
+      assert.ok(!(x1 > B.x0 && y1 > B.y0), `${d.id}: ${a.palabra} queda debajo de los botones`);
+      assert.ok(!(x1 > TARJETA.x0 && x0 < TARJETA.x1 && y0 < TARJETA.y1 && y1 > TARJETA.y0), `${d.id}: ${a.palabra} queda debajo de la tarjeta`);
+      for (const b of p.objetos) {
+        if (a === b) continue;
+        const fb = p.forma(b);
+        const solape = Math.max(0, Math.min(fa.x + fa.rx, fb.x + fb.rx) - Math.max(fa.x - fa.rx, fb.x - fb.rx)) * Math.max(0, Math.min(fa.y + fa.ry, fb.y + fb.ry) - Math.max(fa.y - fa.ry, fb.y - fb.ry));
+        assert.ok(solape < 0.12 * Math.min(fa.rx * fa.ry, fb.rx * fb.ry) * 4, `${d.id} semilla ${s}: ${a.palabra} y ${b.palabra} se solapan`);
+      }
+    }
+  }
+});
+
+prueba("perfil ilustrado: cada objetivo se puede fotografiar con un círculo imperfecto (las tolerancias no cambian)", () => {
+  assert.strictEqual(C.trazo.cubre, 0.55); assert.strictEqual(C.trazo.precisionMin, 0.06); assert.strictEqual(C.trazo.dominio, 1.8);
+  for (const d0 of E.DESTINOS) for (const s of [1, 2, 3, 7]) {
+    const p = new Partida(C, E.destino(d0.id, "ilustrado"), { semilla: s });
+    let aciertos = 0;
+    p.on("acierto", () => aciertos++);
+    p.empezar();
+    for (let i = 0; i < 6; i++) {
+      const f = p.forma(p.objetivo);
+      // un círculo tembloroso y algo ovalado, un poco más grande que la silueta
+      p.empezarTrazo(1, { x: f.x + f.rx * 1.25, y: f.y });
+      for (const q of circulo(f.x, f.y, f.rx * 1.25, { ry: f.ry * 1.25, ruido: 10, semilla: s + i })) p.moverTrazo(1, q);
+      const r = p.terminarTrazo(1);
+      assert.strictEqual(r.tipo, "objeto", `${d0.id} semilla ${s}: ${p.palabra} no se reconoce (${r.tipo})`);
+      p.confirmarCaptura();
+    }
+    assert.strictEqual(aciertos, 6); assert.strictEqual(p.estado, "completada");
+  }
+});
+
+prueba("perfil ilustrado: los props se tocan sobre algo que se ve y en pantalla (sin zonas invisibles)", () => {
+  const DIBUJADOS = ["placa", "olla", "colgante", "ventana", "aspas", "brillo", "pintado", "nubes", "matas", "hojas", "ondas"];
+  for (const d0 of E.DESTINOS) {
+    const d = E.destino(d0.id, "ilustrado"), p = new Partida(C, d, { semilla: 1 });
+    p.objetos = [];
+    for (const pr of d.props) {
+      assert.ok(DIBUJADOS.includes(pr.tipo), `${d.id}: el prop ${pr.id} (${pr.tipo}) no se dibuja en el ilustrado`);
+      if (!pr.zona && !pr.r) continue;                    // (nubes y matas: solo se ven)
+      const [cx, cy] = pr.zona ? [(pr.zona[0] + pr.zona[2]) / 2, (pr.zona[1] + pr.zona[3]) / 2] : [pr.x, pr.y];
+      assert.ok(cx > 0 && cx < 1920 && cy > 0 && cy < 1080);
+      assert.strictEqual(p.tocar({ x: cx, y: cy }), pr, `${d.id}: tocar ${pr.id} no lo encuentra`);
+    }
+  }
+  // la nevera ilustrada está a la izquierda: a la derecha (donde estaba la clásica) no hay nada
+  const k = new Partida(C, E.destino("kitchen", "ilustrado"), { semilla: 1 });
+  k.objetos = [];
+  assert.strictEqual(k.tocar({ x: 1700, y: 700 }), null);
+});
+
+prueba("fábrica: la receta del arte ilustrado (másteres del inventario, salidas únicas, respaldo por código)", () => {
+  const F = path.join(__dirname, "..", "tools", "fabrica-sprites", "juegos", "circleandsnap");
+  const receta = require(path.join(F, "receta.json"));
+  const inv = require(path.join(__dirname, "..", "ejemplos", "circleandsnap", "produccion", "inventario.json"));
+  const ids = receta.salidas.map((s) => s.id);
+  assert.strictEqual(new Set(ids).size, ids.length);
+  assert.deepStrictEqual(Object.keys(IL.SPRITES).sort(), ids.slice().sort(), "ilustrado.js no es el de la receta");
+  for (const [m, h] of Object.entries(receta.masters)) assert.strictEqual(inv.archivos.find((a) => a.archivo === "originales/" + m).sha256, h, m);
+  for (const s of receta.salidas) if (s.reemplaza) assert.ok(ARTE.figura(s.id), `${s.id}: sin dibujo por código`);
+  // el catálogo dice de dónde sale cada sprite ilustrado sin inventar licencias
+  const cat = require(path.join(F, "catalogo.json"));
+  for (const id of ids) {
+    const e = cat.find((c) => c.id === id);
+    assert.ok(e && e.fuente === "ilustrado" && e.licencia === receta.licencia && e.procedencia === receta.procedencia && e.sha256_master, id);
+  }
+});
+
 prueba("sprites: manifest, transparencia, tamaños y licencias (tools/fabrica-sprites)", () => {
   const { validar } = require(path.join(__dirname, "..", "tools", "fabrica-sprites", "validar-assets.js"));
   const mal = validar("circleandsnap");
