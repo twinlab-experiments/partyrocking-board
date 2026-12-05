@@ -1,5 +1,7 @@
 # 📷 Circle & Snap — My Little Photo Album
 
+> **Arte nuevo en preparación:** el [paquete de producción](../../ejemplos/circleandsnap/produccion/README.md) contiene los másteres de cocina, interfaz, granja y safari. El juego sigue usando los recursos actuales hasta completar el recorte, la importación y la prueba en pantalla. El [handoff](../../ejemplos/circleandsnap/produccion/PROMPT_CLAUDE_CODE.md) explica cómo integrar el paquete sin romper el respaldo.
+
 Juego educativo de inglés para una niña de cinco años (4–8 años). Dos guías llevan a la niña por la cocina, la granja y el safari, y le piden cosas en inglés. Ella las busca y las rodea con el dedo para hacerles una foto. Las fotos van a su álbum.
 
 No hay temporizador, ni vidas, ni penalizaciones: los fallos solo traen ayuda. No hace falta saber leer. Se juega con el dedo o el ratón, sin piezas físicas. El diseño completo está en [`ejemplos/circleandsnap/DISENO.md`](../../ejemplos/circleandsnap/DISENO.md).
