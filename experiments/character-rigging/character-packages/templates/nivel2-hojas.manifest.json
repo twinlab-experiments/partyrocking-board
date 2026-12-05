@@ -1,0 +1,45 @@
+{
+ "formato": 1,
+ "id": "bingo",
+ "nombre": "<nombre>",
+ "alto": 310,
+ "apoyo": [
+  0.5,
+  1
+ ],
+ "poses": {
+  "reposo": "poses/reposo.png"
+ },
+ "hojas": {
+  "andar": {
+   "imagen": "hojas/andar.webp",
+   "fps": 24,
+   "bucle": true,
+   "fotogramas": [
+    [
+     0,
+     0,
+     400,
+     480
+    ],
+    [
+     400,
+     0,
+     400,
+     480
+    ]
+   ],
+   "ancla": [
+    200,
+    468
+   ],
+   "alto": 310
+  }
+ },
+ "derechos": {
+  "tipo": "autorizado",
+  "titular": "<titular de los derechos>",
+  "fuente": "<de dónde sale y versión>",
+  "alcance": "<uso autorizado: p. ej. solo uso familiar privado, sin publicar ni desplegar>"
+ }
+}

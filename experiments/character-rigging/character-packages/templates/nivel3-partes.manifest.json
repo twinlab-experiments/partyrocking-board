@@ -1,0 +1,306 @@
+{
+ "formato": 1,
+ "id": "bluey",
+ "nombre": "<nombre>",
+ "alto": 380,
+ "apoyo": [
+  0.5,
+  1
+ ],
+ "partes": {
+  "torso": {
+   "imagen": "partes/torso.png",
+   "caja": [
+    -70,
+    -150,
+    70,
+    10
+   ]
+  },
+  "cabeza": {
+   "imagen": "partes/cabeza.png",
+   "caja": [
+    -95,
+    -190,
+    95,
+    0
+   ]
+  },
+  "brazo": {
+   "imagen": "partes/brazo.png",
+   "caja": [
+    -22,
+    -16,
+    22,
+    92
+   ]
+  },
+  "pierna": {
+   "imagen": "partes/pierna.png",
+   "caja": [
+    -18,
+    -6,
+    18,
+    56
+   ]
+  },
+  "cola": {
+   "imagen": "partes/cola.png",
+   "caja": [
+    -50,
+    -80,
+    14,
+    14
+   ]
+  },
+  "oreja": {
+   "imagen": "partes/oreja.png",
+   "caja": [
+    -20,
+    -100,
+    30,
+    10
+   ]
+  }
+ },
+ "rig": {
+  "plantilla": "bipedo",
+  "alto": 380,
+  "huesos": [
+   {
+    "id": "raiz"
+   },
+   {
+    "id": "torso",
+    "padre": "raiz",
+    "x": 0,
+    "y": -56,
+    "parte": "torso",
+    "z": 3,
+    "limites": [
+     -15,
+     15
+    ]
+   },
+   {
+    "id": "cola",
+    "padre": "torso",
+    "x": -36,
+    "y": -20,
+    "parte": "cola",
+    "z": 0,
+    "limites": [
+     -45,
+     45
+    ],
+    "muelle": {
+     "rigidez": 70,
+     "amortiguacion": 7
+    }
+   },
+   {
+    "id": "piernaI",
+    "padre": "torso",
+    "x": -28,
+    "y": 0,
+    "parte": "pierna",
+    "z": 1,
+    "limites": [
+     -40,
+     40
+    ]
+   },
+   {
+    "id": "piernaD",
+    "padre": "torso",
+    "x": 28,
+    "y": 0,
+    "parte": "pierna",
+    "espejo": true,
+    "z": 1,
+    "limites": [
+     -40,
+     40
+    ]
+   },
+   {
+    "id": "brazoI",
+    "padre": "torso",
+    "x": -52,
+    "y": -86,
+    "parte": "brazo",
+    "espejo": true,
+    "z": 2,
+    "limites": [
+     -30,
+     178
+    ]
+   },
+   {
+    "id": "cabeza",
+    "padre": "torso",
+    "x": 0,
+    "y": -98,
+    "parte": "cabeza",
+    "z": 7,
+    "limites": [
+     -20,
+     20
+    ]
+   },
+   {
+    "id": "orejaD",
+    "padre": "cabeza",
+    "x": 60,
+    "y": -170,
+    "parte": "oreja",
+    "z": 8,
+    "muelle": {
+     "rigidez": 140,
+     "amortiguacion": 11
+    }
+   },
+   {
+    "id": "orejaI",
+    "padre": "cabeza",
+    "x": -60,
+    "y": -170,
+    "parte": "oreja",
+    "espejo": true,
+    "z": 8,
+    "muelle": {
+     "rigidez": 140,
+     "amortiguacion": 11,
+     "signo": -1
+    }
+   },
+   {
+    "id": "brazoD",
+    "padre": "torso",
+    "x": 52,
+    "y": -86,
+    "parte": "brazo",
+    "z": 6,
+    "limites": [
+     -178,
+     30
+    ]
+   }
+  ]
+ },
+ "cara": {
+  "tipo": "capas",
+  "hueso": "cabeza",
+  "capas": {
+   "ojos": {
+    "abiertos": {
+     "imagen": "cara/ojos-abiertos.png",
+     "caja": [
+      -60,
+      -130,
+      60,
+      -80
+     ]
+    },
+    "felices": {
+     "imagen": "cara/ojos-felices.png",
+     "caja": [
+      -60,
+      -130,
+      60,
+      -80
+     ]
+    },
+    "cerrados": {
+     "imagen": "cara/ojos-cerrados.png",
+     "caja": [
+      -60,
+      -130,
+      60,
+      -80
+     ]
+    }
+   },
+   "pupilas": {
+    "neutra": {
+     "imagen": "cara/pupilas.png",
+     "caja": [
+      -50,
+      -120,
+      50,
+      -90
+     ]
+    }
+   },
+   "cejas": {
+    "neutra": {
+     "imagen": "cara/cejas.png",
+     "caja": [
+      -60,
+      -150,
+      60,
+      -132
+     ]
+    },
+    "pensativa": {
+     "imagen": "cara/cejas-pensativa.png",
+     "caja": [
+      -60,
+      -150,
+      60,
+      -132
+     ]
+    }
+   },
+   "boca": {
+    "neutra": {
+     "imagen": "cara/boca-neutra.png",
+     "caja": [
+      -30,
+      -60,
+      30,
+      -30
+     ]
+    },
+    "sonrisa": {
+     "imagen": "cara/boca-sonrisa.png",
+     "caja": [
+      -30,
+      -60,
+      30,
+      -30
+     ]
+    },
+    "abierta": {
+     "imagen": "cara/boca-abierta.png",
+     "caja": [
+      -30,
+      -60,
+      30,
+      -20
+     ]
+    },
+    "o": {
+     "imagen": "cara/boca-o.png",
+     "caja": [
+      -20,
+      -60,
+      20,
+      -25
+     ]
+    }
+   }
+  }
+ },
+ "caracter": {
+  "energia": 1.2,
+  "tempo": 1.1,
+  "rebote": 1.3
+ },
+ "derechos": {
+  "tipo": "autorizado",
+  "titular": "<titular de los derechos>",
+  "fuente": "<de dónde sale y versión>",
+  "alcance": "<uso autorizado: p. ej. solo uso familiar privado, sin publicar ni desplegar>"
+ }
+}

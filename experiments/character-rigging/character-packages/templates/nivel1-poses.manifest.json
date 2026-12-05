@@ -1,0 +1,46 @@
+{
+ "formato": 1,
+ "id": "bluey",
+ "nombre": "<nombre>",
+ "alto": 380,
+ "apoyo": [
+  0.5,
+  0.97
+ ],
+ "poses": {
+  "reposo": "poses/reposo.png",
+  "hablar": "poses/hablar.png",
+  "señalar": "poses/senalar.png",
+  "saludar": "poses/saludar.png",
+  "sorpresa": "poses/sorpresa.png",
+  "alegria": "poses/alegria.png",
+  "celebrar": "poses/celebrar.png",
+  "pensar": "poses/pensar.png",
+  "animar": "poses/animar.png",
+  "parpadeo": "poses/parpadeo.png"
+ },
+ "altos": {
+  "celebrar": 400
+ },
+ "apoyos": {
+  "celebrar": [
+   0.5,
+   0.98
+  ]
+ },
+ "expresiones": {
+  "alegre": "alegria",
+  "sorprendida": "sorpresa"
+ },
+ "voltear": false,
+ "caracter": {
+  "energia": 1.2,
+  "tempo": 1.1
+ },
+ "derechos": {
+  "tipo": "autorizado",
+  "titular": "<titular de los derechos>",
+  "fuente": "<de dónde sale y versión>",
+  "alcance": "<uso autorizado: p. ej. solo uso familiar privado, sin publicar ni desplegar>"
+ }
+}

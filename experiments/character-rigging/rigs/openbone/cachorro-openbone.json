@@ -1,0 +1,622 @@
+{
+ "format": "openbone",
+ "version": 1,
+ "name": "cachorro-prueba",
+ "width": 400,
+ "height": 460,
+ "originX": 200,
+ "originY": 430,
+ "background": null,
+ "fps": 30,
+ "skeleton": {
+  "bones": [
+   {
+    "id": "bone_cldd702",
+    "name": "root",
+    "parent": null,
+    "length": 0,
+    "x": 0,
+    "y": 0,
+    "rotation": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   },
+   {
+    "id": "bone_sspvo08",
+    "name": "torso",
+    "parent": "bone_cldd702",
+    "length": 50,
+    "x": 0,
+    "y": 0,
+    "rotation": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   },
+   {
+    "id": "bone_uc0xj09",
+    "name": "cola",
+    "parent": "bone_sspvo08",
+    "length": 50,
+    "x": -36,
+    "y": 70,
+    "rotation": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   },
+   {
+    "id": "bone_sa88b0a",
+    "name": "brazoI",
+    "parent": "bone_sspvo08",
+    "length": 80,
+    "x": -52,
+    "y": 138,
+    "rotation": -90,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   },
+   {
+    "id": "bone_gzdid0b",
+    "name": "cabeza",
+    "parent": "bone_sspvo08",
+    "length": 50,
+    "x": 0,
+    "y": 150,
+    "rotation": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   },
+   {
+    "id": "bone_bbunh0c",
+    "name": "orejaD",
+    "parent": "bone_gzdid0b",
+    "length": 50,
+    "x": 66,
+    "y": 142,
+    "rotation": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   },
+   {
+    "id": "bone_b4al10d",
+    "name": "orejaI",
+    "parent": "bone_gzdid0b",
+    "length": 50,
+    "x": -66,
+    "y": 142,
+    "rotation": 0,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   },
+   {
+    "id": "bone_5vzhj0e",
+    "name": "brazoD",
+    "parent": "bone_sspvo08",
+    "length": 80,
+    "x": 52,
+    "y": 138,
+    "rotation": -90,
+    "scaleX": 1,
+    "scaleY": 1,
+    "shearX": 0,
+    "shearY": 0,
+    "inherit": "normal"
+   }
+  ],
+  "slots": [
+   {
+    "id": "slot_yi85f0f",
+    "name": "cola",
+    "bone": "bone_uc0xj09",
+    "color": "#ffffff",
+    "attachment": "cola",
+    "blend": "normal"
+   },
+   {
+    "id": "slot_l61840g",
+    "name": "brazoI",
+    "bone": "bone_sa88b0a",
+    "color": "#ffffff",
+    "attachment": "brazo",
+    "blend": "normal"
+   },
+   {
+    "id": "slot_nmq1b0h",
+    "name": "cuerpo",
+    "bone": "bone_sspvo08",
+    "color": "#ffffff",
+    "attachment": "cuerpo",
+    "blend": "normal"
+   },
+   {
+    "id": "slot_uaexy0i",
+    "name": "cabeza",
+    "bone": "bone_gzdid0b",
+    "color": "#ffffff",
+    "attachment": "cabeza",
+    "blend": "normal"
+   },
+   {
+    "id": "slot_i5ctp0j",
+    "name": "orejaD",
+    "bone": "bone_bbunh0c",
+    "color": "#ffffff",
+    "attachment": "oreja",
+    "blend": "normal"
+   },
+   {
+    "id": "slot_645op0k",
+    "name": "orejaI",
+    "bone": "bone_b4al10d",
+    "color": "#ffffff",
+    "attachment": "oreja",
+    "blend": "normal"
+   },
+   {
+    "id": "slot_3e5810l",
+    "name": "brazoD",
+    "bone": "bone_5vzhj0e",
+    "color": "#ffffff",
+    "attachment": "brazo",
+    "blend": "normal"
+   }
+  ],
+  "skins": [
+   {
+    "id": "skin_default",
+    "name": "default",
+    "attachments": {
+     "slot_yi85f0f": {
+      "cola": {
+       "type": "region",
+       "name": "cola",
+       "image": "img_k09lh07",
+       "x": -18,
+       "y": 31.5,
+       "rotation": 0,
+       "scaleX": 1,
+       "scaleY": 1,
+       "width": 64,
+       "height": 91,
+       "color": "#ffffff"
+      }
+     },
+     "slot_l61840g": {
+      "brazo": {
+       "type": "region",
+       "name": "brazo",
+       "image": "img_njumw06",
+       "x": 38,
+       "y": -2.326828918379971e-15,
+       "rotation": 90,
+       "scaleX": -1,
+       "scaleY": 1,
+       "width": 44,
+       "height": 108,
+       "color": "#ffffff"
+      }
+     },
+     "slot_nmq1b0h": {
+      "cuerpo": {
+       "type": "region",
+       "name": "cuerpo",
+       "image": "img_durwq03",
+       "x": 0,
+       "y": 79,
+       "rotation": 0,
+       "scaleX": 1,
+       "scaleY": 1,
+       "width": 134,
+       "height": 186,
+       "color": "#ffffff"
+      }
+     },
+     "slot_uaexy0i": {
+      "cabeza": {
+       "type": "region",
+       "name": "cabeza",
+       "image": "img_4x7cl04",
+       "x": 0,
+       "y": 94,
+       "rotation": 0,
+       "scaleX": 1,
+       "scaleY": 1,
+       "width": 180,
+       "height": 182,
+       "color": "#ffffff"
+      }
+     },
+     "slot_i5ctp0j": {
+      "oreja": {
+       "type": "region",
+       "name": "oreja",
+       "image": "img_q9kbr05",
+       "x": 11.5,
+       "y": -43,
+       "rotation": 0,
+       "scaleX": 1,
+       "scaleY": 1,
+       "width": 65,
+       "height": 126,
+       "color": "#ffffff"
+      }
+     },
+     "slot_645op0k": {
+      "oreja": {
+       "type": "region",
+       "name": "oreja",
+       "image": "img_q9kbr05",
+       "x": -11.5,
+       "y": -43,
+       "rotation": 0,
+       "scaleX": -1,
+       "scaleY": 1,
+       "width": 65,
+       "height": 126,
+       "color": "#ffffff"
+      }
+     },
+     "slot_3e5810l": {
+      "brazo": {
+       "type": "region",
+       "name": "brazo",
+       "image": "img_njumw06",
+       "x": 38,
+       "y": -2.326828918379971e-15,
+       "rotation": 90,
+       "scaleX": 1,
+       "scaleY": 1,
+       "width": 44,
+       "height": 108,
+       "color": "#ffffff"
+      }
+     }
+    }
+   }
+  ],
+  "ik": [],
+  "transform": [],
+  "path": [],
+  "physics": [
+   {
+    "id": "phys_j7s7m0n",
+    "name": "orejaD-physics",
+    "bone": "bone_bbunh0c",
+    "x": 0,
+    "y": 0,
+    "rotate": 1,
+    "scaleX": 0,
+    "inertia": 0.5,
+    "strength": 80,
+    "damping": 0.6,
+    "mass": 1,
+    "gravity": 0,
+    "wind": 0,
+    "mix": 1,
+    "fps": 60
+   },
+   {
+    "id": "phys_kr0hz0o",
+    "name": "orejaI-physics",
+    "bone": "bone_b4al10d",
+    "x": 0,
+    "y": 0,
+    "rotate": 1,
+    "scaleX": 0,
+    "inertia": 0.5,
+    "strength": 80,
+    "damping": 0.6,
+    "mass": 1,
+    "gravity": 0,
+    "wind": 0,
+    "mix": 1,
+    "fps": 60
+   }
+  ]
+ },
+ "events": [],
+ "animations": [
+  {
+   "id": "anim_ncvr30m",
+   "name": "celebrar",
+   "duration": 1.6,
+   "timelines": [
+    {
+     "target": "bone",
+     "id": "bone_5vzhj0e",
+     "property": "rotation",
+     "keys": [
+      {
+       "time": 0,
+       "value": -90,
+       "curve": "linear"
+      },
+      {
+       "time": 0.25,
+       "value": -110,
+       "curve": [
+        0.42,
+        0,
+        1,
+        1
+       ]
+      },
+      {
+       "time": 0.55,
+       "value": 60,
+       "curve": [
+        0.34,
+        1.56,
+        0.64,
+        1
+       ]
+      },
+      {
+       "time": 1,
+       "value": 40,
+       "curve": [
+        0.42,
+        0,
+        0.58,
+        1
+       ]
+      },
+      {
+       "time": 1.6,
+       "value": -90,
+       "curve": [
+        0.42,
+        0,
+        0.58,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "target": "bone",
+     "id": "bone_sa88b0a",
+     "property": "rotation",
+     "keys": [
+      {
+       "time": 0,
+       "value": -90,
+       "curve": "linear"
+      },
+      {
+       "time": 0.25,
+       "value": -70,
+       "curve": [
+        0.42,
+        0,
+        1,
+        1
+       ]
+      },
+      {
+       "time": 0.55,
+       "value": -240,
+       "curve": [
+        0.34,
+        1.56,
+        0.64,
+        1
+       ]
+      },
+      {
+       "time": 1,
+       "value": -220,
+       "curve": [
+        0.42,
+        0,
+        0.58,
+        1
+       ]
+      },
+      {
+       "time": 1.6,
+       "value": -90,
+       "curve": [
+        0.42,
+        0,
+        0.58,
+        1
+       ]
+      }
+     ]
+    },
+    {
+     "target": "bone",
+     "id": "bone_sspvo08",
+     "property": "y",
+     "keys": [
+      {
+       "time": 0,
+       "value": 0,
+       "curve": "linear"
+      },
+      {
+       "time": 0.25,
+       "value": -10,
+       "curve": [
+        0,
+        0,
+        0.58,
+        1
+       ]
+      },
+      {
+       "time": 0.6,
+       "value": 70,
+       "curve": [
+        0,
+        0,
+        0.58,
+        1
+       ]
+      },
+      {
+       "time": 0.95,
+       "value": 0,
+       "curve": [
+        0.42,
+        0,
+        1,
+        1
+       ]
+      },
+      {
+       "time": 1.1,
+       "value": -6,
+       "curve": "linear"
+      },
+      {
+       "time": 1.3,
+       "value": 0,
+       "curve": "linear"
+      }
+     ]
+    },
+    {
+     "target": "bone",
+     "id": "bone_sspvo08",
+     "property": "scaleY",
+     "keys": [
+      {
+       "time": 0,
+       "value": 1,
+       "curve": "linear"
+      },
+      {
+       "time": 0.25,
+       "value": 0.92,
+       "curve": "linear"
+      },
+      {
+       "time": 0.45,
+       "value": 1.06,
+       "curve": "linear"
+      },
+      {
+       "time": 0.95,
+       "value": 1,
+       "curve": "linear"
+      },
+      {
+       "time": 1.05,
+       "value": 0.93,
+       "curve": "linear"
+      },
+      {
+       "time": 1.3,
+       "value": 1,
+       "curve": "linear"
+      }
+     ]
+    },
+    {
+     "target": "bone",
+     "id": "bone_uc0xj09",
+     "property": "rotation",
+     "keys": [
+      {
+       "time": 0,
+       "value": 0,
+       "curve": "linear"
+      },
+      {
+       "time": 0.2,
+       "value": 25,
+       "curve": "linear"
+      },
+      {
+       "time": 0.4,
+       "value": -25,
+       "curve": "linear"
+      },
+      {
+       "time": 0.6,
+       "value": 25,
+       "curve": "linear"
+      },
+      {
+       "time": 0.8,
+       "value": -25,
+       "curve": "linear"
+      },
+      {
+       "time": 1,
+       "value": 25,
+       "curve": "linear"
+      },
+      {
+       "time": 1.6,
+       "value": 0,
+       "curve": "linear"
+      }
+     ]
+    }
+   ],
+   "events": []
+  }
+ ],
+ "stateMachines": [],
+ "scripts": [],
+ "images": [
+  {
+   "id": "img_durwq03",
+   "name": "cuerpo",
+   "src": "../../../../games/circleandsnap/assets/personajes/cachorro-a/cuerpo.webp",
+   "width": 268,
+   "height": 372
+  },
+  {
+   "id": "img_4x7cl04",
+   "name": "cabeza",
+   "src": "../../../../games/circleandsnap/assets/personajes/cachorro-a/cabeza.webp",
+   "width": 360,
+   "height": 364
+  },
+  {
+   "id": "img_q9kbr05",
+   "name": "oreja",
+   "src": "../../../../games/circleandsnap/assets/personajes/cachorro-a/oreja.webp",
+   "width": 130,
+   "height": 252
+  },
+  {
+   "id": "img_njumw06",
+   "name": "brazo",
+   "src": "../../../../games/circleandsnap/assets/personajes/cachorro-a/brazo.webp",
+   "width": 88,
+   "height": 216
+  },
+  {
+   "id": "img_k09lh07",
+   "name": "cola",
+   "src": "../../../../games/circleandsnap/assets/personajes/cachorro-a/cola.webp",
+   "width": 128,
+   "height": 182
+  }
+ ]
+}

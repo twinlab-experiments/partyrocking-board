@@ -1,0 +1,47 @@
+{
+ "formato": 1,
+ "id": "liebre",
+ "nombre": "Liebre (guía original)",
+ "alto": 289.9,
+ "apoyo": [
+  0.5,
+  0.983
+ ],
+ "altos": {
+  "reposo": 289.9,
+  "celebrar": 266,
+  "alegria": 266
+ },
+ "apoyos": {
+  "reposo": [
+   0.5,
+   0.983
+  ],
+  "celebrar": [
+   0.5,
+   0.9814
+  ],
+  "alegria": [
+   0.5,
+   0.9814
+  ]
+ },
+ "poses": {
+  "reposo": "../../../../../games/circleandsnap/assets/ilustrado/guias/liebre-reposo.webp",
+  "celebrar": "../../../../../games/circleandsnap/assets/ilustrado/guias/liebre-celebrar.webp",
+  "alegria": "../../../../../games/circleandsnap/assets/ilustrado/guias/liebre-celebrar.webp"
+ },
+ "expresiones": {
+  "alegre": "alegria",
+  "emocionada": "celebrar"
+ },
+ "caracter": {
+  "energia": 0.9,
+  "ternura": 1
+ },
+ "derechos": {
+  "tipo": "propio",
+  "titular": "PartyRocking Board",
+  "alcance": "guía original ilustrada (ejemplos/circleandsnap/produccion)"
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "bluey": {
+  "alto": 380,
+  "apoyo": [
+   0.5,
+   0.97
+  ],
+  "voltear": false,
+  "poses": {
+   "reposo": "bluey.png",
+   "hablar": "bluey-habla.png",
+   "señalar": "bluey-señala.png",
+   "celebrar": "bluey-celebra.png"
+  }
+ },
+ "bingo": {
+  "alto": 310,
+  "poses": {
+   "reposo": "bingo.png"
+  }
+ }
+}

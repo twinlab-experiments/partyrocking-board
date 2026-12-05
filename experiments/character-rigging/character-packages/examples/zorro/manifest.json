@@ -1,0 +1,48 @@
+{
+ "formato": 1,
+ "id": "zorro",
+ "nombre": "Zorro (guía original)",
+ "alto": 342,
+ "apoyo": [
+  0.5,
+  0.9825
+ ],
+ "altos": {
+  "reposo": 342,
+  "celebrar": 319,
+  "alegria": 319
+ },
+ "apoyos": {
+  "reposo": [
+   0.5,
+   0.9825
+  ],
+  "celebrar": [
+   0.5,
+   0.9812
+  ],
+  "alegria": [
+   0.5,
+   0.9812
+  ]
+ },
+ "poses": {
+  "reposo": "../../../../../games/circleandsnap/assets/ilustrado/guias/zorro-reposo.webp",
+  "celebrar": "../../../../../games/circleandsnap/assets/ilustrado/guias/zorro-celebrar.webp",
+  "alegria": "../../../../../games/circleandsnap/assets/ilustrado/guias/zorro-celebrar.webp"
+ },
+ "expresiones": {
+  "alegre": "alegria",
+  "emocionada": "celebrar"
+ },
+ "caracter": {
+  "energia": 1.2,
+  "tempo": 1.1,
+  "rebote": 1.2
+ },
+ "derechos": {
+  "tipo": "propio",
+  "titular": "PartyRocking Board",
+  "alcance": "guía original ilustrada (ejemplos/circleandsnap/produccion)"
+ }
+}
