@@ -1,5 +1,5 @@
 # Pinta las piezas de los personajes de prueba con el motor 2d de la fábrica (el mismo dibujo que el
-# juego) y escribe los paquetes: partes/*.webp y manifest.json en character-packages/examples/<id>/.
+# juego) y escribe los paquetes: partes/*.webp y manifest.json en games/circleandsnap/personajes/<id>/.
 #   node experiments/character-rigging/assets/test-characters/generar.js
 #   python experiments/character-rigging/assets/test-characters/pintar.py
 import json
@@ -24,7 +24,7 @@ for fig in figuras:
     a_webp(destino)
     print("  ✓", os.path.relpath(destino, EXP)[:-4] + ".webp", im.size)
 for pid, m in manifests.items():
-    ruta = os.path.join(EXP, "character-packages", "examples", pid, "manifest.json")
+    ruta = os.path.join(EXP, "..", "..", "games", "circleandsnap", "personajes", pid, "manifest.json")
     with open(ruta, "w", encoding="utf-8", newline="\n") as f:
         json.dump(m, f, ensure_ascii=False, indent=1)
         f.write("\n")

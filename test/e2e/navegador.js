@@ -38,7 +38,7 @@ async function pagina(navegador, op = {}) {
 function marco(titulo) {
   const lista = [];
   return {
-    prueba: (nombre, fn) => lista.push({ nombre, fn }),
+    prueba: (nombre, fn) => { if (!process.env.SOLO || nombre.includes(process.env.SOLO)) lista.push({ nombre, fn }); },
     async correr(contexto) {
       console.log(titulo + ":");
       let mal = 0;

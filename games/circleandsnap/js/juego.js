@@ -5,7 +5,7 @@
 //
 // En la dirección: ?destino=kitchen|farm|safari (empieza ahí) · ?nivel=1|2 · ?semilla=N ·
 // ?sprites=0 (dibujo por código) · ?efectos=poco|nada · ?privados=0 (sin el paquete autorizado) ·
-// ?voces=sistema (sin los audios locales).
+// ?voces=sistema (sin los audios locales) · ?motor=0 (los guías de siempre, sin el motor de personajes).
 (function (raiz) {
   "use strict";
   const q = new URLSearchParams(location.search);
@@ -23,8 +23,14 @@
   if (q.get("nivel")) ajustes.nivel = Number(q.get("nivel")) === 2 ? 2 : 1;
   ajustes.nivel = ajustes.nivel || 1;
 
+  // Los guías: hasta que se cargan sus paquetes, los de siempre (personajes.js); luego, si hay
+  // paquete, los animados por el motor (guias.js, MesaPersonaje).
   const guias = {};
   for (const [hueco, g] of Object.entries(C.guias)) guias[hueco] = new CSPersonajes.Guia(hueco, g);
+  const GA = raiz.MesaGuiaAnimada;
+  const conMotor = !!(GA && raiz.MesaPersonaje) && q.get("motor") !== "0" && q.get("sprites") !== "0";
+  const sinPrivados = q.get("privados") === "0";
+  const aplicar = (evento, datos) => (GA ? GA.aplicarEvento(guias, evento, datos) : false);
 
   const S = {
     pantalla: "portada", t: 0, partida: null, foto: null, muertos: [], tarjeta: 0, bocadillo: null,
@@ -35,10 +41,22 @@
   // ---------------------------------------------------------------- carga
   // (hasta que están los sprites no se empieza ninguna escena: el perfil de cada destino, clásico o
   // ilustrado, se decide con lo que haya cargado y ya no cambia durante la partida)
-  const cargado = Promise.all([sprites.cargar(), album.cargar(), q.get("voces") === "sistema" ? null : sonido.cargarVoces(), CSPersonajes.cargarPrivados()]).then(([, , , privados]) => {
+  const cargado = Promise.all([sprites.cargar(), album.cargar(), q.get("voces") === "sistema" ? null : sonido.cargarVoces(), conMotor ? null : CSPersonajes.cargarPrivados()]).then(([, , , privados]) => {
     pintor.vaciar(); render.olvidarFondos();
     for (const [hueco, g] of Object.entries(guias)) g.ilustrada = CSPersonajes.ilustradaPara(hueco, pintor);
     if (privados) for (const [hueco, d] of Object.entries(privados)) guias[hueco].privado = d;
+    if (!conMotor) return;
+    // (las ilustradas solo si están sus sprites, como antes; si no, los cachorros articulados)
+    const ilustrado = Object.keys(C.guias).every((h) => CSPersonajes.ilustradaPara(h, pintor));
+    return GA.cargar(Object.keys(C.guias), { privados: !sinPrivados, ilustrado }).then((paquetes) => {
+      for (const [hueco, { personaje, origen }] of Object.entries(paquetes)) {
+        const g = new GA.GuiaAnimada(hueco, C.guias[hueco], personaje);
+        g.origen = origen;
+        g.on("evento", ({ nombre }) => alEventoGuia(g, nombre));
+        guias[hueco] = g;
+      }
+    }).catch((e) => console.warn("Circle & Snap: guías del motor no disponibles", e));
+  }).then(() => {
     ui.iconos(sprites);
     S.listo = true;
     ui.estado();
@@ -54,6 +72,31 @@
   sonido.alCallar = (quien) => { const g = guias[quien]; if (g) g.hablando = false; if (S.bocadillo && S.bocadillo.quien === quien) S.bocadillo.fin = true; };
   const decir = (id) => sonido.decir(id);
 
+  // Los eventos de las animaciones de los guías: sonidos y partículas a la vez que el cuerpo.
+  function alEventoGuia(g, nombre) {
+    if (S.pantalla === "album" || S.pantalla === "portada") return;
+    if (nombre === "salta") sonido.brinco();
+    else if (nombre === "paso") sonido.paso();
+    else if (nombre === "aterriza") {
+      sonido.aterriza();
+      const fiesta = g.animacion === "celebrar";
+      efectos.lanzar(fiesta ? "confeti" : "estrellitas", g.x, g.y - (fiesta ? 260 : 20) * g.escala, { n: fiesta ? 26 : 6, capa: "arriba" });
+    }
+  }
+  // Un rastro de estrellitas de la mano del guía al objetivo, para que se lea a qué señala (las
+  // guías ilustradas solo tienen poses enteras: se inclinan, pero no estiran el brazo).
+  function rastro(g, f) {
+    if (!g || !g.animado) return;
+    const c = g.cabeza(), x0 = c.x + 40, y0 = c.y + 60, N = 9;
+    for (let i = 1; i <= N; i++) setTimeout(() => {
+      if (S.pantalla !== "escena") return;
+      const u = i / N, x = x0 + (f.x - x0) * u, y = y0 + (f.y - y0) * u - Math.sin(u * Math.PI) * 140;
+      efectos.lanzar("estrellitas", x, y, { n: i === N ? 8 : 2, capa: "arriba" });
+    }, 250 + i * 55);
+  }
+  // Cuánto rato lleva sin rodear nada (para que los guías piensen, sin prisa ni regañar).
+  let quieto = 0;
+
   // ---------------------------------------------------------------- pantallas
   function irA(pantalla, accion) {
     if (S.trans) return;
@@ -67,6 +110,8 @@
     efectos.vaciar(); render.props = {};
     conectarPartida(S.partida);
     sonido.musicaDe(id);
+    quieto = 0;
+    aplicar("cambioEscena");                          // (entran andando a su sitio)
     sonido.precargar(["snap", "bien1", "bien2", "bien3", "bien4", "pagina", "pegatina", ...d.objetivos.flatMap((p) => ["find_" + p, "word_" + p, "sayit_" + p, "where_" + p]), ...d.distractores.map((p) => "thats_" + p)]);
     if (!ajustes.vistoComo) { decir("comoSeJuega"); ajustes.vistoComo = true; guardarAjustes(); }
     S.partida.empezar();
@@ -75,21 +120,25 @@
   function abrirAlbum(destino) {
     S.albumDestino = destino || S.albumDestino;
     sonido.musicaDe("album");
-    irA("album", () => { decir("album"); guias.bluey.poner("saludar", 1.5); });
+    irA("album", () => { decir("album"); aplicar("album"); });
   }
 
   // ---------------------------------------------------------------- las reglas → lo que se ve y se oye
   function conectarPartida(p) {
     p.on("mision", ({ palabra, n }) => {
-      S.tarjeta = 0;
-      guias.bluey.poner(n === 0 ? "saludar" : "reposo", 1.2);
+      S.tarjeta = 0; quieto = 0;
+      // la bienvenida la primera vez; luego bluey presenta el objetivo señalando su tarjeta
+      // (nunca al objeto: eso es la pista de bingo)
+      if (n === 0) aplicar("inicio");
+      else if (ajustes.nivel === 1) aplicar("mision", { objetivo: { x: 960, y: 200 } });
+      else guias.bluey.poner("reposo", 1.2);
       decir("find_" + palabra);
     });
 
     p.on("acierto", ({ objeto, resultado, palabra }) => {
       sonido.callarTodo();
       sonido.enfoque();
-      guias.bingo.poner("sorpresa", 0.8);
+      aplicar("acierto");
       const btn = document.getElementById("btn-album").getBoundingClientRect();
       const destino = render.aMundo(btn.left + btn.width / 2, btn.top + btn.height / 2, S.girada);
       S.foto = new CSFoto(C, { poligono: resultado.poligono, color: resultado.color, forma: p.forma(objeto), palabra, destino, efectos: efectos.nivel }, {
@@ -102,7 +151,7 @@
         },
         alRevelar: () => {
           sonido.revelar();
-          guias.bluey.poner("alegria", 1.4); guias.bingo.poner("alegria", 1.4);
+          aplicar("revelar");
           decir("word_" + palabra).then(() => decir("sayit_" + palabra)).then(() => new Promise((ok) => setTimeout(ok, 1300))).then(() => { if (S.foto) S.foto.listo = true; });
         },
         alVolar: () => { sonido.vuelo(); decir(V.BIEN[Math.floor(Math.random() * V.BIEN.length)]); },
@@ -120,21 +169,21 @@
     p.on("fallo", ({ tipo, objeto, palabra, resultado }) => {
       if (resultado && resultado.puntos) S.muertos.push({ puntos: resultado.puntos, color: resultado.color, vida: 1 });
       sonido.callarTodo();
+      quieto = 0;
+      aplicar("fallo");                               // bingo anima a seguir (nunca regaña)
       if (tipo === "otro" && objeto) {
         sonido.mal();
         sonido.voz(V.PALABRAS[objeto.palabra].sonido);
-        guias.bingo.poner("sorpresa", 1.2);
         decir("thats_" + objeto.palabra).then(() => decir("otra_" + palabra));
         return;
       }
-      guias.bingo.poner("hablar", 1);
       decir({ vacio: "vacio", abierto: "abierto", grande: "grande", ambiguo: "ambiguo", casi: "casi", garabato: "comoSeJuega" }[tipo] || "comoSeJuega");
     });
 
     p.on("pista", ({ nivel, objeto, palabra, pedida }) => {
       if (!objeto) return;
       const f = p.forma(objeto);
-      if (nivel >= 2) { S.tarjeta = Math.max(S.tarjeta, 0.01); guias.bingo.poner("señalar", 3, { x: f.x, y: f.y }); }
+      if (nivel >= 2) { S.tarjeta = Math.max(S.tarjeta, 0.01); aplicar("pista", { objetivo: { x: f.x, y: f.y } }); rastro(guias.bingo, f); }
       if (nivel >= 3) sonido.pista();
       if (sonido.hablando && !pedida) return;
       sonido.callarTodo();
@@ -159,7 +208,7 @@
     });
 
     p.on("completada", ({ destino }) => {
-      guias.bluey.poner("celebrar", 3.5); guias.bingo.poner("celebrar", 3.5);
+      aplicar("completada");                          // (el confeti de los guías sale al aterrizar)
       sonido.fiesta();
       for (let i = 0; i < 5; i++) setTimeout(() => efectos.lanzar("confeti", 300 + Math.random() * 1320, -20, { n: 40, capa: "arriba" }), i * 260);
       S.finEscena = decir("pagina").then(() => decir("pegatina")).then(() => abrirAlbum(destino));
@@ -293,7 +342,14 @@
       if (S.trans.dir > 0 && S.trans.u >= 1) { S.trans.u = 1; S.trans.dir = -1; S.trans.accion(); }
       else if (S.trans.dir < 0 && S.trans.u <= 0) S.trans = null;
     }
-    for (const g of Object.values(guias)) { g.boca = sonido.boca(g.hueco); g.actualizar(dt); }
+    // los guías miran el dedo que dibuja; si pasa mucho rato sin rodear nada, piensan un poco
+    const p0 = S.partida, dibujo = S.pantalla === "escena" && p0 ? [...p0.trazos.values()].find((tr) => tr.puntos.length) : null;
+    const punta = dibujo ? dibujo.puntos[dibujo.puntos.length - 1] : null;
+    if (S.pantalla === "escena" && p0 && p0.estado === "mision" && !S.trans) {
+      quieto = dibujo || sonido.hablando ? 0 : quieto + dt;
+      if (quieto > C.guiasBuscando) { quieto = -C.guiasBuscando; aplicar("busqueda"); }
+    }
+    for (const g of Object.values(guias)) { g.boca = sonido.boca(g.hueco); if (g.atender) g.atender(punta); g.actualizar(dt); }
     if (S.bocadillo) { S.bocadillo.t += dt; if (S.bocadillo.fin) S.bocadillo.salir = (S.bocadillo.salir || 0) + dt; if (S.bocadillo.salir > 0.5) S.bocadillo = null; }
     if (S.foto) S.foto.actualizar(dt);
     if (S.foto && S.foto.fase === "vuelo" && Math.random() < 0.5) { const p = S.foto.posicion(); efectos.lanzar("estrellitas", p.x, p.y, { n: 1, capa: "arriba" }); }
@@ -342,6 +398,8 @@
   if (E.destino(q.get("destino"))) cargado.then(() => { S.pantalla = "escena"; sonido.musicaDe(q.get("destino")); empezarEscena(q.get("destino")); ui.estado(); });
   ui.estado();
   requestAnimationFrame(bucle);
+  // (al salir del juego, las imágenes de los guías se sueltan)
+  addEventListener("pagehide", () => { for (const g of Object.values(guias)) if (g.liberar) g.liberar(); });
 
   // Para las pruebas en el navegador (test/e2e/circleandsnap.js).
   raiz.circleandsnap = {

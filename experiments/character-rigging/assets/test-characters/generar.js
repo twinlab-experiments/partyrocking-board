@@ -37,7 +37,8 @@ for (const [id, d] of Object.entries(PERSONAJES)) {
   const torso = cuerpo.slice(4).map((f) => mover(f, 0, -CADERA));                     // pivote: el centro de la cadera
   const partes = { torso, pierna };
   for (const p of ["cabeza", "oreja", "brazo", "cola"]) partes[p] = pl(p).formas;
-  const salida = `character-packages/examples/${id}`;
+  // (los paquetes viven en el juego, que los usa: games/circleandsnap/personajes/<id>/)
+  const salida = `../../games/circleandsnap/personajes/${id}`;
   const P = { partes: {} };
   for (const [p, formas] of Object.entries(partes)) {
     const c = caja(formas);

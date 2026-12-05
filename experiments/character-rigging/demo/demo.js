@@ -28,9 +28,11 @@
   const leerJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   async function cargarIndice() {
     const indice = (await leerJSON(BASE + "indice.json")) || ["cachorro-a", "cachorro-b", "zorro", "liebre"];
-    for (const id of indice) {
-      const m = await leerJSON(BASE + id + "/manifest.json");
-      if (m) S.paquetes[id] = { manifest: m, base: BASE + id + "/", origen: "ejemplo" };
+    // (cada entrada es una carpeta relativa a examples/; los guías de Circle & Snap están en el juego)
+    for (const ruta of indice) {
+      const id = ruta.split("/").pop();
+      const m = await leerJSON(BASE + ruta + "/manifest.json");
+      if (m) S.paquetes[id] = { manifest: m, base: BASE + ruta + "/", origen: "ejemplo" };
     }
     pintarListaPaquetes();
   }

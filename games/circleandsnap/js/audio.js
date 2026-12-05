@@ -276,6 +276,10 @@
       [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this._tono({ tipo: "triangle", f0: f, dur: 0.22, vol: 0.1, retraso: i * 0.11 }));
       for (let i = 0; i < 6; i++) this._ruido({ dur: 0.08, vol: 0.06, f0: 3000 + i * 300, q: 2, retraso: 0.8 + i * 0.07 });
     }
+    // Los de los guías, colgados de los eventos de sus animaciones (guias.js: salta, aterriza, paso).
+    brinco() { if (this._puede("brinco")) this._tono({ tipo: "triangle", f0: 420, f1: 880, dur: 0.12, vol: 0.05 }); }
+    aterriza() { if (this._puede("aterriza")) { this._ruido({ dur: 0.07, vol: 0.06, f0: 260, q: 1.2 }); this._tono({ f0: 140, f1: 90, dur: 0.08, vol: 0.06 }); } }
+    paso() { if (this._puede("paso")) this._ruido({ dur: 0.04, vol: 0.03, f0: 900 + Math.random() * 300, q: 1.5 }); }
     puerta() { if (this.activo) { this._tono({ tipo: "sawtooth", f0: 220, f1: 330, dur: 0.25, vol: 0.025 }); this._ruido({ dur: 0.08, vol: 0.08, f0: 400, retraso: 0.22 }); } }
     burbujas() { if (this.activo) for (let i = 0; i < 5; i++) this._tono({ f0: 300 + Math.random() * 500, f1: 900, dur: 0.06, vol: 0.05, retraso: i * 0.08 }); }
     tictac() { if (this.activo) for (let i = 0; i < 4; i++) this._tono({ tipo: "square", f0: i % 2 ? 1800 : 1500, dur: 0.02, vol: 0.04, retraso: i * 0.35 }); }

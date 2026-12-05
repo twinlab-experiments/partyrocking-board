@@ -8,14 +8,18 @@ const os = require("os");
 const path = require("path");
 const assert = require("assert");
 const EXP = path.join(__dirname, "..");
-const M = require(path.join(EXP, "runtime", "personaje.js"));
-const { validar } = require(path.join(EXP, "validators", "validar.js"));
+const RAIZ = path.join(EXP, "..", "..");
+const M = require(path.join(RAIZ, "public", "lib", "personaje.js"));
+const { validar } = require(path.join(RAIZ, "public", "lib", "validar-personaje.js"));
 const { validarRuta } = require(path.join(EXP, "validators", "cli.js"));
 const IMP = require(path.join(EXP, "importers", "importar.js"));
-const AD = require(path.join(EXP, "adapters", "circleandsnap.js"));
+const AD = require(path.join(RAIZ, "games", "circleandsnap", "js", "guias.js"));
 
 const EJ = path.join(EXP, "character-packages", "examples");
-const leer = (id) => JSON.parse(fs.readFileSync(path.join(EJ, id, "manifest.json"), "utf8"));
+// (los paquetes de los guías viven en el juego: games/circleandsnap/personajes/)
+const GUIAS = path.join(RAIZ, "games", "circleandsnap", "personajes");
+const dirDe = (id) => (fs.existsSync(path.join(EJ, id, "manifest.json")) ? path.join(EJ, id) : path.join(GUIAS, id));
+const leer = (id) => JSON.parse(fs.readFileSync(path.join(dirDe(id), "manifest.json"), "utf8"));
 const nuevo = (id, op) => new M.Personaje(M.normalizar(leer(id)), op);
 const pruebas = [];
 const prueba = (n, fn) => pruebas.push({ n, fn });
@@ -162,7 +166,7 @@ prueba("memoria: las imágenes se comparten entre personajes y se sueltan al lib
 
 prueba("contrato de Circle & Snap: importar personajes.json da el mismo alto, apoyo, poses y voltear", async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "personajes-"));
-  const png = fs.readFileSync(path.join(EJ, "cachorro-a", "partes", "cabeza.webp"));
+  const png = fs.readFileSync(path.join(dirDe("cachorro-a"), "partes", "cabeza.webp"));
   fs.writeFileSync(path.join(tmp, "a.webp"), png); fs.writeFileSync(path.join(tmp, "b.webp"), png);
   const def = { bluey: { alto: 380, apoyo: [0.5, 0.97], voltear: true, poses: { reposo: "a.webp", celebrar: "b.webp" } }, bingo: { alto: 310, poses: { reposo: "b.webp" } } };
   fs.writeFileSync(path.join(tmp, "personajes.json"), JSON.stringify(def));
@@ -190,7 +194,7 @@ prueba("adaptador: GuiaAnimada tiene la forma de la Guia de Circle & Snap y vuel
   for (const ev of Object.keys(AD.EVENTOS)) assert.ok(AD.aplicarEvento(guias, ev, { objetivo: { x: 900, y: 500 } }), ev);
   AD.aplicarEvento(guias, "fallo");
   assert.strictEqual(guias.bingo.animacion, "animar"); assert.strictEqual(guias.bingo.exp, "animando");
-  for (const [, v] of Object.entries(AD.EVENTOS)) for (const [, [, exp]] of Object.entries(v)) assert.ok(M.EXPRESIONES[exp], exp);
+  for (const [, v] of Object.entries(AD.EVENTOS)) for (const [, [, exp]] of Object.entries(v)) assert.ok(exp === null || M.EXPRESIONES[exp], exp);
 });
 
 prueba("OpenBone → motor: el rig importado se mueve igual que en OpenBone (inspect_pose del MCP)", () => {
@@ -224,7 +228,7 @@ prueba("validador: ficheros, alfa, proporciones, rig, anclas y animaciones", asy
   inf = await validar({ ...base, poses: { reposo: "falta.png" } }, info({}));
   assert.ok(inf.errores.some((e) => /no existe/.test(e)));
   // y los de ejemplo, desde el disco
-  for (const id of fs.readdirSync(EJ).filter((d) => fs.existsSync(path.join(EJ, d, "manifest.json")))) assert.ok((await validarRuta(path.join(EJ, id))).ok, id);
+  for (const d of [EJ, GUIAS]) for (const id of fs.readdirSync(d).filter((x) => fs.existsSync(path.join(d, x, "manifest.json")))) assert.ok((await validarRuta(path.join(d, id))).ok, id);
 });
 
 prueba("hojas de sprites: fotogramas del mismo tamaño y ancla común; la hoja se elige sobre la pose", () => {

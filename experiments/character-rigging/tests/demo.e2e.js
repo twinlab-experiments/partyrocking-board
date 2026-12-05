@@ -103,7 +103,7 @@ prueba("pantalla táctil: un toque real (CDP) en el escenario hace señalar ahí
 
 prueba("cargar una carpeta de paquete (como lo haría la familia con un paquete autorizado local)", async ({ nav, base }) => {
   const page = await abrir(nav, base);
-  const dir = path.join(__dirname, "..", "character-packages", "examples", "cachorro-b");
+  const dir = path.join(__dirname, "..", "..", "..", "games", "circleandsnap", "personajes", "cachorro-b");
   await page.setInputFiles("#carpeta", dir);
   await page.waitForFunction(() => Object.keys(demo.S.paquetes).some((k) => k.endsWith("-local")), null, { timeout: 5000 });
   await page.waitForTimeout(300);

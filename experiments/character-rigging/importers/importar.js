@@ -12,7 +12,7 @@
 const fs = require("fs");
 const path = require("path");
 const { cabecera } = require(path.join(__dirname, "..", "..", "..", "tools", "fabrica-sprites", "validar-assets.js"));
-const M = require("../runtime/personaje.js");
+const M = require("../../../public/lib/personaje.js");
 
 const IMG = /\.(png|webp|svg)$/i;
 const rel = (desde, a) => path.relative(desde, a).split(path.sep).join("/");
@@ -134,7 +134,7 @@ if (require.main === module) {
   const [orden, ...a] = process.argv.slice(2);
   const opt = (n, d) => { const i = a.indexOf("--" + n); return i >= 0 ? a[i + 1] : d; };
   const { validarRuta } = require("../validators/cli.js");
-  const { texto } = require("../validators/validar.js");
+  const { texto } = require("../../../public/lib/validar-personaje.js");
   (async () => {
     let rutas = [];
     if (orden === "privados") rutas = desdePrivados(a[0], a[1]);

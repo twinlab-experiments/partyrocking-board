@@ -11,7 +11,7 @@
 // animaciones propias (huesos que existen, tiempos en orden), la cara, los derechos, y lo que el
 // motor podrá hacer con el paquete (capacidades) y lo que no.
 (function (raiz, fabrica) {
-  if (typeof module === "object" && module.exports) module.exports = fabrica(require("../runtime/personaje.js"));
+  if (typeof module === "object" && module.exports) module.exports = fabrica(require("./personaje.js"));
   else raiz.MesaValidarPersonaje = fabrica(raiz.MesaPersonaje);
 })(typeof self !== "undefined" ? self : this, function (M) {
   "use strict";

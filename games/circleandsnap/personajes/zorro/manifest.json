@@ -27,12 +27,11 @@
   ]
  },
  "poses": {
-  "reposo": "../../../../../games/circleandsnap/assets/ilustrado/guias/zorro-reposo.webp",
-  "celebrar": "../../../../../games/circleandsnap/assets/ilustrado/guias/zorro-celebrar.webp",
-  "alegria": "../../../../../games/circleandsnap/assets/ilustrado/guias/zorro-celebrar.webp"
+  "reposo": "../../assets/ilustrado/guias/zorro-reposo.webp",
+  "celebrar": "../../assets/ilustrado/guias/zorro-celebrar.webp",
+  "alegria": "../../assets/ilustrado/guias/zorro-celebrar.webp"
  },
  "expresiones": {
-  "alegre": "alegria",
   "emocionada": "celebrar"
  },
  "caracter": {

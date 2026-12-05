@@ -1,4 +1,5 @@
-// MesaPersonaje: personajes animados para los juegos de PartyRocking Board (experimento).
+// MesaPersonaje: personajes animados para los juegos de PartyRocking Board (lo usa Circle & Snap:
+// games/circleandsnap/js/guias.js; la demo y las herramientas están en experiments/character-rigging/).
 //
 // Un PAQUETE de personaje (manifest.json, ver docs/paquetes.md) dice qué recursos tiene, y el motor
 // se adapta a lo que haya (niveles; un paquete puede tener varios):
@@ -389,6 +390,7 @@
     // ------------------------------------------------------------ tiempo
     actualizar(dt) {
       dt *= this.velocidad;
+      this._dt = dt;
       this.t += dt;
       const e = this.estado, c = e.clip;
       e.t += dt;
@@ -511,7 +513,8 @@
     // Dónde está la cabeza (para bocadillos) en el mundo.
     cabeza() {
       if (this.mundo && this.mundo.cabeza) { const [x, y] = aplicar(this.mundo.cabeza.m, 0, -60); const k = this.escala * this.factor(); return { x: this.x + x * k * this.dir, y: this.y + y * k }; }
-      return { x: this.x, y: this.y - this.P.alto * this.escala * 0.75 };
+      const salto = this.pose && this.pose.raiz ? this.pose.raiz.y || 0 : 0;
+      return { x: this.x, y: this.y + salto * this.escala - this.P.alto * this.escala * 0.75 };
     }
 
     // La cara de este instante: la del juego, si no la del clip; con parpadeo y boca al hablar.
@@ -559,13 +562,15 @@
       if (this._ojosCerrados > 0 && P.poses.parpadeo && ruta === P.poses.reposo) ruta = P.poses.parpadeo;
       const s = this._poseImg;
       if (s.actual !== ruta) { s.previa = s.actual; s.actual = ruta; s.k = 0; }
-      s.k = Math.min(1, s.k + 0.12);
+      s.k = Math.min(1, s.k + (this._dt || 1 / 60) * 7);          // (fundido de ~0,15 s, sea cual sea el refresco)
       const r = pose.raiz || {}, t = pose.torso || {};
       ctx.translate(r.x || 0, r.y || 0);
-      ctx.scale(r.sx || 1, r.sy || 1);
+      // (sin pose de hablar, un pequeño estirón con la voz: la boca del audio se ve en el cuerpo)
+      const voz = this.hablando && !P.poses.hablar ? this.boca * 0.03 : 0;
+      ctx.scale((r.sx || 1) * (1 - voz * 0.4), (r.sy || 1) * (1 + voz));
       ctx.rotate(((t.rot || 0) + (pose.cabeza ? (pose.cabeza.rot || 0) * 0.3 : 0)) * RAD);
       // señalar sin pose propia: un poco más inclinado hacia el objetivo
-      if (a === "señalar" && !P.poses.señalar && this.objetivo) ctx.rotate(((this.objetivo.x - this.x) * this.dir >= 0 ? 4 : -4) * RAD * Math.min(1, pose.ik || 0));
+      if (a === "señalar" && !P.poses.señalar && this.objetivo) ctx.rotate(((this.objetivo.x - this.x) * this.dir >= 0 ? 6 : -6) * RAD * limitar(pose.ik || 0, -0.2, 1.1));
       if (P.voltear) ctx.scale(-1, 1);
       const pinta = (rr, alfa) => {
         const im = this.imgs[rr];

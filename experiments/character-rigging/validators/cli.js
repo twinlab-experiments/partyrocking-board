@@ -3,7 +3,7 @@
 // Sale con código 1 si alguno tiene errores.
 const fs = require("fs");
 const path = require("path");
-const { validar, texto } = require("./validar.js");
+const { validar, texto } = require("../../../public/lib/validar-personaje.js");
 const { cabecera } = require(path.join(__dirname, "..", "..", "..", "tools", "fabrica-sprites", "validar-assets.js"));
 
 // Cómo es un fichero del disco: formato, tamaño y si tiene alfa (PNG RGBA o WebP con alfa; SVG por su viewBox).

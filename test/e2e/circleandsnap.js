@@ -165,7 +165,7 @@ prueba("arte ilustrado activo: los tres destinos con su perfil, guías originale
     const r = await page.evaluate(() => ({
       perfil: circleandsnap.partida.destino.perfil, pinta: circleandsnap.render.perfil,
       figuras: circleandsnap.partida.objetos.every((o) => o.def.fig.startsWith("ilustrado/") && circleandsnap.render.hay(o.def.fig)),
-      guias: !!(circleandsnap.guias.bluey.ilustrada && circleandsnap.guias.bingo.ilustrada),
+      guias: ["bluey", "bingo"].every((h) => circleandsnap.guias[h].origen === "ilustrado" || (!circleandsnap.guias[h].animado && circleandsnap.guias[h].ilustrada)),
       iconos: document.querySelectorAll("#barra .icono-img").length,
       rotas: [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src),
     }));
@@ -269,6 +269,159 @@ prueba("efectos=nada con el arte ilustrado: la foto sin destellos a pantalla com
   for (let i = 0; i < 6; i++) { maximo = Math.max(maximo, await brillo()); await page.waitForTimeout(40); }
   if (maximo > antes + 15) throw new Error(`fuera del marco se aclara: ${antes} → ${maximo}`);
   await page.waitForFunction(() => circleandsnap.partida.n === 1, null, { timeout: 30000 });
+  await page.close();
+});
+
+// ---------------------------------------------------------------- guías con el motor de personajes
+const estadoGuias = (page) => page.evaluate(() => Object.fromEntries(["bluey", "bingo"].map((h) => {
+  const g = circleandsnap.guias[h];
+  return [h, { animado: !!g.animado, origen: g.origen || null, nivel: g.nivel || 0, anim: g.animacion || g.pose, x: Math.round(g.x) }];
+})));
+// (al empezar un destino los guías entran andando: lo que se les pida mientras, lo hacen al llegar)
+const guiasEnSuSitio = (page) => page.waitForFunction(() => Object.values(circleandsnap.guias).every((g) => !g.p || !g.p._movimiento), null, { timeout: 8000 });
+
+prueba("guías del motor: las ilustradas (nivel 1) por defecto; entran andando y reaccionan a los sucesos", async ({ nav, base }) => {
+  const page = await abrir(nav, base, "?destino=kitchen&semilla=4&voces=sistema");
+  let g = await estadoGuias(page);
+  if (!g.bluey.animado || g.bluey.origen !== "ilustrado" || g.bingo.origen !== "ilustrado" || g.bluey.nivel !== 1) throw new Error(JSON.stringify(g));
+  await misionLista(page);
+  await guiasEnSuSitio(page);
+  // fallo amable: rodear otra cosa → bingo anima
+  const otro = await page.evaluate(() => circleandsnap.partida.objetos.find((o) => o.palabra !== circleandsnap.partida.palabra).palabra);
+  await rodear(page, otro);
+  await page.waitForTimeout(150);
+  g = await estadoGuias(page);
+  if (g.bingo.anim !== "animar") throw new Error("fallo: " + JSON.stringify(g));
+  // (tras un fallo que sube la pista, gana la pista: bingo señala en vez de animar)
+  await misionLista(page);
+  // pista: bingo señala el objetivo (y bluey anima)
+  // (repetir solo sube a la pista que señala tras dos intentos fallidos)
+  await page.evaluate(() => { circleandsnap.partida.fallos = 2; circleandsnap.partida.pedirPista(); });
+  await page.waitForTimeout(150);
+  g = await estadoGuias(page);
+  if (g.bingo.anim !== "señalar" || g.bluey.anim !== "animar") throw new Error("pista: " + JSON.stringify(g));
+  // acierto → alegría
+  await misionLista(page);
+  await rodear(page, await page.evaluate(() => circleandsnap.partida.palabra));
+  await page.waitForTimeout(120);
+  g = await estadoGuias(page);
+  if (g.bluey.anim !== "alegria") throw new Error("acierto: " + JSON.stringify(g));
+  if (errores(page).length) throw new Error(errores(page).join("\n"));
+  await page.close();
+});
+
+prueba("cambio de escenario: los guías entran andando (eventos «paso») y luego dan la bienvenida", async ({ nav, base }) => {
+  const page = await abrir(nav, base, "?voces=sistema");
+  await page.evaluate(() => { window.__pasos = 0; for (const g of Object.values(circleandsnap.guias)) g.on("evento", (e) => { if (e.nombre === "paso") window.__pasos++; }); });
+  await page.mouse.click(960, 900);
+  await page.waitForFunction(() => circleandsnap.S.pantalla === "mapa", null, { timeout: 5000 });
+  await page.waitForTimeout(400);
+  const granja = (await page.evaluate(() => circleandsnap.zonas())).find((z) => z.id === "farm");
+  await page.mouse.click(granja.cx, granja.cy);
+  await page.waitForFunction(() => circleandsnap.S.pantalla === "escena" && circleandsnap.guias.bluey.animacion === "andar", null, { timeout: 5000 });
+  const durante = await estadoGuias(page);
+  if (!(durante.bluey.x < 150)) throw new Error("no entra desde fuera: " + JSON.stringify(durante));
+  await page.waitForFunction(() => Math.round(circleandsnap.guias.bluey.x) === 150 && circleandsnap.guias.bluey.animacion !== "andar", null, { timeout: 6000 });
+  const pasos = await page.evaluate(() => window.__pasos);
+  if (pasos < 2) throw new Error("sin pasos: " + pasos);
+  if (errores(page).length) throw new Error(errores(page).join("\n"));
+  await page.close();
+});
+
+prueba("sin los sprites de las guías ilustradas: los cachorros articulados (nivel 3), sin errores", async ({ nav, base }) => {
+  const page = await pagina(nav);
+  await page.route("**/assets/ilustrado/guias/*.webp", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.goto(base + URL + "?destino=kitchen&semilla=4&voces=sistema");
+  await page.waitForFunction(() => window.circleandsnap && circleandsnap.listo && circleandsnap.partida);
+  await misionLista(page);
+  const g = await estadoGuias(page);
+  if (g.bluey.origen !== "articulado" || g.bingo.origen !== "articulado" || g.bluey.nivel !== 3) throw new Error(JSON.stringify(g));
+  await guiasEnSuSitio(page);
+  // las dos a la vez con piezas: celebrar mueve los brazos por encima de la cabeza
+  const brazo = await page.evaluate(() => { const gs = circleandsnap.guias; for (const g of Object.values(gs)) g.poner("celebrar", 2); return new Promise((ok) => setTimeout(() => ok(Object.values(gs).map((g) => g.p.pose.brazoD.rot)), 700)); });
+  if (!brazo.every((r) => r < -90)) throw new Error("celebrar sin brazos arriba: " + brazo);
+  if (errores(page).length) throw new Error(errores(page).join("\n"));
+  await page.close();
+});
+
+prueba("paquetes privados: por hueco (cualquier nivel), el contrato personajes.json, incompletos y ?privados=0", async ({ nav, base }) => {
+  // (paquetes de PRUEBA servidos por la prueba con arte propio del proyecto: en Git no hay privados)
+  const P = "/games/circleandsnap/personajes/";
+  const montar = async (q, rutas) => {
+    const page = await pagina(nav);
+    for (const [patron, cuerpo] of Object.entries(rutas)) await page.route("**/assets/privados/" + patron, (r) => (cuerpo ? r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(cuerpo) }) : r.fulfill({ status: 404, body: "" })));
+    await page.goto(base + URL + "?voces=sistema" + q);
+    await page.waitForFunction(() => window.circleandsnap && circleandsnap.listo);
+    await page.waitForTimeout(300);
+    return page;
+  };
+  const cachorro = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "games", "circleandsnap", "personajes", "cachorro-b", "manifest.json"), "utf8"));
+  for (const p of Object.values(cachorro.partes)) p.imagen = P + "cachorro-b/" + p.imagen;
+  const rutas = {
+    "bluey/manifest.json": { ...cachorro, id: "prueba-bluey", derechos: { tipo: "propio", titular: "PartyRocking Board", alcance: "prueba" } },
+    "bingo/manifest.json": null,
+    "personajes.json": { bingo: { alto: 300, apoyo: [0.5, 0.98], poses: { reposo: "../ilustrado/guias/liebre-reposo.webp", celebrar: "../ilustrado/guias/liebre-celebrar.webp" } } },
+  };
+  let page = await montar("", rutas);
+  let g = await estadoGuias(page);
+  if (g.bluey.origen !== "privado" || g.bluey.nivel !== 3 || g.bingo.origen !== "contrato" || g.bingo.nivel !== 1) throw new Error(JSON.stringify(g));
+  if (errores(page).length) throw new Error(errores(page).join("\n"));
+  await page.close();
+  // incompleto (la imagen de reposo no existe): se usa el siguiente, sin errores
+  page = await montar("", { "bluey/manifest.json": { formato: 1, id: "roto", poses: { reposo: "no-existe.webp" } }, "bingo/manifest.json": null, "personajes.json": null });
+  g = await estadoGuias(page);
+  if (g.bluey.origen !== "ilustrado" || g.bingo.origen !== "ilustrado") throw new Error("incompleto: " + JSON.stringify(g));
+  if (errores(page).length) throw new Error(errores(page).join("\n"));
+  await page.close();
+  // ?privados=0: ni los mira
+  page = await montar("&privados=0", rutas);
+  g = await estadoGuias(page);
+  if (g.bluey.origen !== "ilustrado" || g.bingo.origen !== "ilustrado") throw new Error("privados=0: " + JSON.stringify(g));
+  await page.close();
+});
+
+prueba("?motor=0 y ?sprites=0: los guías de siempre; al salir se sueltan las imágenes del motor", async ({ nav, base }) => {
+  for (const q of ["?motor=0", "?sprites=0"]) {
+    const page = await abrir(nav, base, q + "&destino=safari&semilla=2&voces=sistema");
+    const g = await estadoGuias(page);
+    if (g.bluey.animado || g.bingo.animado) throw new Error(q + ": " + JSON.stringify(g));
+    await misionLista(page);
+    await page.evaluate(() => { circleandsnap.partida.fallos = 2; circleandsnap.partida.pedirPista(); });
+    if (errores(page).length) throw new Error(q + ": " + errores(page).join("\n"));
+    await page.close();
+  }
+  const page = await abrir(nav, base, "?destino=kitchen&voces=sistema");
+  const r = await page.evaluate(() => { const antes = MesaPersonaje._cache.size; for (const g of Object.values(circleandsnap.guias)) g.liberar(); return { antes, despues: MesaPersonaje._cache.size }; });
+  if (!(r.antes >= 3 && r.despues === 0)) throw new Error(JSON.stringify(r));
+  await page.close();
+});
+
+prueba("rendimiento (Chromium, NO la Lenovo): dos guías, escena ilustrada, efectos y un dedo dibujando", async ({ nav, base }) => {
+  const page = await abrir(nav, base, "?destino=farm&semilla=3&voces=sistema");
+  await misionLista(page);
+  const f = await page.evaluate(() => circleandsnap.forma(circleandsnap.partida.palabra));
+  // (un dedo dando vueltas lejos del objetivo mientras se mide, y los dos guías celebrando)
+  await page.mouse.move(1500, 500); await page.mouse.down();
+  const medida = page.evaluate(() => new Promise((ok) => {
+    const gs = Object.values(circleandsnap.guias);
+    for (const g of gs) g.poner("celebrar", 3);
+    const c = document.createElement("canvas").getContext("2d");
+    let n = 0, ms = 0; const marcas = [];
+    const t0 = performance.now();
+    const paso = (t) => {
+      marcas.push(t);
+      const a = performance.now(); for (const g of gs) { g.actualizar(0); g.dibujar(c); } ms += performance.now() - a; n++;
+      if (t - t0 < 2500) requestAnimationFrame(paso);
+      else { const d = marcas.slice(1).map((v, i) => v - marcas[i]).sort((x, y) => x - y); ok({ fps: Math.round(1000 / (d.reduce((s, v) => s + v, 0) / d.length)), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), msGuias: +(ms / n).toFixed(3) }); }
+    };
+    requestAnimationFrame(paso);
+  }));
+  for (let i = 0; i < 60; i++) { const a = i / 8; await page.mouse.move(1500 + Math.cos(a) * 120, 500 + Math.sin(a) * 120); await page.waitForTimeout(30); }
+  await page.mouse.up();
+  const r = await medida;
+  console.log(`    (Chromium: ${r.fps} FPS, p95 ${r.p95} ms entre fotogramas, guías ${r.msGuias} ms por fotograma; objetivo a ${Math.round(f.x)}, ${Math.round(f.y)})`);
+  if (r.msGuias > 4) throw new Error("los guías cuestan demasiado: " + JSON.stringify(r));
+  if (errores(page).length) throw new Error(errores(page).join("\n"));
   await page.close();
 });
 

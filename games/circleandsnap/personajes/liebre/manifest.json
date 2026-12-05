@@ -2,15 +2,15 @@
  "formato": 1,
  "id": "liebre",
  "nombre": "Liebre (guía original)",
- "alto": 289.9,
+ "alto": 352,
  "apoyo": [
   0.5,
   0.983
  ],
  "altos": {
-  "reposo": 289.9,
-  "celebrar": 266,
-  "alegria": 266
+  "reposo": 352,
+  "celebrar": 323,
+  "alegria": 323
  },
  "apoyos": {
   "reposo": [
@@ -27,12 +27,11 @@
   ]
  },
  "poses": {
-  "reposo": "../../../../../games/circleandsnap/assets/ilustrado/guias/liebre-reposo.webp",
-  "celebrar": "../../../../../games/circleandsnap/assets/ilustrado/guias/liebre-celebrar.webp",
-  "alegria": "../../../../../games/circleandsnap/assets/ilustrado/guias/liebre-celebrar.webp"
+  "reposo": "../../assets/ilustrado/guias/liebre-reposo.webp",
+  "celebrar": "../../assets/ilustrado/guias/liebre-celebrar.webp",
+  "alegria": "../../assets/ilustrado/guias/liebre-celebrar.webp"
  },
  "expresiones": {
-  "alegre": "alegria",
   "emocionada": "celebrar"
  },
  "caracter": {

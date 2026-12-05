@@ -455,6 +455,83 @@ prueba("sprites: manifest, transparencia, tamaños y licencias (tools/fabrica-sp
   assert.deepStrictEqual(mal, []);
 });
 
+// ---------------------------------------------------------------- los guías con el motor de personajes
+prueba("guías: los paquetes propios son válidos y cada hueco tiene su versión ilustrada y articulada", async () => {
+  const fs = require("fs");
+  const M = require(path.join(__dirname, "..", "public", "lib", "personaje.js"));
+  const GA = require(R + "guias.js");
+  const { validarRuta } = require(path.join(__dirname, "..", "experiments", "character-rigging", "validators", "cli.js"));
+  const JUEGO = path.join(__dirname, "..", "games", "circleandsnap");
+  for (const [tipo, niv] of [["ilustrado", 1], ["articulado", 3]]) {
+    for (const hueco of Object.keys(C.guias)) {
+      const ruta = path.join(JUEGO, GA.PAQUETES[tipo][hueco]);
+      const inf = await validarRuta(ruta);
+      assert.ok(inf.ok, `${tipo}/${hueco}: ${inf.errores.join("; ")}`);
+      const P = M.normalizar(JSON.parse(fs.readFileSync(ruta, "utf8")));
+      assert.strictEqual(P.nivel, niv, `${tipo}/${hueco}`);
+      assert.strictEqual(P.derechos.tipo, "propio", "solo arte propio en Git");
+      for (const a of ["reposo", "señalar", "pensar", "alegria", "celebrar", "animar", "andar", "hablar"]) assert.ok(M.estrategia(P, a), `${tipo}/${hueco}: ${a}`);
+    }
+  }
+});
+
+prueba("guías ilustradas: alto y apoyo de cada pose = la caja de su sprite (mismo tamaño que el dibujo de siempre)", () => {
+  const fs = require("fs");
+  const ILU = require(R + "ilustrado.js");
+  const GA = require(R + "guias.js");
+  for (const hueco of Object.keys(C.guias)) {
+    const m = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "games", "circleandsnap", GA.PAQUETES.ilustrado[hueco]), "utf8"));
+    for (const [pose, ruta] of Object.entries(m.poses)) {
+      const id = "ilustrado/guias/" + path.basename(ruta, ".webp"), d = ILU.dato(id);
+      assert.ok(d && d.caja, id);
+      const [x0, y0, x1, y1] = d.caja, alto = y1 - y0;
+      assert.ok(Math.abs((m.altos[pose] || m.alto) - alto) < 1, `${hueco}.${pose}: alto ${m.altos[pose]} ≠ ${alto}`);
+      const ap = m.apoyos[pose] || m.apoyo;
+      assert.ok(Math.abs(ap[1] - -y0 / alto) < 0.002 && Math.abs(ap[0] - -x0 / (x1 - x0)) < 0.002, `${hueco}.${pose}: apoyo ${ap}`);
+    }
+  }
+});
+
+prueba("guías: la misma forma que la Guia de siempre; sucesos siempre positivos y para las dos clases", () => {
+  const M = require(path.join(__dirname, "..", "public", "lib", "personaje.js"));
+  const GA = require(R + "guias.js");
+  const fs = require("fs");
+  const leer = (id) => M.normalizar(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "games", "circleandsnap", "personajes", id, "manifest.json"), "utf8")));
+  const guias = { bluey: new GA.GuiaAnimada("bluey", C.guias.bluey, new M.Personaje(leer("zorro"))), bingo: new GA.GuiaAnimada("bingo", C.guias.bingo, new M.Personaje(leer("cachorro-b"))) };
+  for (const g of Object.values(guias)) for (const m of ["poner", "actualizar", "dibujar", "cabeza", "atender", "entrar", "liberar"]) assert.strictEqual(typeof g[m], "function", m);
+  // ninguna reacción enfadada, triste ni sorprendida-negativa
+  for (const [ev, por] of Object.entries(GA.EVENTOS)) for (const [, [anim, exp]] of Object.entries(por)) {
+    assert.ok(M.ANIMACIONES.includes(anim), `${ev}: ${anim}`);
+    assert.ok(exp === null || ["alegre", "emocionada", "pensativa", "animando"].includes(exp), `${ev}: ${exp}`);
+  }
+  assert.deepStrictEqual(GA.EVENTOS.fallo.bingo.slice(0, 2), ["animar", "animando"]);
+  // pista: bingo señala el objetivo; sin objetivo no señala a ningún sitio
+  GA.aplicarEvento(guias, "pista", { objetivo: { x: 1200, y: 500 } });
+  assert.strictEqual(guias.bingo.animacion, "señalar"); assert.deepStrictEqual(guias.bingo.p.objetivo, { x: 1200, y: 500 });
+  GA.aplicarEvento(guias, "fallo");
+  assert.strictEqual(guias.bingo.animacion, "animar");
+  for (let i = 0; i < 120; i++) for (const g of Object.values(guias)) g.actualizar(1 / 60);
+  assert.strictEqual(guias.bingo.animacion, "reposo", "acabada la duración, a reposo");
+  // andando no se corta: lo pedido se hace al llegar
+  const g = guias.bluey;
+  g.entrar(300);
+  g.poner("saludar", 1);
+  assert.strictEqual(g.animacion, "andar");
+  return new Promise((ok) => { for (let i = 0; i < 200; i++) g.actualizar(1 / 60); setTimeout(() => { assert.strictEqual(Math.round(g.x), C.guias.bluey.x); assert.strictEqual(g.animacion, "saludar"); ok(); }, 0); });
+});
+
+prueba("guías: la Guia de siempre recibe los mismos sucesos (pensar, animar y andar con lo que sabe hacer)", () => {
+  const GA = require(R + "guias.js");
+  const vistas = [];
+  const clasica = (h) => ({ hueco: h, poner: (pose, dur, mirar) => vistas.push([h, pose, dur, mirar]) });
+  const guias = { bluey: clasica("bluey"), bingo: clasica("bingo") };
+  for (const ev of Object.keys(GA.EVENTOS)) assert.ok(GA.aplicarEvento(guias, ev, { objetivo: { x: 1, y: 2 } }), ev);
+  const poses = new Set(["reposo", "hablar", "señalar", "saludar", "sorpresa", "alegria", "celebrar"]);
+  for (const [, pose] of vistas) assert.ok(poses.has(pose), "la Guia de siempre no sabe hacer " + pose);
+  assert.ok(vistas.some(([h, p, , m]) => h === "bingo" && p === "señalar" && m && m.x === 1));
+  assert.ok(!GA.aplicarEvento(guias, "no-existe"));
+});
+
 (async () => {
   let mal = 0;
   for (const { nombre, fn } of pruebas) {

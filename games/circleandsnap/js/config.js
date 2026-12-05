@@ -46,6 +46,7 @@
       bluey: { papel: "propone los retos", voz: "bluey", x: 150, y: 1040, escala: 1 },
       bingo: { papel: "ayuda y celebra", voz: "bingo", x: 365, y: 1050, escala: 0.82 },
     },
+    guiasBuscando: 9,        // s sin rodear nada (ni hablar) antes de que los guías se pongan a pensar
     zonaGuias: { x0: 0, y0: 660, x1: 470, y1: 1080 },   // ahí no se colocan objetos
     zonaBotones: { x0: 1330, y0: 950, x1: 1920, y1: 1080 },   // (ni debajo de los botones)
 
