@@ -565,7 +565,7 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
 - **Operaciones semánticas para toda la entrada** (Tiny Chefs, Tiny Rescue, Starship Arena): fichas, dedos y piezas físicas de dos o de tres contactos pasan por las mismas operaciones, y un adaptador sin DOM (`js/entrada.js`) las traduce, con sus pruebas en Node.
 - **Zonas de salida para piezas que se mueven** (Starship Arena): una pieza es del jugador en cuya base se pone; fuera de las bases solo recupera una nave perdida cercana sin dudas; tras una pérdida larga, deja de actuar sin perder su sitio.
 
-**Candidatos a común** (están en un juego; pasarlos a `public/lib/` cuando otro juego los necesite): de Circle & Snap, la cola de voces con atenuación de la música y el secuenciador de `js/audio.js`, el álbum con miniaturas en IndexedDB (`js/album.js`) y el formato de arte 2D con su pintor (`js/arte.js`, `js/pintor.js`); de Starship Arena, `js/fisica.js` (choques rápidos de segmento contra círculo, campos de fuerza, asistencia de puntería, direcciones con los ángulos de la mesa), los proyectiles y las habilidades por clase de nave (datos en `config.js`), y su `js/entrada.js` como plantilla de entrada para piezas que se mueven.
+**Candidatos a común** (están en un juego o en un experimento; pasarlos a `public/lib/` cuando otro juego los necesite): el motor de personajes animados de `experiments/character-rigging/` (`MesaPersonaje`: poses, hojas, piezas con rig, catálogo de animaciones con personalidad, IK de señalar, expresiones, eventos y liberación de memoria; con validador e importadores); de Circle & Snap, la cola de voces con atenuación de la música y el secuenciador de `js/audio.js`, el álbum con miniaturas en IndexedDB (`js/album.js`) y el formato de arte 2D con su pintor (`js/arte.js`, `js/pintor.js`); de Starship Arena, `js/fisica.js` (choques rápidos de segmento contra círculo, campos de fuerza, asistencia de puntería, direcciones con los ángulos de la mesa), los proyectiles y las habilidades por clase de nave (datos en `config.js`), y su `js/entrada.js` como plantilla de entrada para piezas que se mueven.
 
 ## Pruebas
 
@@ -596,6 +596,7 @@ Lo que ya existe para no empezar de cero en un juego nuevo ni en una mejora. Est
     - unos cocineros de prueba que juegan cada nivel con las operaciones semánticas (estrellas ajustadas según cuántos cocinan).
 - Starship Arena (`test/starshiparena.js`): reglas de las misiones y del duelo (mitades, rondas, el robot, que siempre termina), entrada de todos los orígenes, pérdidas y recuperación, colisiones rápidas, que cada misión se gana con un piloto de prueba y no sin hacer nada, puntuación y reinicio.
 - Circle & Snap (`test/circleandsnap.js`): el reconocimiento del círculo (perfecto, irregular, casi cerrado, pasado de largo, línea, zigzag, enorme, ambiguo, «casi», vacío, encima), el reparto de objetos (sin solapes, fuera de guías y botones, distinto entre partidas), la cocina entera, fallos y pistas, dos dedos sin duplicados, cancelación, animales, álbum (persistencia, medalla, borrar, cuota llena), vocabulario, retos futuros, datos, arte y sprites; y el perfil ilustrado (sin mezclarse con el clásico, solo con todos sus sprites, sin solapes en 25 semillas, cada objetivo fotografiable, props sobre lo que se ve, receta y catálogo).
+- Personajes animados (`experiments/character-rigging/tests/motor.test.js`): niveles y capacidades de los paquetes, catálogo y alias, personalidad, bucles sin saltos, transiciones sin cortes, IK de señalar con límites, expresiones sin reiniciar el cuerpo, alternativas, eventos y andar, memoria compartida y liberada, el contrato de privados de Circle & Snap, el adaptador, el importador de OpenBone (comparado con su propio motor) y el validador.
 - `npm run e2e` juega Tiny Chefs, Starship Arena y Circle & Snap en Chromium (en Circle & Snap: la cocina entera rodeando con el ratón, fotos capturadas, álbum tras recargar, fallos, dos dedos con toques reales, sin sprites ni efectos, voces y álbum; y el arte ilustrado: activo en los tres destinos, la foto recorta el fondo ilustrado, un sprite que falta lleva al perfil clásico, vista girada, foto pegada al borde y `?efectos=nada`) con el ratón y con dedos (eventos táctiles reales; en Starship Arena, también piezas de dos contactos hechas con toques reales y el simulador F2) y comprueba que no hay errores en la consola. Usa Playwright, que **no** es una dependencia del proyecto: `npm i --no-save playwright && npx playwright install chromium`.
 - A mano: los juegos con el ratón o en una pantalla táctil, y el Detector, con el simulador o con piezas de verdad.
 
@@ -626,6 +627,10 @@ games/
   ejemplo/              🏠 Cada una a su casa: juego de ejemplo y plantilla
   detector/             diagnóstico de piezas físicas y calibración
 ejemplos/               imágenes de referencia de diseño de los juegos (ver su README.md)
+experiments/
+  character-rigging/    motor de personajes animados (poses, hojas, piezas con rig, IK, expresiones) con su demo,
+                        validador, importadores (contrato de Circle & Snap, OpenBone…) y pruebas; aislado: ningún
+                        juego lo usa aún (ver su README.md; la demo en /experiments/character-rigging/demo/)
 tools/
   fabrica-sprites/      fábrica de sprites de los juegos (Blender + Pillow, y el motor 2d solo con Pillow; nucleo/ común y juegos/<juego>/; no la usa el navegador, ver su README.md)
   locuciones/           voces de Circle & Snap generadas en cada equipo (voz del sistema de Windows; ver su README.md)
