@@ -7,6 +7,7 @@
 //   GET /api/games        → lista de juegos (carpetas de games/ con index.html, sin las que empiezan por _)
 //   GET /games/<id>/…     → ficheros de un juego
 //   GET /lib/…            → SDK de la mesa (public/lib/)
+//   GET /experiments/…    → pruebas aisladas que aún no son juegos (experiments/; p. ej. la demo de personajes)
 //
 // Arranque:  npm start      (PORT=3000 npm start para cambiar el puerto)
 // Sin dependencias: solo módulos de Node.
@@ -22,6 +23,7 @@ const HOST = process.env.HOST || "127.0.0.1";
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, "public");
 const GAMES_DIR = path.join(ROOT, "games");
+const EXPERIMENTS_DIR = path.join(ROOT, "experiments");
 const MENU = "/games/_menu/";
 
 const MIME = {
@@ -112,6 +114,7 @@ function handler(req, res) {
   }
   if (pathname === "/api/games") return send(res, 200, JSON.stringify(listGames()), MIME[".json"]);
   if (pathname.startsWith("/games/")) return serveFile(req, res, GAMES_DIR, pathname.slice("/games/".length), pathname);
+  if (pathname.startsWith("/experiments/")) return serveFile(req, res, EXPERIMENTS_DIR, pathname.slice("/experiments/".length), pathname);
   return serveFile(req, res, PUBLIC_DIR, pathname.slice(1), pathname);
 }
 

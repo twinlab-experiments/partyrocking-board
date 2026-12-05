@@ -25,11 +25,14 @@ async function main() {
   assert.strictEqual((await get("/lib/piezas.js")).headers.get("content-type"), "text/javascript; charset=utf-8");
   console.log("  ✓ sirve el menú, los juegos y el SDK");
 
-  for (const p of ["/../package.json", "/lib/..%2f..%2fpackage.json", "/games/..%2fserver.js"]) {
+  assert.strictEqual((await get("/experiments/character-rigging/demo/")).status, 200);
+  console.log("  ✓ sirve los experimentos (experiments/)");
+
+  for (const p of ["/../package.json", "/lib/..%2f..%2fpackage.json", "/games/..%2fserver.js", "/experiments/..%2fserver.js"]) {
     const s = (await get(p)).status;
     assert.ok(s === 403 || s === 404, `${p} → ${s}`);
   }
-  console.log("  ✓ no deja salir de public/ ni de games/");
+  console.log("  ✓ no deja salir de public/, games/ ni experiments/");
 
   server.close();
 }
