@@ -173,6 +173,7 @@ Juego educativo de inglés para una niña de cinco años: Bluey y Bingo como ref
 
 - [Diseño completo y criterios de implementación](ejemplos/circleandsnap/DISENO.md).
 - [Referencias visuales, voces, música y descarga local](ejemplos/circleandsnap/README.md).
+- [Evaluación de los cuatro PDF oficiales y guía para Claude Code](ejemplos/circleandsnap/recursos-graficos/README.md): referencias visuales; no son recursos del juego ni se incluyen en el repositorio.
 - [Boceto original de cocina y captura](ejemplos/circleandsnap/01-cocina-y-captura.svg).
 - [Paquete de producción gráfica e inventario](ejemplos/circleandsnap/produccion/README.md): originales Warm Cartoon 2D para Kitchen, interfaz, Farm y Safari. Son insumos para la fábrica y todavía no sustituyen los recursos del juego.
 
