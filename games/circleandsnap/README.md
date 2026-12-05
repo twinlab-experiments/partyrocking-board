@@ -81,8 +81,9 @@ Los papeles son fijos (`config.js`, `guias`): `bluey` propone los retos y `bingo
 
 1. **`assets/privados/<hueco>/manifest.json`:** un paquete autorizado de cualquier nivel (poses, hojas, piezas con rig, animaciones propias). Ver el formato en [`experiments/character-rigging/docs/paquetes.md`](../../experiments/character-rigging/docs/paquetes.md).
 2. **`assets/privados/personajes.json`:** el contrato de siempre (ver abajo), que el motor lee como un paquete de nivel 1 (`desdeContratoPrivado`).
-3. **Las guías originales ilustradas** (`personajes/zorro/` y `personajes/liebre/`, nivel 1), si están sus sprites (`ilustrado/guias/`): un **zorro** con bandolera en `bluey` y una **liebre** con bufanda en `bingo`, en reposo y celebrando. Su alto y su apoyo son los de la caja de cada sprite (lo comprueba `npm test`), así que salen al mismo tamaño que antes (`bingo` a 0,82).
-4. **Los cachorros provisionales originales, articulados** (`personajes/cachorro-a/` y `cachorro-b/`, nivel 3): seis piezas cada uno (torso, piernas, cabeza, orejas, brazos y cola) con su rig y cara procedural. Son los cachorros de `js/arte-personajes.js` separados en piezas (`experiments/character-rigging/assets/test-characters/`). No imitan a ningún personaje existente.
+3. **Los guías originales: el cachorro azul y el naranja, articulados** (`personajes/cachorro-c/` en `bluey` y `personajes/cachorro-d/` en `bingo`, nivel 3). El azul, con manchas y collar rojo con medalla, es el más alto y enérgico; el naranja, con flor y pañuelo de rayas, es más pequeño y tierno. Los ha dibujado el autor del proyecto. Todas sus piezas son sprites editables de `assets/personajes/cachorro-c|d/`: `cabeza` (sin cara), `oreja`, `brazo`, `cola`, `torso`, `pierna` (izquierda), `pierna-d` (derecha) y `brazo-senalar` (la pata abierta, que el motor pone en el brazo que señala). `experiments/character-rigging/assets/test-characters/despiezar.py` saca las que falten del `cuerpo` (el torso sin piernas y la pierna con el muslo completado; la derecha, en espejo) y dibuja la pata abierta, pero **no sobrescribe las que ya estén** (`--rehacer` sí); después escribe el manifest con las cajas medidas de cada imagen. Usan el rig y la cara procedural de los provisionales, con los dos brazos delante del cuerpo. No imitan a ningún personaje existente. Con `?guias=ilustradas` se saltan, para comparar con las guías de antes.
+4. **Las guías originales ilustradas de antes** (`personajes/zorro/` y `personajes/liebre/`, nivel 1), si están sus sprites (`ilustrado/guias/`): un **zorro** con bandolera en `bluey` y una **liebre** con bufanda en `bingo`, en reposo y celebrando. Su alto y su apoyo son los de la caja de cada sprite (lo comprueba `npm test`), así que salen al mismo tamaño que antes (`bingo` a 0,82). Son el respaldo si falta alguna pieza de un cachorro nuevo.
+5. **Los cachorros provisionales originales, articulados** (`personajes/cachorro-a/` y `cachorro-b/`, nivel 3): seis piezas cada uno (torso, piernas, cabeza, orejas, brazos y cola) con su rig y cara procedural. Son los cachorros de `js/arte-personajes.js` separados en piezas (`experiments/character-rigging/assets/test-characters/`). No imitan a ningún personaje existente.
 
 Un paquete que no carga entero (falta la imagen de reposo o una pieza del rig) se salta, sin errores. Con `?motor=0`, `?sprites=0` o sin ningún paquete se usan los guías de siempre (`js/personajes.js`, por capas y con la cara dibujada por código).
 
@@ -157,7 +158,7 @@ Solo `reposo` es obligatoria. `alto` es la altura en px del mundo, y `apoyo` el 
 | `js/arte.js` + `arte-objetos/animales/personajes/fondos.js` | **El arte como formas** (sin DOM): elipses, manchas suaves, polígonos, trazos. La misma descripción la pinta la fábrica (Pillow) y, si falta el sprite, el juego. `RIGS`: partes y articulaciones de animales y guías. |
 | `js/pintor.js` | Pinta una figura: su sprite o su dibujo por código (en caché); los sprites ilustrados, con su caja de `ilustrado.js` (sin sprite no se dibujan). |
 | `js/guias.js` | Los guías con el motor de personajes (`/lib/personaje.js`): `GuiaAnimada`, la carga de paquetes por hueco y los sucesos del juego (`EVENTOS`, `aplicarEvento`). |
-| `personajes/` | Los paquetes propios de los guías: `zorro` y `liebre` (nivel 1, con los sprites ilustrados) y `cachorro-a` y `cachorro-b` (nivel 3, piezas con rig). |
+| `personajes/` | Los paquetes propios de los guías: `cachorro-c` y `cachorro-d` (los de por defecto, nivel 3), `zorro` y `liebre` (nivel 1, con los sprites ilustrados) y `cachorro-a` y `cachorro-b` (nivel 3, provisionales). |
 | `js/personajes.js` | Los guías de siempre (respaldo: `?motor=0`, `?sprites=0` o sin paquetes): poses, parpadeo, boca, saltos; las guías ilustradas y el paquete autorizado opcional. |
 | `js/render.js` | Escena según el perfil (fondo en caché, props, objetos y animales por capas o ilustrados enteros), trazo de cera, tarjeta, bocadillo, mapa, álbum, polaroids con marco, pegatinas, portada y transiciones. |
 | `js/foto.js` | La secuencia de la foto (marco, enfoque, disparo, revelar, mostrar, vuelo), con la decoración ilustrada si está. |
@@ -272,7 +273,7 @@ Con `?efectos=poco|nada` se reducen o desaparecen, y se mantiene toda la respues
     - los props se tocan sobre algo que se ve;
     - la receta: los másteres son los del inventario, el catálogo y el respaldo por código;
   - validación de sprites;
-  - **guías:** los cuatro paquetes propios son válidos (ilustrados de nivel 1, cachorros de nivel 3, derechos «propio»), el alto y el apoyo de las ilustradas son los de la caja de su sprite, `GuiaAnimada` tiene la forma de la Guía de siempre, los sucesos son siempre positivos y también los recibe la Guía de siempre, y lo pedido mientras andan se hace al llegar.
+  - **guías:** los seis paquetes propios son válidos (los cachorros nuevos y los provisionales de nivel 3, los ilustrados de nivel 1, derechos «propio»), el alto y el apoyo de las ilustradas son los de la caja de su sprite, `GuiaAnimada` tiene la forma de la Guía de siempre, los sucesos son siempre positivos y también los recibe la Guía de siempre, y lo pedido mientras andan se hace al llegar.
 - **`npm run e2e` (`test/e2e/circleandsnap.js`, 19 pruebas en Chromium):**
   - portada → mapa → cocina con toques;
   - la cocina entera con el ratón: seis fotos JPEG capturadas, fiesta, álbum, y el álbum sigue al **recargar** (IndexedDB);
@@ -287,9 +288,9 @@ Con `?efectos=poco|nada` se reducen o desaparecen, y se mantiene toda la respues
   - **vista girada** 180°: el mapa y el círculo;
   - una **foto pegada al borde**;
   - `?efectos=nada` sin aclarar la pantalla fuera del marco;
-  - **guías del motor:** las ilustradas por defecto, y reaccionan al fallo (anima), la pista (señala) y el acierto (alegría);
+  - **guías del motor:** el cachorro azul y el naranja por defecto, y reaccionan al fallo (anima), la pista (señala) y el acierto (alegría);
   - **cambio de escenario:** entran andando con eventos `paso` y luego dan la bienvenida;
-  - sin los sprites de las ilustradas, **los cachorros articulados** (nivel 3) celebrando con los brazos arriba;
+  - **respaldos:** `?guias=ilustradas` da el zorro y la liebre; si falta una pieza de un cachorro nuevo, ese hueco usa la ilustrada; sin cachorros nuevos ni ilustradas, **los provisionales articulados** (nivel 3) celebrando con los brazos arriba;
   - **paquetes privados de prueba** (servidos por la prueba con arte propio): por hueco (nivel 3), el contrato `personajes.json` (nivel 1), uno incompleto que se salta y `?privados=0`;
   - `?motor=0` y `?sprites=0` con los guías de siempre, y **liberar** deja la caché de imágenes vacía;
   - **rendimiento** con los dos guías, la escena ilustrada, efectos y un dedo dibujando (Chromium, no la Lenovo).
@@ -304,7 +305,7 @@ No se ha validado nada en la mesa real: las pruebas en Chromium no sustituyen a 
 - **Toques sin querer:** la palma apoyada mientras dibuja, y si los botones están bien colocados.
 - **Dos manos a la vez:** padre o madre e hija.
 - Rendimiento a 60 fps con los efectos, y si `?efectos=poco` es más agradable. En Chromium de este equipo, con los dos guías del motor, la granja ilustrada, efectos y un dedo dibujando: 60 FPS y unos 0,03–0,06 ms por fotograma para los dos guías (`npm run e2e`). **No es la Lenovo.**
-- **Guías animados:** ¿se entiende a qué señala la liebre (inclinación y rastro de estrellitas)? ¿Distrae la entrada andando o el «pensar»? ¿Los 9 s de `guiasBuscando` son pocos o muchos?
+- **Guías animados:** ¿se entiende a qué señala el cachorro naranja (brazo y rastro de estrellitas)? ¿Se leen bien los dos cachorros sobre los fondos ilustrados? ¿Distrae la entrada andando o el «pensar»? ¿Los 9 s de `guiasBuscando` son pocos o muchos?
 - **Arte ilustrado en la pantalla real:**
   - si los objetos pequeños se distinguen bien sobre los fondos pintados, que tienen más detalle que los clásicos: el huevo y la zanahoria en las baldas, el pollo junto a la cerca, la rana en la charca;
   - si el peso de los WebP (3,7 MB en total) carga rápido en la mesa.

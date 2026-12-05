@@ -1,0 +1,281 @@
+{
+ "formato": 1,
+ "id": "cachorro-c",
+ "nombre": "Cachorro azul",
+ "alto": 330,
+ "apoyo": [
+  0.5,
+  1
+ ],
+ "derechos": {
+  "tipo": "propio",
+  "titular": "PartyRocking Board",
+  "alcance": "arte original del proyecto, dibujado por su autor (guías de Circle & Snap)"
+ },
+ "caracter": {
+  "energia": 1.25,
+  "tempo": 1.1,
+  "rebote": 1.3,
+  "ternura": 0,
+  "notas": "enérgico y curioso: propone los retos"
+ },
+ "partes": {
+  "torso": {
+   "imagen": "../../assets/personajes/cachorro-c/torso.webp",
+   "caja": [
+    -67,
+    -120,
+    67,
+    6
+   ]
+  },
+  "pierna": {
+   "imagen": "../../assets/personajes/cachorro-c/pierna.webp",
+   "caja": [
+    -32,
+    -12,
+    28,
+    66
+   ]
+  },
+  "piernaD": {
+   "imagen": "../../assets/personajes/cachorro-c/pierna-d.webp",
+   "caja": [
+    -28,
+    -12,
+    32,
+    66
+   ]
+  },
+  "cabeza": {
+   "imagen": "../../assets/personajes/cachorro-c/cabeza.webp",
+   "caja": [
+    -90,
+    -185,
+    90,
+    -3
+   ]
+  },
+  "oreja": {
+   "imagen": "../../assets/personajes/cachorro-c/oreja.webp",
+   "caja": [
+    -21,
+    -20,
+    44,
+    106
+   ]
+  },
+  "brazo": {
+   "imagen": "../../assets/personajes/cachorro-c/brazo.webp",
+   "caja": [
+    -22,
+    -16,
+    22,
+    92
+   ],
+   "variantes": {
+    "señalar": {
+     "imagen": "../../assets/personajes/cachorro-c/brazo-senalar.webp",
+     "caja": [
+      -26,
+      -16,
+      26,
+      100
+     ]
+    }
+   }
+  },
+  "cola": {
+   "imagen": "../../assets/personajes/cachorro-c/cola.webp",
+   "caja": [
+    -50,
+    -77,
+    14,
+    14
+   ]
+  }
+ },
+ "rig": {
+  "plantilla": "bipedo",
+  "alto": 330,
+  "huesos": [
+   {
+    "id": "raiz"
+   },
+   {
+    "id": "torso",
+    "padre": "raiz",
+    "x": 0,
+    "y": -52,
+    "parte": "torso",
+    "z": 3,
+    "limites": [
+     -15,
+     15
+    ],
+    "largo": -100
+   },
+   {
+    "id": "cola",
+    "padre": "torso",
+    "x": -36,
+    "y": -18,
+    "parte": "cola",
+    "z": 0,
+    "limites": [
+     -45,
+     45
+    ],
+    "muelle": {
+     "rigidez": 70,
+     "amortiguacion": 7,
+     "giro": 0.6,
+     "max": 30,
+     "signo": -1
+    }
+   },
+   {
+    "id": "piernaI",
+    "padre": "torso",
+    "x": -28,
+    "y": 0,
+    "parte": "pierna",
+    "z": 1,
+    "limites": [
+     -40,
+     40
+    ],
+    "largo": 52
+   },
+   {
+    "id": "piernaD",
+    "padre": "torso",
+    "x": 28,
+    "y": 0,
+    "parte": "piernaD",
+    "z": 1,
+    "limites": [
+     -40,
+     40
+    ],
+    "largo": 52
+   },
+   {
+    "id": "brazoI",
+    "padre": "torso",
+    "x": -52,
+    "y": -86,
+    "parte": "brazo",
+    "espejo": true,
+    "z": 6,
+    "limites": [
+     -30,
+     178
+    ],
+    "largo": 88
+   },
+   {
+    "id": "cabeza",
+    "padre": "torso",
+    "x": 0,
+    "y": -98,
+    "parte": "cabeza",
+    "z": 7,
+    "limites": [
+     -20,
+     20
+    ],
+    "largo": -150
+   },
+   {
+    "id": "orejaD",
+    "padre": "cabeza",
+    "x": 66,
+    "y": -142,
+    "rot": -8.6,
+    "parte": "oreja",
+    "z": 8,
+    "limites": [
+     -40,
+     40
+    ],
+    "largo": 95,
+    "muelle": {
+     "rigidez": 140,
+     "amortiguacion": 11,
+     "giro": 0.5,
+     "salto": 0.012,
+     "max": 18
+    }
+   },
+   {
+    "id": "orejaI",
+    "padre": "cabeza",
+    "x": -66,
+    "y": -142,
+    "rot": 8.6,
+    "parte": "oreja",
+    "espejo": true,
+    "z": 8,
+    "limites": [
+     -40,
+     40
+    ],
+    "largo": 95,
+    "muelle": {
+     "rigidez": 140,
+     "amortiguacion": 11,
+     "giro": 0.5,
+     "salto": 0.012,
+     "max": 18,
+     "signo": -1
+    }
+   },
+   {
+    "id": "brazoD",
+    "padre": "torso",
+    "x": 52,
+    "y": -86,
+    "parte": "brazo",
+    "z": 6,
+    "limites": [
+     -178,
+     30
+    ],
+    "largo": 88
+   }
+  ]
+ },
+ "cara": {
+  "tipo": "procedural",
+  "hueso": "cabeza",
+  "ojos": [
+   [
+    -32,
+    -102
+   ],
+   [
+    32,
+    -102
+   ]
+  ],
+  "radioOjo": 13,
+  "boca": [
+   0,
+   -38
+  ],
+  "cejas": -128,
+  "mejillas": [
+   [
+    -52,
+    -50
+   ],
+   [
+    52,
+    -50
+   ]
+  ],
+  "colorOjo": "#2c2220",
+  "mejilla": "#ff9eae"
+ }
+}

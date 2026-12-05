@@ -17,8 +17,9 @@ La demo, los importadores, el validador de disco, las hojas, el rig de OpenBone 
 
 1. `assets/privados/<hueco>/manifest.json`: un paquete autorizado de cualquier nivel.
 2. `assets/privados/personajes.json`: el contrato de siempre, como nivel 1 (`desdeContratoPrivado`).
-3. `personajes/zorro/` o `personajes/liebre/` (nivel 1), si están los sprites de las guías ilustradas.
-4. `personajes/cachorro-a/` o `personajes/cachorro-b/` (nivel 3, articulados).
+3. `personajes/cachorro-c/` o `personajes/cachorro-d/` (nivel 3): los guías de por defecto, el cachorro azul y el naranja. `?guias=ilustradas` se los salta.
+4. `personajes/zorro/` o `personajes/liebre/` (nivel 1), si están los sprites de las guías ilustradas.
+5. `personajes/cachorro-a/` o `personajes/cachorro-b/` (nivel 3, articulados).
 
 Un paquete que no carga entero se salta: le falta la imagen de reposo o una pieza del rig. Con `?motor=0`, `?sprites=0` o sin paquetes queda la Guía de siempre (`CSPersonajes.Guia`), y `?privados=0` se salta 1 y 2. `juego.js` crea primero las Guías de siempre, para que se vean mientras carga, y las sustituye al terminar la carga. Lo demás del juego (`poner`, `actualizar`, `dibujar`, `cabeza`, `hablando`, `boca`) no cambia.
 
@@ -41,7 +42,7 @@ Un paquete que no carga entero se salta: le falta la imagen de reposo o una piez
 ## Pendiente en la Lenovo
 
 - FPS con el juego entero. En Chromium de este equipo: 60 FPS y unos 0,03–0,06 ms por fotograma para los dos guías, con la granja ilustrada, efectos y un dedo dibujando. **No es la Lenovo.**
-- Si se entiende el señalar de la liebre, que se inclina y deja un rastro.
+- Si se entiende el señalar del cachorro naranja (brazo y rastro de estrellitas), y si se leen bien los cachorros sobre los fondos ilustrados.
 - Si la entrada andando o el «pensar» distraen a la niña.
 
 **Los personajes autorizados** siguen necesitando los recursos de [`paquetes.md`](paquetes.md#qué-haría-falta-para-cargar-los-personajes-autorizados-de-la-familia). Sin ellos, el juego usa sus guías originales.

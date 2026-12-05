@@ -165,7 +165,7 @@ prueba("arte ilustrado activo: los tres destinos con su perfil, guías originale
     const r = await page.evaluate(() => ({
       perfil: circleandsnap.partida.destino.perfil, pinta: circleandsnap.render.perfil,
       figuras: circleandsnap.partida.objetos.every((o) => o.def.fig.startsWith("ilustrado/") && circleandsnap.render.hay(o.def.fig)),
-      guias: ["bluey", "bingo"].every((h) => circleandsnap.guias[h].origen === "ilustrado" || (!circleandsnap.guias[h].animado && circleandsnap.guias[h].ilustrada)),
+      guias: ["bluey", "bingo"].every((h) => ["principal", "ilustrado"].includes(circleandsnap.guias[h].origen) || (!circleandsnap.guias[h].animado && circleandsnap.guias[h].ilustrada)),
       iconos: document.querySelectorAll("#barra .icono-img").length,
       rotas: [...document.images].filter((i) => !i.complete || !i.naturalWidth).map((i) => i.src),
     }));
@@ -280,10 +280,12 @@ const estadoGuias = (page) => page.evaluate(() => Object.fromEntries(["bluey", "
 // (al empezar un destino los guías entran andando: lo que se les pida mientras, lo hacen al llegar)
 const guiasEnSuSitio = (page) => page.waitForFunction(() => Object.values(circleandsnap.guias).every((g) => !g.p || !g.p._movimiento), null, { timeout: 8000 });
 
-prueba("guías del motor: las ilustradas (nivel 1) por defecto; entran andando y reaccionan a los sucesos", async ({ nav, base }) => {
+prueba("guías del motor: los cachorros azul y naranja (nivel 3) por defecto; entran andando y reaccionan a los sucesos", async ({ nav, base }) => {
   const page = await abrir(nav, base, "?destino=kitchen&semilla=4&voces=sistema");
   let g = await estadoGuias(page);
-  if (!g.bluey.animado || g.bluey.origen !== "ilustrado" || g.bingo.origen !== "ilustrado" || g.bluey.nivel !== 1) throw new Error(JSON.stringify(g));
+  if (!g.bluey.animado || g.bluey.origen !== "principal" || g.bingo.origen !== "principal" || g.bluey.nivel !== 3 || g.bingo.nivel !== 3) throw new Error(JSON.stringify(g));
+  const ids = await page.evaluate(() => [circleandsnap.guias.bluey.p.P.id, circleandsnap.guias.bingo.p.P.id]);
+  if (ids.join() !== "cachorro-c,cachorro-d") throw new Error("paquetes: " + ids);
   await misionLista(page);
   await guiasEnSuSitio(page);
   // fallo amable: rodear otra cosa → bingo anima
@@ -300,6 +302,9 @@ prueba("guías del motor: las ilustradas (nivel 1) por defecto; entran andando y
   await page.waitForTimeout(150);
   g = await estadoGuias(page);
   if (g.bingo.anim !== "señalar" || g.bluey.anim !== "animar") throw new Error("pista: " + JSON.stringify(g));
+  // (el cachorro naranja señala con la pata abierta: la variante «señalar» de su brazo)
+  const pata = await page.evaluate(() => { const p = circleandsnap.guias.bingo.p; return p._variante(p.P.partes.brazo, p.ladoSeñala).imagen; });
+  if (!/brazo-senalar\.webp$/.test(pata)) throw new Error("pista sin la pata abierta: " + pata);
   // acierto → alegría
   await misionLista(page);
   await rodear(page, await page.evaluate(() => circleandsnap.partida.palabra));
@@ -328,13 +333,29 @@ prueba("cambio de escenario: los guías entran andando (eventos «paso») y lueg
   await page.close();
 });
 
-prueba("sin los sprites de las guías ilustradas: los cachorros articulados (nivel 3), sin errores", async ({ nav, base }) => {
-  const page = await pagina(nav);
+prueba("respaldos de los guías: ?guias=ilustradas, sin una pieza de los cachorros nuevos y sin nada de eso; sin errores", async ({ nav, base }) => {
+  // ?guias=ilustradas: el zorro y la liebre de antes (nivel 1)
+  let page = await abrir(nav, base, "?destino=kitchen&semilla=4&voces=sistema&guias=ilustradas");
+  let g = await estadoGuias(page);
+  if (g.bluey.origen !== "ilustrado" || g.bingo.origen !== "ilustrado" || g.bluey.nivel !== 1) throw new Error("guias=ilustradas: " + JSON.stringify(g));
+  await page.close();
+  // falta una pieza de un cachorro nuevo: ese hueco, con la ilustrada (el otro sigue con el suyo)
+  page = await pagina(nav);
+  await page.route("**/assets/personajes/cachorro-d/pierna.webp", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.goto(base + URL + "?destino=kitchen&semilla=4&voces=sistema");
+  await page.waitForFunction(() => window.circleandsnap && circleandsnap.listo && circleandsnap.partida);
+  g = await estadoGuias(page);
+  if (g.bluey.origen !== "principal" || g.bingo.origen !== "ilustrado") throw new Error("sin pierna: " + JSON.stringify(g));
+  if (errores(page).length) throw new Error(errores(page).join("\n"));
+  await page.close();
+  // sin los cachorros nuevos ni las ilustradas: los cachorros provisionales articulados
+  page = await pagina(nav);
   await page.route("**/assets/ilustrado/guias/*.webp", (r) => r.fulfill({ status: 404, body: "" }));
+  await page.route(/assets\/personajes\/cachorro-[cd]\/.*\.webp/, (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto(base + URL + "?destino=kitchen&semilla=4&voces=sistema");
   await page.waitForFunction(() => window.circleandsnap && circleandsnap.listo && circleandsnap.partida);
   await misionLista(page);
-  const g = await estadoGuias(page);
+  g = await estadoGuias(page);
   if (g.bluey.origen !== "articulado" || g.bingo.origen !== "articulado" || g.bluey.nivel !== 3) throw new Error(JSON.stringify(g));
   await guiasEnSuSitio(page);
   // las dos a la vez con piezas: celebrar mueve los brazos por encima de la cabeza
@@ -370,13 +391,13 @@ prueba("paquetes privados: por hueco (cualquier nivel), el contrato personajes.j
   // incompleto (la imagen de reposo no existe): se usa el siguiente, sin errores
   page = await montar("", { "bluey/manifest.json": { formato: 1, id: "roto", poses: { reposo: "no-existe.webp" } }, "bingo/manifest.json": null, "personajes.json": null });
   g = await estadoGuias(page);
-  if (g.bluey.origen !== "ilustrado" || g.bingo.origen !== "ilustrado") throw new Error("incompleto: " + JSON.stringify(g));
+  if (g.bluey.origen !== "principal" || g.bingo.origen !== "principal") throw new Error("incompleto: " + JSON.stringify(g));
   if (errores(page).length) throw new Error(errores(page).join("\n"));
   await page.close();
   // ?privados=0: ni los mira
   page = await montar("&privados=0", rutas);
   g = await estadoGuias(page);
-  if (g.bluey.origen !== "ilustrado" || g.bingo.origen !== "ilustrado") throw new Error("privados=0: " + JSON.stringify(g));
+  if (g.bluey.origen !== "principal" || g.bingo.origen !== "principal") throw new Error("privados=0: " + JSON.stringify(g));
   await page.close();
 });
 

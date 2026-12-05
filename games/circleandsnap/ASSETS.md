@@ -29,7 +29,7 @@ Si falta un sprite, el juego pinta su figura por código (`js/pintor.js`), y `?s
 | `ilustrado/fx/` (6) | Decoración de la foto: `enfoque`, `alineacion`, `destello`, `brillos`, `trazo` y `confeti`. | receta | 2 |
 | `ilustrado/props/` (10) | Cocina: `kitchen-nevera-abierta` (capa de su placa), `kitchen-olla`, `kitchen-vapor` y `kitchen-hojas`. Granja: `farm-aspas`, `farm-ondas`, `farm-hierba` y `farm-nube`. Safari: `safari-ondas` y `safari-hojas`. | receta | 1–2 |
 | `objetos/` (45) | Clásico. Cocina: `apple`, `banana`, `milk`, `bread`, `cheese`, `spoon`, `cup`, `carrot` y `egg`. Animales de cuatro patas en tres piezas (`<id>`: el cuerpo con la cola, `<id>-cabeza` y `<id>-pata`): `cow`, `pig`, `sheep`, `horse`, `cat`, `dog`, `lion`, `elephant`, `giraffe` y `zebra`. Animales de una pieza: `chicken`, `duck`, `monkey`, `butterfly`, `parrot` y `frog`. El apoyo de cada uno, sus articulaciones y sus ojos están en `CSArte.RIGS`. | motor 2d | 2 |
-| `personajes/` (10) | Clásico. Guías **provisionales originales**: `cachorro-a` (hueco `bluey`) y `cachorro-b` (hueco `bingo`), cada uno en `cuerpo`, `cabeza` (sin cara), `oreja`, `brazo` y `cola`. | motor 2d | 2 |
+| `personajes/` (20) | Guías **provisionales originales** del clásico: `cachorro-a` (hueco `bluey`) y `cachorro-b` (hueco `bingo`), del motor 2d. Cada uno en `cuerpo`, `cabeza` (sin cara), `oreja`, `brazo` y `cola`. Y los **guías originales de por defecto**, `cachorro-c` (azul, `bluey`) y `cachorro-d` (naranja, `bingo`), dibujados por el autor del proyecto con el mismo formato (no los hace la fábrica), con las piezas sueltas del motor: `torso`, `pierna`, `pierna-d` y `brazo-senalar` (de `despiezar.py`: editables, no las vuelve a escribir). | motor 2d / autor | 2 |
 | `props/` (5) | Clásico: `kitchen-puerta` (nevera), `kitchen-olla`, `kitchen-planta`, `farm-aspas` (molino) y `farm-puerta` (granero). | motor 2d | 1 |
 
 ### Peso
@@ -59,6 +59,8 @@ Los lee el motor de personajes (`/lib/personaje.js`, ver el [README](README.md#l
 
 | Paquete | Hueco | Nivel | Imágenes |
 |---|---|---|---|
+| `cachorro-c/` | `bluey` | 3 (piezas con rig) | Ninguna propia: apunta a `assets/personajes/cachorro-c/` (cabeza, oreja, brazo y su variante `brazo-senalar`, cola, torso, pierna y pierna-d). El manifest lo escribe `experiments/character-rigging/assets/test-characters/despiezar.py`. |
+| `cachorro-d/` | `bingo` | 3 (piezas con rig) | Igual, desde `assets/personajes/cachorro-d/`. |
 | `zorro/` | `bluey` | 1 (poses) | Ninguna propia: apunta a `assets/ilustrado/guias/zorro-*.webp` (reposo y celebrar). |
 | `liebre/` | `bingo` | 1 (poses) | Ninguna propia: apunta a `assets/ilustrado/guias/liebre-*.webp`. |
 | `cachorro-a/` | `bluey` | 3 (piezas con rig) | `partes/` (6 WebP: torso, pierna, cabeza, oreja, brazo, cola), pintadas con el motor 2d desde las formas de `js/arte-personajes.js` (`experiments/character-rigging/assets/test-characters/`). |

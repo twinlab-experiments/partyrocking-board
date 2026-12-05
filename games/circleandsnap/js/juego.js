@@ -5,7 +5,8 @@
 //
 // En la dirección: ?destino=kitchen|farm|safari (empieza ahí) · ?nivel=1|2 · ?semilla=N ·
 // ?sprites=0 (dibujo por código) · ?efectos=poco|nada · ?privados=0 (sin el paquete autorizado) ·
-// ?voces=sistema (sin los audios locales) · ?motor=0 (los guías de siempre, sin el motor de personajes).
+// ?voces=sistema (sin los audios locales) · ?motor=0 (los guías de siempre, sin el motor de personajes) ·
+// ?guias=ilustradas (el zorro y la liebre de antes en vez de los cachorros azul y naranja).
 (function (raiz) {
   "use strict";
   const q = new URLSearchParams(location.search);
@@ -48,7 +49,8 @@
     if (!conMotor) return;
     // (las ilustradas solo si están sus sprites, como antes; si no, los cachorros articulados)
     const ilustrado = Object.keys(C.guias).every((h) => CSPersonajes.ilustradaPara(h, pintor));
-    return GA.cargar(Object.keys(C.guias), { privados: !sinPrivados, ilustrado }).then((paquetes) => {
+    // (los cachorros azul y naranja; ?guias=ilustradas, el zorro y la liebre de antes)
+    return GA.cargar(Object.keys(C.guias), { privados: !sinPrivados, ilustrado, principal: q.get("guias") !== "ilustradas" }).then((paquetes) => {
       for (const [hueco, { personaje, origen }] of Object.entries(paquetes)) {
         const g = new GA.GuiaAnimada(hueco, C.guias[hueco], personaje);
         g.origen = origen;

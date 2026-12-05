@@ -181,7 +181,7 @@ Juego educativo de inglés para una niña de cinco años: Bluey y Bingo como ref
 
 Estado: **jugable** (los tres destinos, el mapa, el álbum, las voces, la música y la foto; ver [`games/circleandsnap/README.md`](games/circleandsnap/README.md)).
 - **Arte ilustrado integrado:** portada, mapa, álbum, iconos, efectos de la foto y las tres escenas con su perfil ilustrado. Su fondo, sus sitios, sus props y sus figuras van juntos, y el perfil clásico de dibujo por código queda de respaldo, sin mezclarse.
-- **Guías:** el zorro y la liebre originales ilustrados. Los personajes autorizados se ponen en `games/circleandsnap/assets/privados/` (fuera de Git) y el juego los usa sin tocar código.
+- **Guías:** dos cachorros originales articulados, uno azul y otro naranja (el zorro y la liebre ilustrados, con `?guias=ilustradas` o de respaldo). Los personajes autorizados se ponen en `games/circleandsnap/assets/privados/` (fuera de Git) y el juego los usa sin tocar código.
 - **Contenido:** el repositorio solo contiene arte, música y sonidos del proyecto. Las locuciones se generan en cada equipo con `tools/locuciones/` (también fuera de Git).
 - **Pendiente:** probarlo en la Lenovo con la niña.
 
@@ -691,7 +691,7 @@ test/
   - número de jugadores al empezar;
   - arranque automático en modo kiosco.
 - [ ] **Fase 4: más juegos.** Ideas por explorar:
-  - [x] 📷 **Circle & Snap**: inglés para peques con el gesto de rodear, la foto y el álbum; cocina, granja y safari, guías animados (zorro y liebre ilustrados originales, cachorros por capas de respaldo y paquete autorizado local), voces en cola, música original, arte ilustrado de producción con su receta y motor 2d de respaldo. Ver [README del juego](games/circleandsnap/README.md) y [diseño](ejemplos/circleandsnap/DISENO.md).
+  - [x] 📷 **Circle & Snap**: inglés para peques con el gesto de rodear, la foto y el álbum; cocina, granja y safari, guías animados (cachorros originales azul y naranja articulados, zorro y liebre ilustrados y cachorros provisionales de respaldo, y paquete autorizado local), voces en cola, música original, arte ilustrado de producción con su receta y motor 2d de respaldo. Ver [README del juego](games/circleandsnap/README.md) y [diseño](ejemplos/circleandsnap/DISENO.md).
   - [ ] Circle & Snap: probarlo en la Lenovo con la niña (tamaños, comodidad de dibujar, comprensión oral, volumen), retos de colores y cantidades, más destinos y locuciones grabadas con permiso.
   - carreras con piezas;
   - defensa de torres colocando fichas;

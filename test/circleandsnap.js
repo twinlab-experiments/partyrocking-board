@@ -456,13 +456,13 @@ prueba("sprites: manifest, transparencia, tamaños y licencias (tools/fabrica-sp
 });
 
 // ---------------------------------------------------------------- los guías con el motor de personajes
-prueba("guías: los paquetes propios son válidos y cada hueco tiene su versión ilustrada y articulada", async () => {
+prueba("guías: los paquetes propios son válidos y cada hueco tiene su cachorro nuevo, su ilustrada y su provisional", async () => {
   const fs = require("fs");
   const M = require(path.join(__dirname, "..", "public", "lib", "personaje.js"));
   const GA = require(R + "guias.js");
   const { validarRuta } = require(path.join(__dirname, "..", "experiments", "character-rigging", "validators", "cli.js"));
   const JUEGO = path.join(__dirname, "..", "games", "circleandsnap");
-  for (const [tipo, niv] of [["ilustrado", 1], ["articulado", 3]]) {
+  for (const [tipo, niv] of [["principal", 3], ["ilustrado", 1], ["articulado", 3]]) {
     for (const hueco of Object.keys(C.guias)) {
       const ruta = path.join(JUEGO, GA.PAQUETES[tipo][hueco]);
       const inf = await validarRuta(ruta);
@@ -472,6 +472,40 @@ prueba("guías: los paquetes propios son válidos y cada hueco tiene su versión
       assert.strictEqual(P.derechos.tipo, "propio", "solo arte propio en Git");
       for (const a of ["reposo", "señalar", "pensar", "alegria", "celebrar", "animar", "andar", "hablar"]) assert.ok(M.estrategia(P, a), `${tipo}/${hueco}: ${a}`);
     }
+  }
+});
+
+prueba("cachorros azul y naranja: piezas sueltas editables (pierna derecha propia) y la pata abierta solo en el brazo que señala", () => {
+  const fs = require("fs");
+  const M = require(path.join(__dirname, "..", "public", "lib", "personaje.js"));
+  const GA = require(R + "guias.js");
+  const JUEGO = path.join(__dirname, "..", "games", "circleandsnap");
+  for (const hueco of Object.keys(C.guias)) {
+    const ruta = path.join(JUEGO, GA.PAQUETES.principal[hueco]);
+    const m = JSON.parse(fs.readFileSync(ruta, "utf8"));
+    // todas sus imágenes son sprites del juego (assets/personajes/<id>/), nada copiado junto al manifest
+    const imgs = [...Object.values(m.partes).map((x) => x.imagen), ...Object.values(m.partes).flatMap((x) => Object.values(x.variantes || {}).map((v) => v.imagen))];
+    for (const r of imgs) {
+      assert.ok(r.startsWith(`../../assets/personajes/${m.id}/`), r);
+      assert.ok(fs.existsSync(path.join(path.dirname(ruta), r)), r);
+    }
+    const huesos = Object.fromEntries(m.rig.huesos.map((h) => [h.id, h]));
+    assert.strictEqual(huesos.piernaD.parte, "piernaD"); assert.ok(!huesos.piernaD.espejo, "la pierna derecha tiene su imagen");
+    assert.ok(huesos.brazoI.z > huesos.torso.z && huesos.brazoD.z > huesos.torso.z && huesos.cabeza.z > huesos.brazoI.z, "los dos brazos delante del cuerpo y bajo la cabeza");
+  const [a0, , a1] = m.partes.pierna.caja, [b0, , b1] = m.partes.piernaD.caja;
+    assert.deepStrictEqual([b0, b1], [-a1, -a0], "la caja de la derecha es la de la izquierda en espejo");
+    // la variante: en el brazo que señala, mientras señala; el otro y el resto del tiempo, el brazo de siempre
+    const p = new M.Personaje(M.normalizar(m, path.dirname(ruta) + "/"));
+    for (const r of imgs) p.imgs[r] = { width: 1 };
+    const brazo = m.partes.brazo, abierta = brazo.variantes["señalar"].imagen;
+    assert.strictEqual(p._variante(brazo, "brazoD").imagen, brazo.imagen);
+    p.x = 500; p.señalar(900, 300); p.actualizar(0.4);
+    assert.strictEqual(p.ladoSeñala, "brazoD");
+    assert.strictEqual(p._variante(brazo, "brazoD").imagen, abierta);
+    assert.strictEqual(p._variante(brazo, "brazoI").imagen, brazo.imagen);
+    // si la variante no ha cargado, el brazo de siempre
+    delete p.imgs[abierta];
+    assert.strictEqual(p._variante(brazo, "brazoD").imagen, brazo.imagen);
   }
 });
 

@@ -22,7 +22,7 @@ node experiments/character-rigging/validators/cli.js experiments/character-riggi
 | `importers/importar.js` | Importadores: contrato de Circle & Snap, carpeta de poses, piezas con rig, hojas (del motor, TexturePacker o Aseprite) y proyectos de OpenBone. |
 | `games/circleandsnap/js/guias.js` | `GuiaAnimada`, con la misma forma que la Guía del juego, la carga de paquetes por hueco y la correspondencia de sucesos del juego a animaciones. **Activado**: ver [integración](docs/integracion.md). |
 | `character-packages/` | `templates/`: manifest de cada nivel y el contrato de privados. `examples/`: los paquetes de hoja y de OpenBone, y el índice de la demo, que incluye los cuatro de los guías (en `games/circleandsnap/personajes/`). Todos con **arte propio** (ver [paquetes](docs/paquetes.md)). |
-| `assets/test-characters/` | Cómo se hacen las piezas de prueba: los cachorros provisionales del juego, pintados con el motor 2d de la fábrica. |
+| `assets/test-characters/` | Cómo se hacen las piezas de los cachorros del juego: los provisionales, pintados con el motor 2d de la fábrica (`generar.js` y `pintar.py`), y el azul y el naranja, separados de sus sprites (`despiezar.py`, que con `--comprobar` despieza también el provisional A y lo compara con el pintado). |
 | `rigs/openbone/` | El rig de prueba hecho con el MCP de OpenBone (JSON y GIF). |
 | `exports/hojas/` | Hojas de sprites horneadas desde el rig por la demo (alternativa B). |
 | `demo/` | La página de demostración. |

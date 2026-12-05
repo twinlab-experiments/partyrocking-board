@@ -13,10 +13,11 @@
 // Qué paquete lleva cada hueco (cargar): el primero que haya de
 //   1. assets/privados/<hueco>/manifest.json   un paquete autorizado completo (cualquier nivel);
 //   2. assets/privados/personajes.json         el contrato de siempre (nivel 1, desdeContratoPrivado);
-//   3. personajes/<zorro|liebre>/              las guías ORIGINALES ilustradas (nivel 1, poses), si
-//                                              están sus sprites;
-//   4. personajes/<cachorro-a|b>/              los cachorros provisionales originales, articulados
-//                                              (nivel 3: piezas con rig y cara procedural).
+//   3. personajes/<cachorro-c|d>/              los guías ORIGINALES: el cachorro azul y el naranja,
+//                                              articulados (nivel 3: piezas con rig y cara procedural);
+//   4. personajes/<zorro|liebre>/              las guías originales ilustradas de antes (nivel 1, poses),
+//                                              si están sus sprites (y siempre con ?guias=ilustradas);
+//   5. personajes/<cachorro-a|b>/              los cachorros provisionales originales (nivel 3).
 // Sin nada de eso, o con ?motor=0 o ?sprites=0, se queda la Guia de siempre (personajes.js, dibujo por
 // código). ?privados=0 se salta 1 y 2.
 //
@@ -31,6 +32,7 @@
 
   // Los paquetes propios del juego para cada hueco (rutas relativas a la página del juego).
   const PAQUETES = {
+    principal: { bluey: "personajes/cachorro-c/manifest.json", bingo: "personajes/cachorro-d/manifest.json" },
     ilustrado: { bluey: "personajes/zorro/manifest.json", bingo: "personajes/liebre/manifest.json" },
     articulado: { bluey: "personajes/cachorro-a/manifest.json", bingo: "personajes/cachorro-b/manifest.json" },
   };
@@ -160,8 +162,9 @@
   }
 
   // Carga el paquete de cada hueco por el orden de arriba. op: { privados (bool), ilustrado (bool:
-  // están los sprites de las guías ilustradas), base ("assets/privados/") }.
-  // → Promise<{ hueco: { personaje, origen: "privado" | "contrato" | "ilustrado" | "articulado" } }>
+  // están los sprites de las guías ilustradas), principal (bool, por defecto true: false para ver las
+  // ilustradas de antes), base ("assets/privados/") }.
+  // → Promise<{ hueco: { personaje, origen: "privado" | "contrato" | "principal" | "ilustrado" | "articulado" } }>
   async function cargar(huecos, op = {}) {
     const base = op.base || "assets/privados/", out = {};
     const contrato = op.privados ? await leer(base + "personajes.json") : null;
@@ -172,8 +175,10 @@
         if (contrato && contrato[hueco] && contrato[hueco].poses && contrato[hueco].poses.reposo)
           intentos.push(["contrato", () => personajeDe(M.desdeContratoPrivado({ id: hueco, ...contrato[hueco] }, base), base)]);
       }
-      if (op.ilustrado && PAQUETES.ilustrado[hueco]) intentos.push(["ilustrado", () => leer(PAQUETES.ilustrado[hueco]).then((m) => personajeDe(m, PAQUETES.ilustrado[hueco].replace(/[^/]*$/, "")))]);
-      if (PAQUETES.articulado[hueco]) intentos.push(["articulado", () => leer(PAQUETES.articulado[hueco]).then((m) => personajeDe(m, PAQUETES.articulado[hueco].replace(/[^/]*$/, "")))]);
+      const propio = (tipo) => { const r = PAQUETES[tipo][hueco]; if (r) intentos.push([tipo, () => leer(r).then((m) => personajeDe(m, r.replace(/[^/]*$/, "")))]); };
+      if (op.principal !== false) propio("principal");
+      if (op.ilustrado) propio("ilustrado");
+      propio("articulado");
       for (const [origen, fn] of intentos) {
         const p = await fn().catch(() => null);
         if (p) { out[hueco] = { personaje: p, origen }; return; }

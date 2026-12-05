@@ -342,7 +342,7 @@
       const P = this.P, rutas = new Set();
       for (const r of Object.values(P.poses)) rutas.add(r);
       for (const h of Object.values(P.hojas)) rutas.add(h.imagen);
-      for (const p of Object.values(P.partes)) rutas.add(p.imagen);
+      for (const p of Object.values(P.partes)) { rutas.add(p.imagen); for (const v of Object.values(p.variantes || {})) rutas.add(v.imagen); }
       if (P.cara && P.cara.tipo === "capas") for (const grupo of Object.values(P.cara.capas || {})) for (const c of Object.values(grupo)) rutas.add(c.imagen);
       return Promise.all([...rutas].filter(Boolean).map((r) => {
         const url = resolver(P.base, r);
@@ -607,7 +607,7 @@
       const lista = rig.huesos.filter((h) => h.parte).slice().sort((a, b) => (a.z || 0) - (b.z || 0));
       const cara = P.cara;
       for (const h of lista) {
-        const parte = P.partes[h.parte], im = parte && this.imgs[parte.imagen], w = this.mundo[h.id];
+        const parte = this._variante(P.partes[h.parte], h.id), im = parte && this.imgs[parte.imagen], w = this.mundo[h.id];
         if (!w) continue;
         ctx.save();
         ctx.transform(...w.m);
@@ -619,6 +619,16 @@
         if (cara && cara.hueso === h.id) { ctx.save(); ctx.transform(...w.m); this._dibujarCara(ctx); ctx.restore(); }
       }
       if (op.huesos || op.articulaciones) this._dibujarEsqueleto(ctx, op);
+    }
+
+    // La imagen de una parte en este instante: su variante para la animación que suena, si la trae y
+    // ha cargado (partes.<p>.variantes: { animación: { imagen, caja } }). La de «señalar», solo en el
+    // brazo que señala.
+    _variante(parte, hueso) {
+      const v = parte && parte.variantes && parte.variantes[this.estado.clip.nombre];
+      if (!v || !this.imgs[v.imagen] || !this.imgs[v.imagen].width) return parte;
+      if (this.estado.clip.nombre === "señalar" && hueso !== this.ladoSeñala) return parte;
+      return { imagen: v.imagen, caja: v.caja || parte.caja };
     }
 
     _dibujarEsqueleto(ctx, op) {
