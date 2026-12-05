@@ -15,4 +15,6 @@ Las hojas originales no se copian tal cual a `games/circleandsnap/assets/`. Reco
 
 Solo se incluyen recursos gráficos originales del proyecto creados con ChatGPT Images y documentación técnica propia. No se incluyen imágenes, voces ni música de Bluey/Bingo, Material de franquicia, archivos domésticos ni fuentes descargadas de terceros. No se asigna una licencia pública nueva a estos archivos. La autorización del proyecto para publicar los originales no se extiende a material de terceros. La carga local de archivos autorizados sigue fuera de Git.
 
-Validación aquí: archivo PNG legible, dimensiones, transparencia y revisión visual. **Sin integración en el juego**. Los tests del estado base no validan los nuevos recursos.
+Validación aquí: archivo PNG legible, dimensiones, transparencia y revisión visual.
+
+**Integración:** la hace la receta de la fábrica, `tools/fabrica-sprites/juegos/circleandsnap/receta.json`, con `importar.py`. Recorta las celdas, limpia el alfa, encaja cada sprite en su caja y lo convierte a WebP; estos másteres no se modifican ni se cargan en el juego. Lo que no se usa y por qué está en `sin_usar` y `descartes` de la receta y en [`games/circleandsnap/ASSETS.md`](../../../games/circleandsnap/ASSETS.md). `npm test` comprueba que los sha256 de la receta son los de este inventario.

@@ -76,15 +76,17 @@ En la dirección:
 
 ## Los guías: huecos `bluey` y `bingo`
 
-Los papeles son fijos (`config.js`, `guias`): `bluey` propone los retos y `bingo` ayuda y celebra. El aspecto lo da el **paquete activo**:
+Los papeles son fijos (`config.js`, `guias`): `bluey` propone los retos y `bingo` ayuda y celebra. El aspecto lo da el **paquete activo**, por este orden:
 
-- **Por defecto: dos guías provisionales originales.** Son dos cachorros de orejas caídas dibujados para este juego (`js/arte-personajes.js`): uno crema y chocolate con pañuelo verde, otro blanco con lunares y lazo amarillo. No imitan a ningún personaje existente.
+- **Recursos autorizados de la familia** (`assets/privados/`, ver abajo), si los hay.
+- **Las guías originales ilustradas del proyecto** (arte de producción, `ilustrado/guias/`), si están sus sprites: un **zorro** con bandolera en el hueco `bluey` y una **liebre** con bufanda en el hueco `bingo`, cada uno en reposo y celebrando. Conservan el sitio y el tamaño relativo de los huecos (`bingo` a 0,82). Se animan con transformaciones (respiran, botan con aplastado, se inclinan al hablar y al señalar, se mecen al saludar) y la pose de celebrar sale en la alegría y la fiesta. Las voces son las mismas (genéricas, `tools/locuciones/`).
+- **Si no, dos guías provisionales originales por capas.** Son dos cachorros de orejas caídas dibujados para este juego (`js/arte-personajes.js`): uno crema y chocolate con pañuelo verde, otro blanco con lunares y lazo amarillo. No imitan a ningún personaje existente.
   - Van **por capas**: cuerpo, cabeza, orejas, brazos y cola.
   - La cara la dibuja el juego (`js/personajes.js`).
   - Poses: reposo, parpadeo, hablar, señalar (hacia un punto), saludar, sorpresa, alegría y celebrar.
   - Se mueven: respiran, botan con aplastado, se les balancean las orejas y la cola, y abren la boca con el volumen real de la voz.
 - **Recursos autorizados de la familia, que el juego no dibuja.** Se dejan en `assets/privados/`, carpeta que ignora Git: no entran ni en el repositorio ni en el manifest público.
-  - Si existe `assets/privados/personajes.json`, sus imágenes sustituyen a los provisionales sin tocar código.
+  - Si existe `assets/privados/personajes.json`, sus imágenes sustituyen a las guías ilustradas o a los provisionales sin tocar código.
   - El juego **solo muestra esos ficheros**. Los mueve con transformaciones (respirar, botar, inclinarse, estirarse) y cambia de imagen según la pose si el paquete trae varias.
   - `?privados=0` vuelve a los provisionales.
 
@@ -128,15 +130,16 @@ Solo `reposo` es obligatoria. `alto` es la altura en px del mundo, y `apoyo` el 
 |---|---|
 | `js/config.js` | Números: mundo 1920 × 1080, tolerancias del círculo, pistas, tiempos de la foto, ceras, guías y zonas sin objetos (guías y botones). |
 | `js/vocabulario.js` | Palabras (inglés, español, artículo, sonido) y frases con quién las dice; plantillas por palabra; retos futuros (colores, tamaños, cantidades, posiciones: `textoReto`, `cumple`). |
-| `js/escenarios.js` | Destinos como datos: fondo, música, 6 objetivos, distractores, **sitios** por tipo (estante, encimera, mesa, prado, agua, rama…) y props interactivos; `OBJETOS` con su tamaño, su silueta para el círculo, dónde pueden ir y su animación. |
+| `js/escenarios.js` | Destinos como datos: fondo, música, 6 objetivos, distractores, **sitios** por tipo (estante, encimera, mesa, prado, agua, rama…) y props interactivos; `OBJETOS` con su tamaño, su silueta para el círculo, dónde pueden ir y su animación. Y los **perfiles** de cada destino (clásico e ilustrado, ver «Gráficos»): `destino(id, perfil)`, `requeridos(id)`, `perfilPosible(id, hay)`. |
+| `js/ilustrado.js` | Los datos del arte ilustrado (GENERADO por la fábrica: `importar.py`): caja, escala, tamaño visible y origen de cada sprite. |
 | `js/reconocimiento.js` | El círculo (sin DOM), sobre la geometría común `public/lib/geometria.js` (la de Paper Ball). |
 | `js/partida.js` | Reglas de una expedición (sin DOM): reparto al azar en sitios compatibles, misiones, trazos por puntero, aciertos, fallos, pistas, toques, animales que pasean (más despacio mientras se dibuja), captura sin duplicados. |
 | `js/album.js` | El álbum (sin DOM en su lógica): progreso y pegatinas en `localStorage` (`circleandsnap.album`), miniaturas JPEG en IndexedDB (`circleandsnap`), a prueba de cuota llena. |
 | `js/arte.js` + `arte-objetos/animales/personajes/fondos.js` | **El arte como formas** (sin DOM): elipses, manchas suaves, polígonos, trazos. La misma descripción la pinta la fábrica (Pillow) y, si falta el sprite, el juego. `RIGS`: partes y articulaciones de animales y guías. |
-| `js/pintor.js` | Pinta una figura: su sprite o su dibujo por código (en caché). |
-| `js/personajes.js` | Los guías: poses, parpadeo, boca, saltos; el paquete autorizado opcional. |
-| `js/render.js` | Escena (fondo en caché, props, objetos y animales por capas), trazo de cera, tarjeta, bocadillo, mapa, álbum, polaroids, pegatinas, portada y transiciones. |
-| `js/foto.js` | La secuencia de la foto (marco, enfoque, disparo, revelar, mostrar, vuelo). |
+| `js/pintor.js` | Pinta una figura: su sprite o su dibujo por código (en caché); los sprites ilustrados, con su caja de `ilustrado.js` (sin sprite no se dibujan). |
+| `js/personajes.js` | Los guías: poses, parpadeo, boca, saltos; las guías ilustradas y el paquete autorizado opcional. |
+| `js/render.js` | Escena según el perfil (fondo en caché, props, objetos y animales por capas o ilustrados enteros), trazo de cera, tarjeta, bocadillo, mapa, álbum, polaroids con marco, pegatinas, portada y transiciones. |
+| `js/foto.js` | La secuencia de la foto (marco, enfoque, disparo, revelar, mostrar, vuelo), con la decoración ilustrada si está. |
 | `js/audio.js` | Voces (cola, atenuación de la música, boca), música y efectos. |
 | `js/ui.js`, `js/juego.js` | Botones (`mesa.alTocar`) y el arranque: entrada por Pointer Events con eventos coalescidos (como Paper Ball), bucle a paso fijo, pantallas y la captura recortada. `window.circleandsnap` para depurar y para las pruebas. |
 
@@ -160,29 +163,73 @@ Los animales se evalúan donde están al terminar el trazo y van a un 25 % de su
 
 ## Gráficos
 
-- **Arte 2D de dibujos animados, cálido y suave** (el estilo vive en `CSArte.ESTILO` y se aplica al aplanar, igual en la fábrica y en el dibujo por código). No se usa Blender ni low-poly.
-  - **Contornos** del tono de cada color, más finos, en vez de una línea oscura igual para todo.
-  - **Volumen automático:** cada forma grande con contorno lleva una media luna de sombra abajo a la derecha y un brillo arriba a la izquierda (luz desde arriba a la izquierda), sin cambiar su silueta.
-  - **Degradados de luz** en cielos, paredes y suelos, la luz de la ventana y resplandores.
-  - **Sombras suaves difuminadas** bajo muebles, árboles y rocas.
-  - **Grano suave de pintura** en los fondos (solo en los sprites).
-  - **Fondos con detalle:** azulejos, tablas del suelo, alfombra, lámpara, dibujo infantil enmarcado, cortinas de flores, utensilios colgados, imanes en la nevera, granero con pajar, árboles con manzanas, nenúfares, bruma en las colinas, flores…
-  - Los fondos tienen menos contraste que los objetos que hay que encontrar.
-- **Sprites:** los genera la fábrica (`tools/fabrica-sprites/`, **motor 2d**), con Pillow y supermuestreo ×4, a partir de las formas de `js/arte*.js`.
-  - Son 63, en WebP con transparencia: 3 fondos, 55 piezas de objetos y animales, 10 capas de guías y 5 props.
-  - Inventario en [`ASSETS.md`](ASSETS.md); hoja de contacto en `tools/fabrica-sprites/juegos/circleandsnap/revision/`.
-  - El dibujo por código pinta las mismas formas: con `?sprites=0` se ve casi igual.
+Cada destino tiene **dos perfiles coherentes** (`escenarios.js`). Un perfil es su fondo, sus sitios, sus props (y sus zonas de toque) y sus figuras, y **nunca se mezcla** con el otro:
+
+- **Ilustrado**: el arte de producción (`ejemplos/circleandsnap/produccion/`), importado por la fábrica con su receta (ver abajo). Se juega si están **todos** sus sprites: el fondo, las nueve figuras y las capas de sus props.
+- **Clásico**: el dibujo por código de `js/arte*.js`, con sus sitios y props de siempre. Se juega si falta cualquiera de esos sprites o con `?sprites=0`; su fondo se pinta siempre por código, porque `fondos/<destino>.webp` es el ilustrado.
+
+El perfil se decide al empezar la escena, cuando ya está todo cargado, y no cambia en la partida. La foto recorta la escena de su perfil.
+
+**Perfil ilustrado:**
+- **Fondos** de 1672 × 941 llevados a 1920 × 1080 con **una sola escala** (× 1,1483), sin deformar. Los sitios y los props están medidos sobre la ilustración; se revisan con las superposiciones de `tools/fabrica-sprites/juegos/circleandsnap/revision/`.
+  - **Cocina:**
+    - **sitios:** baldas de la derecha y encimera del fondo («estante»), la isla («encimera») y la mesa;
+    - **props:** la nevera está a la izquierda y abre el congelador fundiendo su placa registrada; la olla echa vapor sobre el fogón, el pothos cuelga de la balda y por la ventana pasa un pájaro.
+  - **Granja:**
+    - **props:** las aspas giran sobre el molino, porque el fondo lleva el parche de su placa sin las aspas pintadas; el granero, el sol y la charca brillan al tocarlos; pasan nubes y se mece la hierba;
+    - **animales:** el pato nada en la charca.
+  - **Safari:**
+    - **animales:** el mono y el loro se posan en las rocas, la rana está en la charca y la mariposa vuela lejos de la tarjeta de la misión;
+    - **props:** de la acacia caen hojas, el sol brilla y la charca hace ondas.
+- **Figuras enteras.** Los animales no usan el rig de piezas del clásico. Cada uno lleva una animación ligera: respira, bota al andar, se inclina y de vez en cuando cambia a su **pose** (pastar, picotear, levantar la pata, aletear, saltar…). Mira hacia donde anda.
+  - La **silueta para el círculo** es la de su dibujo: la elipse de su tamaño visible, sin tocar las tolerancias del reconocimiento.
+  - Si falta una pose, sigue en reposo; si falta una figura, se juega el perfil clásico.
+- **Portada y mapa** ilustrados. En el mapa, cada destino se toca sobre su dibujo (la casa, el granero y el molino, la sabana con la charca) o sobre su cartel; el cartel lleva el nombre, las seis fotos y la medalla.
+- **Álbum** con la doble página ilustrada:
+  - las fotos van en marcos ilustrados, amarillo en la cocina, turquesa en la granja y de estrellas en el safari, estirados por nueve trozos para no deformar las esquinas;
+  - la instantánea que vuela lleva el marco de foto;
+  - pegatinas ilustradas de estrella, medalla y destino;
+  - la tapa del álbum en el mapa.
+- **Iconos ilustrados** en los botones de repetir, álbum y sonido. El mapa, girar, el nivel, borrar y el sonido apagado conservan el suyo. Los botones HTML, sus ids, `aria-label`, foco y estados no cambian.
+- **Foto:** las esquinas y la mira del enfoque, un destello **dentro del marco**, un brillo detrás de la foto que se enseña y una estela en el vuelo. Con `?efectos=poco` son más suaves; con `nada`, solo quedan las esquinas y la mira. Nada de esto cambia el disparo, el recorte ni el álbum.
+
+**Perfil clásico** (y respaldo):
+- **Arte 2D de dibujos animados, cálido y suave.** El estilo vive en `CSArte.ESTILO` y se aplica al aplanar, igual en la fábrica y en el dibujo por código; no hay Blender ni low-poly:
+  - **contornos** del tono de cada color;
+  - **volumen** en media luna;
+  - **degradados de luz**;
+  - **sombras suaves**;
+  - **grano de pintura** en los sprites;
+  - **fondos con detalle**.
 - **Animaciones:**
-  - los cuadrúpedos (vaca, caballo, cerdo, oveja, gato, perro, león, elefante, jirafa y cebra) andan con las patas por capas, pastan, cabecean y parpadean;
+  - los cuadrúpedos andan con las patas por capas, pastan, cabecean y parpadean;
   - las gallinas picotean y el pato flota con ondas;
-  - el mono se columpia colgado de una liana, la mariposa aletea y vuela, la rana salta y el loro se balancea;
-  - la comida se tambalea de vez en cuando;
-  - en la escena hay nubes y pájaros, una ventana con cielo, el reloj con sus agujas, vapor de la olla (`MesaEfectos`), el molino, el sol y la hierba que se mece.
-- **Efectos (`MesaEfectos`):** purpurina en la punta de la cera, destello y estrellitas del disparo, estela de estrellitas del vuelo, corazones y estrellitas al tocar, confeti de fiesta y vapor. Con `?efectos=poco|nada` se reducen o desaparecen, y se mantiene toda la respuesta funcional (marco, foto, voces). No hay destellos a pantalla completa.
+  - el mono se columpia de una liana, la mariposa aletea, la rana salta y el loro se balancea;
+  - nubes, pájaros, ventana con cielo, reloj, vapor de la olla (`MesaEfectos`), molino, sol y hierba.
+
+**Sprites:** los genera la fábrica (`tools/fabrica-sprites/fabricar.sh circleandsnap`). Son 141 WebP:
+- **60 del dibujo por código** (motor 2d): 45 piezas de objetos y animales, 10 capas de guías y 5 props;
+- **81 del arte ilustrado** (`importar.py`):
+  - 3 fondos y 2 pantallas;
+  - 9 objetos de cocina y 16 animales con su pose;
+  - 4 guías;
+  - 15 de interfaz y 6 efectos;
+  - 10 props.
+
+El inventario está en [`ASSETS.md`](ASSETS.md). Las capturas comparables, de antes y de después, están en `tools/fabrica-sprites/juegos/circleandsnap/revision/`.
+
+**Efectos (`MesaEfectos`):**
+- purpurina en la punta de la cera;
+- destello y estrellitas del disparo;
+- estrellitas del vuelo;
+- corazones y estrellitas al tocar;
+- confeti de fiesta.
+
+Con `?efectos=poco|nada` se reducen o desaparecen, y se mantiene toda la respuesta funcional (marco, foto y voces). No hay destellos a pantalla completa.
 
 ## Pruebas
 
-- **`npm test` (`test/circleandsnap.js`, 24 pruebas):**
+- **`npm test` (`test/circleandsnap.js`, 31 pruebas):**
   - círculos perfectos, irregulares, ovalados, al revés, casi cerrados y pasados de largo;
   - C abierta, línea, toque y zigzag;
   - círculos enormes, ambiguos, «casi», vacíos y circulito encima;
@@ -195,15 +242,29 @@ Los animales se evalúan donde están al terminar el trazo y van a un 25 % de su
   - toques;
   - álbum (páginas, medalla, recarga, borrar, cuota llena);
   - vocabulario, retos futuros, datos y arte dentro de su caja;
+  - **perfil ilustrado:**
+    - no se mezcla con el clásico: fondo, sitios, props y figuras van juntos, y la partida usa las figuras de su perfil;
+    - solo se elige si están todos sus sprites; si falta uno, se juega el clásico;
+    - el arte está activo: manifest, datos y sprites, y `validar.js` comprueba que nada los sobrescribe;
+    - sin solapes y fuera de los guías, los botones y la tarjeta, en pantalla, en 25 semillas;
+    - cada objetivo se fotografía con un círculo tembloroso y las tolerancias de siempre;
+    - los props se tocan sobre algo que se ve;
+    - la receta: los másteres son los del inventario, el catálogo y el respaldo por código;
   - validación de sprites.
-- **`npm run e2e` (`test/e2e/circleandsnap.js`, 7 pruebas en Chromium):**
+- **`npm run e2e` (`test/e2e/circleandsnap.js`, 13 pruebas en Chromium):**
   - portada → mapa → cocina con toques;
   - la cocina entera con el ratón: seis fotos JPEG capturadas, fiesta, álbum, y el álbum sigue al **recargar** (IndexedDB);
   - fallo amable, repetir y círculo enorme;
   - **dos dedos a la vez** con toques reales (CDP): una foto;
   - sin sprites y sin efectos;
   - voces locales (o del sistema);
-  - pestañas del álbum y tocar una foto dice su palabra.
+  - pestañas del álbum y tocar una foto dice su palabra;
+  - **arte ilustrado activo** en los tres destinos, con las guías originales, los iconos y ninguna imagen rota;
+  - **la foto recorta el fondo ilustrado** que se ve, no el clásico;
+  - si falta un sprite, **ese destino juega el clásico entero**;
+  - **vista girada** 180°: el mapa y el círculo;
+  - una **foto pegada al borde**;
+  - `?efectos=nada` sin aclarar la pantalla fuera del marco.
   - Comprueba la consola. Los 404 esperados no cuentan: el paquete privado o las voces sin generar.
 
 ## Pruebas pendientes en la mesa (Lenovo T24D)
@@ -215,6 +276,9 @@ No se ha validado nada en la mesa real: las pruebas en Chromium no sustituyen a 
 - **Toques sin querer:** la palma apoyada mientras dibuja, y si los botones están bien colocados.
 - **Dos manos a la vez:** padre o madre e hija.
 - Rendimiento a 60 fps con los efectos, y si `?efectos=poco` es más agradable.
+- **Arte ilustrado en la pantalla real:**
+  - si los objetos pequeños se distinguen bien sobre los fondos pintados, que tienen más detalle que los clásicos: el huevo y la zanahoria en las baldas, el pollo junto a la cerca, la rana en la charca;
+  - si el peso de los WebP (3,7 MB en total) carga rápido en la mesa.
 
 ## Evolución
 

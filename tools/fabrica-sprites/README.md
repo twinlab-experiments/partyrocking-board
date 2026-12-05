@@ -16,7 +16,7 @@ Los juegos **no** dependen de esto: solo usan las imágenes de su carpeta `asset
 | 🐣 Tiny Rescue | [`juegos/tinyrescue/`](juegos/tinyrescue/README.md) | 36 sprites (tinis, piezas de madera, casas, elementos, decoración, nubes y texturas del terreno), en vista lateral |
 | ✏️ Paper Ball | [`juegos/paperball/`](juegos/paperball/README.md) | 29 sprites de papel recortado (la bola, la papelera, las máquinas por trozos, decorados, la cera con cara y la cartulina), de frente |
 | 🚀 Starship Arena | [`juegos/starshiparena/`](juegos/starshiparena/README.md) | 15 sprites de juguetes espaciales vistos desde arriba (naves en dos colores, meteoritos, dron, núcleo, energía, recarga, agujero negro, base y planetas) |
-| 📷 Circle & Snap | [`juegos/circleandsnap/`](juegos/circleandsnap/README.md) | 63 sprites 2D planos con el **motor 2d** (sin Blender): 3 fondos, comida, 16 animales (los de cuatro patas por partes: cuerpo, cabeza y pata), los dos guías provisionales por capas y los props |
+| 📷 Circle & Snap | [`juegos/circleandsnap/`](juegos/circleandsnap/README.md) | 141 sprites sin Blender. **60 del motor 2d**, el perfil clásico: comida, 16 animales (los de cuatro patas por partes: cuerpo, cabeza y pata), los dos guías provisionales por capas y los props. **81 del arte ilustrado de producción**, importado con su receta (`importar.py`): fondos, pantallas, objetos y animales enteros con su pose, guías, interfaz, efectos y props |
 
 ## Qué hace falta
 
@@ -108,6 +108,12 @@ El estilo común (`nucleo/estilo.py`) define:
 - `juego.json` lleva `"motor": "2d"` y `"supermuestreo"`;
 - el dibujo vive en el juego como formas (`games/circleandsnap/js/arte.js` y su formato);
 - `juegos/<id>/exportar.js` escribe las figuras aplanadas, cada una con su `ruta`, su `caja` alrededor del apoyo y su `escala`.
+
+**Arte importado con receta** (Circle & Snap): si existe `juegos/<id>/importar.py`, `fabricar.sh` lo ejecuta después del dibujo (pasándole `--solo`).
+- Lee su `receta.json`: de qué máster, con su sha256, sale cada sprite, qué celda, la limpieza, la medida, el ancla y la caja.
+- Lo que la receta marca con `"reemplaza"` no lo pinta el motor 2d.
+- La importación no reescribe lo que ya está bien: `importados.json` guarda la firma y el sha256 de cada salida, y `validar.js` falla si otra cosa lo sobrescribe.
+- El catálogo conserva las dos fuentes: lo procedural y lo importado.
 
 **Recursos privados:** `generar-manifest.js` se salta las carpetas `privados/` (recursos con derechos que aporta el usuario, fuera de Git). No entran en el manifest público ni en la validación.
 
