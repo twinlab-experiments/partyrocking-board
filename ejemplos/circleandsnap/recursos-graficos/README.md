@@ -1,22 +1,34 @@
-# Circle & Snap — recursos gráficos externos
+# Circle & Snap — evaluación de recursos gráficos
 
-Inventario de fuentes para evaluar con el importador de personajes. No contiene archivos gráficos de terceros. El repositorio es público; mantener los recursos locales fuera de Git y del bundle público hasta comprobar permisos de redistribución.
+Evaluación 2026-12-05. Los PDF se consultaron mediante navegador; no se descargaron localmente por falta de acceso de red del entorno. No se incluyen binarios externos en Git.
 
-| Prioridad | Recurso | Formato / utilidad | Fuente |
-|---|---|---|---|
-| 1 | Jumping Jack oficial | PDF, plantilla con piezas separadas; comprobar páginas y articulaciones | https://www.bluey.tv/wp-content/uploads/2019/06/Bluey-Jumping-Jack-Accessible.pdf |
-| 2 | Where's Bingo | PDF, cuatro poses existentes | https://www.bluey.tv/wp-content/uploads/2024/12/Bluey_Minisodes_WheresBingo_Activity_A4.pdf |
-| 3 | FreeSVGDownload | SVG/PNG, Bluey 6 capas y Bingo 5 por color, no rig anatómico; uso personal anunciado | https://www.freesvgdownload.com/bluey-free-svg-files/ |
-| 4 | Comic Studio | Colección de imágenes; disponibilidad de poses y permisos pendientes | https://bluey2.comic.studio/ |
-| 5 | Paper Tube Toys | PDF, piezas de manualidades | https://www.bluey.tv/wp-content/uploads/2020/04/Bluey-and-Bingo-Paper-Tube-Craft.pdf |
-| 6 | Puppet Show | Plantillas oficiales de personajes y accesorios | https://www.bluey.tv/make/puppet-show/ |
+| Recurso | Resultado | Fuente |
+|---|---|---|
+| Jumping Jack | Verificado visualmente: 3 páginas, ambos personajes, cabeza y torso unidos, dos brazos, dos piernas, cola, marcas de pivotes. Sin codos, rodillas ni cara independiente. Prioridad alta. | https://www.bluey.tv/wp-content/uploads/2019/06/Bluey-Jumping-Jack-Accessible.pdf |
+| Where's Bingo | Verificado visualmente: 2 páginas, 8 poses, una de medio cuerpo. Útil para intercambio de poses, no animación continua. Prioridad alta. | https://www.bluey.tv/wp-content/uploads/2024/12/Bluey_Minisodes_WheresBingo_Activity_A4.pdf |
+| Paper Tube Toys | PDF de 3 páginas, plantillas para ambos personajes, cejas y orejas separadas, pensado para manualidades con papel de colores. Prioridad baja. | https://www.bluey.tv/wp-content/uploads/2020/04/Bluey-and-Bingo-Paper-Tube-Craft.pdf |
+| Puppet Show | PDF oficial de 5 páginas localizado, composición visual pendiente de inspección. | https://www.bluey.tv/wp-content/uploads/2021/04/PuppetPlay-Puppets.pdf |
+| FreeSVGDownload | Página inaccesible en la prueba; capas y archivos no verificados. | https://www.freesvgdownload.com/bluey-free-svg-files/ |
+| Comic Studio | Página inaccesible en la prueba; poses no verificadas. | https://bluey2.comic.studio/ |
 
-## Evaluación técnica
+## Descarga local
 
-1. Inspeccionar Jumping Jack: piezas, transparencia, pivotes, resolución y si el PDF contiene vectores.
-2. Evaluar los SVG: grupos por color frente a grupos anatómicos.
-3. Inventariar poses existentes para un reproductor de imágenes completas.
-4. Validar el importador con recursos propios de prueba y mantener el runtime desacoplado de los personajes.
-5. Registrar procedencia, condiciones de uso y limitaciones de cada paquete antes de incorporarlo.
+Desde la raíz del repositorio, ejecutar en PowerShell. La carpeta se excluye localmente de Git; no añadir los PDF al bundle público.
 
-No se ha verificado un spritesheet completo ni un rig profesional de ambos personajes. No se han descargado ni probado los archivos en esta fase.
+```powershell
+$dir = 'ejemplos/circleandsnap/recursos-graficos/local'
+New-Item -ItemType Directory -Force $dir | Out-Null
+Add-Content .git/info/exclude "`n/$dir/"
+$files = @{
+ 'jumping-jack.pdf' = 'https://www.bluey.tv/wp-content/uploads/2019/06/Bluey-Jumping-Jack-Accessible.pdf'
+ 'wheres-bingo.pdf' = 'https://www.bluey.tv/wp-content/uploads/2024/12/Bluey_Minisodes_WheresBingo_Activity_A4.pdf'
+ 'paper-tube.pdf' = 'https://www.bluey.tv/wp-content/uploads/2020/04/Bluey-and-Bingo-Paper-Tube-Craft.pdf'
+ 'puppet-show.pdf' = 'https://www.bluey.tv/wp-content/uploads/2021/04/PuppetPlay-Puppets.pdf'
+}
+foreach ($name in $files.Keys) { Invoke-WebRequest -Uri $files[$name] -OutFile (Join-Path $dir $name) -ErrorAction Stop }
+Get-ChildItem $dir
+```
+
+## Siguiente paso
+
+Comprobar estructura vectorial de los PDF con herramientas locales. Priorizar rig simple de cinco articulaciones con componentes existentes y biblioteca de poses de Bingo. No hay rig profesional ni spritesheet continuo verificado. Las referencias maestras 01-bluey-oficial.png y 02-bingo-oficial.png no se encontraron en main por API (404); comprobar copia local.
