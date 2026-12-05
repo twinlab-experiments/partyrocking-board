@@ -6,9 +6,20 @@
  "supermuestreo": 4,
  "tamanos": {},
  "revision": {
-  "borde_libre": ["fondos"],
-  "poco_visible": {},
+  "borde_libre": [
+   "fondos",
+   "pantallas"
+  ],
+  "poco_visible": {
+   "ilustrado/fx": 0.01,
+   "ilustrado/props": 0.01,
+   "ilustrado/ui": 0.01
+  },
   "variantes_iguales": "",
-  "opacos": ["fondos"]
- }
+  "opacos": [
+   "fondos",
+   "pantallas"
+  ]
+ },
+ "receta": "receta.json"
 }

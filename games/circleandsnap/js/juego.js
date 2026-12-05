@@ -29,14 +29,22 @@
   const S = {
     pantalla: "portada", t: 0, partida: null, foto: null, muertos: [], tarjeta: 0, bocadillo: null,
     trans: null, albumDestino: "kitchen", tocada: null, giro: null, girada: false, nuevo: null, finEscena: null,
+    listo: false,
   };
 
   // ---------------------------------------------------------------- carga
-  Promise.all([sprites.cargar(), album.cargar(), q.get("voces") === "sistema" ? null : sonido.cargarVoces(), CSPersonajes.cargarPrivados()]).then(([, , , privados]) => {
+  // (hasta que están los sprites no se empieza ninguna escena: el perfil de cada destino, clásico o
+  // ilustrado, se decide con lo que haya cargado y ya no cambia durante la partida)
+  const cargado = Promise.all([sprites.cargar(), album.cargar(), q.get("voces") === "sistema" ? null : sonido.cargarVoces(), CSPersonajes.cargarPrivados()]).then(([, , , privados]) => {
     pintor.vaciar(); render.olvidarFondos();
+    for (const [hueco, g] of Object.entries(guias)) g.ilustrada = CSPersonajes.ilustradaPara(hueco, pintor);
     if (privados) for (const [hueco, d] of Object.entries(privados)) guias[hueco].privado = d;
+    ui.iconos(sprites);
+    S.listo = true;
     ui.estado();
   });
+  // El perfil de un destino: el ilustrado si están todos sus sprites; si no (o con ?sprites=0), el clásico.
+  const perfilDe = (id) => (S.listo ? E.perfilPosible(id, (fig) => pintor.hay(fig)) : "clasico");
 
   // ---------------------------------------------------------------- voces y guías
   sonido.alHablar = (quien, frase) => {
@@ -53,7 +61,7 @@
   }
 
   function empezarEscena(id) {
-    const d = E.destino(id);
+    const d = E.destino(id, perfilDe(id));
     S.partida = new CSPartida(C, d, { semilla: Number(q.get("semilla")) || Date.now() % 1e9, nivel: ajustes.nivel, hechas: album.hechas(id) });
     S.foto = null; S.muertos = []; S.tarjeta = 0; S.finEscena = null;
     efectos.vaciar(); render.props = {};
@@ -84,7 +92,7 @@
       guias.bingo.poner("sorpresa", 0.8);
       const btn = document.getElementById("btn-album").getBoundingClientRect();
       const destino = render.aMundo(btn.left + btn.width / 2, btn.top + btn.height / 2, S.girada);
-      S.foto = new CSFoto(C, { poligono: resultado.poligono, color: resultado.color, forma: p.forma(objeto), palabra, destino }, {
+      S.foto = new CSFoto(C, { poligono: resultado.poligono, color: resultado.color, forma: p.forma(objeto), palabra, destino, efectos: efectos.nivel }, {
         alDisparo: (f) => {
           capturar(f, p);
           sonido.obturador();
@@ -145,7 +153,8 @@
       if (prop) {
         render.tocarProp(prop);
         if (prop.sonido && sonido[prop.sonido]) sonido[prop.sonido]();
-        if (prop.tipo === "sol") efectos.lanzar("estrellitas", prop.x, prop.y, { n: 8, capa: "arriba" });
+        const [px, py] = prop.zona ? [(prop.zona[0] + prop.zona[2]) / 2, (prop.zona[1] + prop.zona[3]) / 2] : [prop.x, prop.y];
+        if (prop.tipo === "sol" || prop.tipo === "brillo" || prop.tipo === "pintado") efectos.lanzar("estrellitas", px, py, { n: 8, capa: "arriba" });
       }
     });
 
@@ -236,6 +245,7 @@
         decir("elige");
       });
     } else if (z.tipo === "destino") {
+      if (!S.listo) return;                           // (aún cargando: el perfil no está decidido)
       sonido.boton(); sonido.callarTodo();
       decir(z.id);
       guias.bluey.poner("alegria", 1.2);
@@ -293,7 +303,8 @@
     if (p && S.pantalla === "escena") {
       const ver = ajustes.nivel === 1 || p.pista >= 2;
       S.tarjeta = p.estado === "mision" && ver ? Math.min(1, S.tarjeta + dt * 3) : Math.max(0, S.tarjeta - dt * 3);
-      if (p.destino.id === "kitchen") { const o = p.destino.props.find((x) => x.id === "olla"); efectos.seguir("olla", "vapor", o.x, o.y - 120, { capa: "arriba" }); }
+      // (la olla del clásico echa vapor de partículas; la ilustrada lleva su vapor dibujado)
+      if (p.destino.id === "kitchen" && p.destino.perfil === "clasico") { const o = p.destino.props.find((x) => x.id === "olla"); if (o) efectos.seguir("olla", "vapor", o.x, o.y - 120, { capa: "arriba" }); }
     }
     if (S.tocada) { S.tocada.u -= dt * 1.5; if (S.tocada.u <= 0) S.tocada = null; }
     if (S.giro != null) { S.giro += dt * 3; if (S.giro >= 1) S.giro = null; }
@@ -327,8 +338,8 @@
     render.terminar();
   }
 
-  // Empezar directamente en un destino (pruebas y adultos con prisa).
-  if (E.destino(q.get("destino"))) { S.pantalla = "escena"; sonido.musicaDe(q.get("destino")); empezarEscena(q.get("destino")); }
+  // Empezar directamente en un destino (pruebas y adultos con prisa), cuando esté todo cargado.
+  if (E.destino(q.get("destino"))) cargado.then(() => { S.pantalla = "escena"; sonido.musicaDe(q.get("destino")); empezarEscena(q.get("destino")); ui.estado(); });
   ui.estado();
   requestAnimationFrame(bucle);
 
@@ -336,6 +347,8 @@
   raiz.circleandsnap = {
     S, album, sonido, render, guias, efectos,
     get partida() { return S.partida; },
+    get listo() { return S.listo; },
+    perfilDe,
     // La silueta de un objeto en px de pantalla (para dibujar un círculo a su alrededor).
     forma(palabra) {
       const p = S.partida, o = p && p.objeto(palabra);

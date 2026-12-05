@@ -9,6 +9,10 @@
 # bordes suaves) y deja los PNG en la carpeta de sprites del juego. Escribe salida/<juego>/
 # generados.txt (para pasarlos a WebP) y juegos/<juego>/catalogo.json (fuente y licencia).
 #
+# Si el juego tiene una receta de arte importado («receta» en juego.json; Circle & Snap: el arte
+# ilustrado de producción), las salidas que la receta marca con «reemplaza» (p. ej. fondos/kitchen)
+# son suyas: aquí no se pintan ni se sobrescriben, y el catálogo conserva lo que no es procedural.
+#
 # Figura plana: {id, ruta, caja [x0, y0, x1, y1], escala, opaca, notas, formas}; cada forma es
 # {pts, fill, borde, bw, alfa, vol, difuso} (polígono con contorno; fill: color o degradado lineal o
 # radial; vol: media luna de sombra y brillo; difuso: px de desenfoque) o {pts, linea, color, ancho,
@@ -153,8 +157,14 @@ def main():
     with open(os.path.join(J["salida"], "figuras.json"), encoding="utf-8") as f:
         figuras = json.load(f)
     S = int(J.get("supermuestreo", 4))
+    reservados = set()
+    if J.get("receta"):
+        with open(os.path.join(J["dir"], J["receta"]), encoding="utf-8") as f:
+            reservados = {s["id"] for s in json.load(f)["salidas"] if s.get("reemplaza")}
     generados, catalogo = [], []
     for fig in figuras:
+        if fig["id"] in reservados:
+            continue                       # (lo pone la receta: ver juegos/<juego>/importar.py)
         catalogo.append({"id": fig["id"], "ruta": fig["ruta"], "tam": [int(round((fig["caja"][2] - fig["caja"][0]) * fig["escala"])), int(round((fig["caja"][3] - fig["caja"][1]) * fig["escala"]))],
                          "categoria": fig["id"].split("/")[0], "fuente": "procedural", "licencia": LICENCIAS["procedural"], "notas": fig.get("notas", "")})
         if solo and fig["id"] not in solo:
@@ -173,7 +183,12 @@ def main():
         print(f"  ✓ {fig['ruta']} {im.size[0]}×{im.size[1]}")
     with open(os.path.join(J["salida"], "generados.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(generados))
-    with open(os.path.join(J["dir"], "catalogo.json"), "w", encoding="utf-8") as f:
+    ruta_cat = os.path.join(J["dir"], "catalogo.json")
+    if os.path.exists(ruta_cat):
+        with open(ruta_cat, encoding="utf-8") as f:
+            propios = {c["id"] for c in catalogo}
+            catalogo += [c for c in json.load(f) if c.get("fuente") != "procedural" and c["id"] not in propios]
+    with open(ruta_cat, "w", encoding="utf-8") as f:
         json.dump(catalogo, f, ensure_ascii=False, indent=1)
     print(f"{len(generados)} sprites generados")
 

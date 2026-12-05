@@ -1,0 +1,1397 @@
+{
+ "formato": 1,
+ "juego": "circleandsnap",
+ "origen": "ejemplos/circleandsnap/produccion/originales",
+ "metadatos": "games/circleandsnap/js/ilustrado.js",
+ "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+ "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+ "sin_usar": [
+  "kitchen/kitchen_fridge_door.png",
+  "kitchen/kitchen_clean_plate.png"
+ ],
+ "masters": {
+  "kitchen/kitchen_background.png": "888d38bcd7394bab91463a3193da904aed51f2f63182d035255f3e0fe22518e5",
+  "kitchen/kitchen_food_sheet_v2.png": "023ee3d98f621c3f5b331ca14324ff9fa2d7a68a8139340af602f84ce75c2022",
+  "kitchen/kitchen_objects_sheet.png": "fb2bac4c985292e8e5eb631e887eb42ba76d295cfcf181a2acd69925bd876021",
+  "kitchen/kitchen_ambient_elements_v2.png": "a8ac736198aec5ad1676d3e23b637d7a82328dbd760a71148f3ba11d29fabfd6",
+  "kitchen/kitchen_fridge_plate.png": "291ed3bfd4a671f5e27ed8975509de847c957e6521d0940c7ed1f58be51ac3ae",
+  "guias/original_guides_sheet.png": "eaeac02be526ccf0c5c63f804297e1e976f3f2f8ed9318a7bb1777db23ed911f",
+  "ui/ui_title_background.png": "2aef363664c87a97783ad8eac382453051dfaf742bf9bba10e7c383420ee1b25",
+  "ui/ui_adventure_map.png": "8a4c3071c8d63f3704cac1ad38b0ee450f9197bae60de21f3ad49e8187477bb9",
+  "ui/album_cover.png": "df9b25c2df863f661398b47fc900d7867cceac35c4d0542053e27a206c2a3a9b",
+  "ui/album_page.png": "a1be9bb8b125d7ed14743e52338bf4ffc0fb18a031e67d799e4364368b34fe17",
+  "ui/album_frames_sheet.png": "1d25036bdaf8f8ef3c958729db81ea197a4aefa8516ca16ced1aaf4fc3728937",
+  "ui/ui_icons_sheet.png": "936542b2caa6157504938ff9a89394bd23b4d27db26918ed284f9423952ec707",
+  "ui/reward_stickers_sheet.png": "a85f6cffef1762c706926083adbb875f3062e93e22015839e74b5b0f9f9858ea",
+  "ui/photo_fx_sheet.png": "11d848f5ba7edf4df144166b5b85a2463cf36faad93611351cf21e09b260131f",
+  "farm/farm_background.png": "c1db0686e80068b52918c53e9180b7ade57af00588aa004273487ffd09d8d9d7",
+  "farm/farm_animals_a_sheet.png": "520c49033d471466426fd2f76b977c76e501ad8db1b9199f6ba3c2fa6dd773f1",
+  "farm/farm_animals_b_sheet.png": "91276495385dda5df36226198ee2d23647beff13d8566973b18713f089a50d4c",
+  "farm/farm_poses_a_sheet.png": "aacd804c2dcec0660aa03076fee2292e31f2e348977595d3e09318bc883f66fa",
+  "farm/farm_poses_b_sheet.png": "9c58a8cf268e639825383b99fbc9a6ec08f6accc3cb61b29201464a5af8b2df4",
+  "farm/farm_environment_sheet.png": "9410152a2c3b640c872cfdd5a787ed2095a8efd57f39623925de87ad6e60b1cf",
+  "farm/farm_windmill_plate.png": "0f17ed3ccb4b6ff3be30d6f464a65a8c4dcbef0e16ce40ca0641c2fdf819fa05",
+  "safari/safari_background.png": "4944fd32030b1c691b934f33d5f2c0292caa25d92b8053b2f4bbff9f1412c584",
+  "safari/safari_animals_a_sheet.png": "3b0ab6ae40e9cc8fb99985203caeb8df67ee12abe0a476502ba6640a92603155",
+  "safari/safari_animals_b_sheet.png": "5e39d24a9aff5c45e575e8852c3e292565c49082fe2ff8eaea04010a6ad5b253",
+  "safari/safari_poses_a_sheet.png": "63239276aa37340dcdb2d3780675290e2b8a257c80db431d9d1316aec5ded197",
+  "safari/safari_poses_b_sheet.png": "c785a7cfe2d47f1bda33147acf92cd3729ee8686a13ac9bea7e499fd90916294",
+  "safari/safari_environment_sheet.png": "828790ff1f965bd4312fd6f631bb6b007740f7a719655375fe4031be07ca7157"
+ },
+ "salidas": [
+  {
+   "id": "fondos/kitchen",
+   "tipo": "fondo",
+   "origen": "kitchen/kitchen_background.png",
+   "reemplaza": true,
+   "notas": "cocina ilustrada (sin objetivos), 1672×941 → 1920×1080 cubriendo, escala única"
+  },
+  {
+   "id": "ilustrado/props/kitchen-nevera-abierta",
+   "tipo": "capa",
+   "origen": "kitchen/kitchen_fridge_plate.png",
+   "rect": [
+    80,
+    114,
+    296,
+    354
+   ],
+   "pluma": 6,
+   "notas": "la puerta de arriba de la nevera abierta (placa registrada con el fondo), solo el congelador"
+  },
+  {
+   "id": "ilustrado/objetos/apple",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "alto": 135,
+   "notas": "apple"
+  },
+  {
+   "id": "ilustrado/objetos/banana",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "ancho": 190,
+   "giro": -30,
+   "notas": "banana"
+  },
+  {
+   "id": "ilustrado/objetos/milk",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "alto": 190,
+   "notas": "milk"
+  },
+  {
+   "id": "ilustrado/objetos/bread",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "ancho": 210,
+   "notas": "bread"
+  },
+  {
+   "id": "ilustrado/objetos/cheese",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "ancho": 175,
+   "notas": "cheese"
+  },
+  {
+   "id": "ilustrado/objetos/egg",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    2,
+    1
+   ],
+   "alto": 105,
+   "notas": "egg (distractor)"
+  },
+  {
+   "id": "ilustrado/objetos/spoon",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_objects_sheet.png",
+   "rejilla": [
+    3,
+    1
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "ancho": 220,
+   "giro": -46,
+   "notas": "spoon"
+  },
+  {
+   "id": "ilustrado/objetos/cup",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_objects_sheet.png",
+   "rejilla": [
+    3,
+    1
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "alto": 112,
+   "notas": "cup (distractor)"
+  },
+  {
+   "id": "ilustrado/objetos/carrot",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_objects_sheet.png",
+   "rejilla": [
+    3,
+    1
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "ancho": 210,
+   "giro": -45,
+   "notas": "carrot (distractor)"
+  },
+  {
+   "id": "ilustrado/props/kitchen-olla",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_ambient_elements_v2.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "ancho": 150,
+   "notas": "olla sobre el fuego (ambiente)"
+  },
+  {
+   "id": "ilustrado/props/kitchen-vapor",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_ambient_elements_v2.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "alto": 130,
+   "limpieza": {
+    "suave": true,
+    "luz": true,
+    "luz_gamma": 1.5,
+    "halo": 10
+   },
+   "notas": "vapor de la olla"
+  },
+  {
+   "id": "ilustrado/props/kitchen-hojas",
+   "tipo": "sprite",
+   "origen": "kitchen/kitchen_ambient_elements_v2.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "alto": 150,
+   "ancla": "arriba",
+   "notas": "rama colgante de la planta (se mece)"
+  },
+  {
+   "id": "ilustrado/guias/zorro-reposo",
+   "tipo": "sprite",
+   "origen": "guias/original_guides_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "alto": 330,
+   "notas": "guía original: zorro en reposo"
+  },
+  {
+   "id": "ilustrado/guias/zorro-celebrar",
+   "tipo": "sprite",
+   "origen": "guias/original_guides_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "como": "ilustrado/guias/zorro-reposo",
+   "notas": "guía original: zorro celebrando"
+  },
+  {
+   "id": "ilustrado/guias/liebre-reposo",
+   "tipo": "sprite",
+   "origen": "guias/original_guides_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "alto": 340,
+   "notas": "guía original: liebre en reposo"
+  },
+  {
+   "id": "ilustrado/guias/liebre-celebrar",
+   "tipo": "sprite",
+   "origen": "guias/original_guides_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "como": "ilustrado/guias/liebre-reposo",
+   "notas": "guía original: liebre celebrando"
+  },
+  {
+   "id": "pantallas/portada",
+   "tipo": "fondo",
+   "origen": "ui/ui_title_background.png",
+   "notas": "fondo de la portada (título y botón en el juego)"
+  },
+  {
+   "id": "pantallas/mapa",
+   "tipo": "fondo",
+   "origen": "ui/ui_adventure_map.png",
+   "notas": "mapa de destinos (zonas, nombres y progreso en el juego)"
+  },
+  {
+   "id": "ilustrado/ui/album-tapa",
+   "tipo": "sprite",
+   "origen": "ui/album_cover.png",
+   "rect": [
+    0,
+    0,
+    1536,
+    1024
+   ],
+   "ancho": 520,
+   "escala": 1,
+   "ancla": "centro",
+   "notas": "tapa del álbum (el título se escribe en el juego)"
+  },
+  {
+   "id": "ilustrado/ui/album-pagina",
+   "tipo": "sprite",
+   "origen": "ui/album_page.png",
+   "rect": [
+    0,
+    0,
+    1774,
+    887
+   ],
+   "ancho": 1760,
+   "escala": 1,
+   "ancla": "centro",
+   "notas": "doble página del álbum (las fotos son capturas)"
+  },
+  {
+   "id": "ilustrado/ui/marco-instantanea",
+   "tipo": "sprite",
+   "origen": "ui/album_frames_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "ancho": 330,
+   "ancla": "centro",
+   "nueve": true,
+   "limpieza": {
+    "banda": 2
+   },
+   "notas": "marco de foto (instantanea), se estira por nueve trozos"
+  },
+  {
+   "id": "ilustrado/ui/marco-turquesa",
+   "tipo": "sprite",
+   "origen": "ui/album_frames_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "ancho": 330,
+   "ancla": "centro",
+   "nueve": true,
+   "limpieza": {
+    "banda": 2
+   },
+   "notas": "marco de foto (turquesa), se estira por nueve trozos"
+  },
+  {
+   "id": "ilustrado/ui/marco-amarillo",
+   "tipo": "sprite",
+   "origen": "ui/album_frames_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "ancho": 330,
+   "ancla": "centro",
+   "nueve": true,
+   "limpieza": {
+    "banda": 2
+   },
+   "notas": "marco de foto (amarillo), se estira por nueve trozos"
+  },
+  {
+   "id": "ilustrado/ui/marco-estrellas",
+   "tipo": "sprite",
+   "origen": "ui/album_frames_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "ancho": 330,
+   "ancla": "centro",
+   "nueve": true,
+   "limpieza": {
+    "banda": 2
+   },
+   "notas": "marco de foto (estrellas), se estira por nueve trozos"
+  },
+  {
+   "id": "ilustrado/ui/icono-repetir",
+   "tipo": "sprite",
+   "origen": "ui/ui_icons_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "caber": [
+    96,
+    96
+   ],
+   "ancla": "centro",
+   "limpieza": {},
+   "notas": "icono de botón: repetir"
+  },
+  {
+   "id": "ilustrado/ui/icono-album",
+   "tipo": "sprite",
+   "origen": "ui/ui_icons_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "caber": [
+    96,
+    96
+   ],
+   "ancla": "centro",
+   "limpieza": {},
+   "notas": "icono de botón: album"
+  },
+  {
+   "id": "ilustrado/ui/icono-volumen",
+   "tipo": "sprite",
+   "origen": "ui/ui_icons_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "caber": [
+    96,
+    96
+   ],
+   "ancla": "centro",
+   "limpieza": {
+    "multi": true,
+    "min_area": 2000
+   },
+   "notas": "icono de botón: volumen"
+  },
+  {
+   "id": "ilustrado/ui/pegatina-estrella",
+   "tipo": "sprite",
+   "origen": "ui/reward_stickers_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "caber": [
+    120,
+    120
+   ],
+   "ancla": "centro",
+   "notas": "pegatina: estrella"
+  },
+  {
+   "id": "ilustrado/ui/pegatina-medalla",
+   "tipo": "sprite",
+   "origen": "ui/reward_stickers_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "caber": [
+    120,
+    120
+   ],
+   "ancla": "centro",
+   "notas": "pegatina: medalla"
+  },
+  {
+   "id": "ilustrado/ui/pegatina-camara",
+   "tipo": "sprite",
+   "origen": "ui/reward_stickers_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "caber": [
+    120,
+    120
+   ],
+   "ancla": "centro",
+   "notas": "pegatina: camara"
+  },
+  {
+   "id": "ilustrado/ui/pegatina-granja",
+   "tipo": "sprite",
+   "origen": "ui/reward_stickers_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "caber": [
+    120,
+    120
+   ],
+   "ancla": "centro",
+   "notas": "pegatina: granja"
+  },
+  {
+   "id": "ilustrado/ui/pegatina-safari",
+   "tipo": "sprite",
+   "origen": "ui/reward_stickers_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "caber": [
+    120,
+    120
+   ],
+   "ancla": "centro",
+   "notas": "pegatina: safari"
+  },
+  {
+   "id": "ilustrado/ui/pegatina-cocina",
+   "tipo": "sprite",
+   "origen": "ui/reward_stickers_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    2,
+    1
+   ],
+   "caber": [
+    120,
+    120
+   ],
+   "ancla": "centro",
+   "notas": "pegatina: cocina"
+  },
+  {
+   "id": "ilustrado/fx/enfoque",
+   "tipo": "sprite",
+   "origen": "ui/photo_fx_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "caber": [
+    160,
+    160
+   ],
+   "ancla": "centro",
+   "limpieza": {
+    "multi": true,
+    "min_area": 1000
+   },
+   "notas": "decoración de la foto: enfoque"
+  },
+  {
+   "id": "ilustrado/fx/destello",
+   "tipo": "sprite",
+   "origen": "ui/photo_fx_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "caber": [
+    160,
+    160
+   ],
+   "ancla": "centro",
+   "limpieza": {
+    "suave": true,
+    "luz": true,
+    "luz_gamma": 2,
+    "halo": 10
+   },
+   "notas": "decoración de la foto: destello"
+  },
+  {
+   "id": "ilustrado/fx/alineacion",
+   "tipo": "sprite",
+   "origen": "ui/photo_fx_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "caber": [
+    160,
+    160
+   ],
+   "ancla": "centro",
+   "limpieza": {
+    "suave": true,
+    "luz": true,
+    "luz_gamma": 2,
+    "halo": 10
+   },
+   "notas": "decoración de la foto: alineacion"
+  },
+  {
+   "id": "ilustrado/fx/confeti",
+   "tipo": "sprite",
+   "origen": "ui/photo_fx_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "caber": [
+    160,
+    160
+   ],
+   "ancla": "centro",
+   "limpieza": {
+    "multi": true,
+    "min_area": 400
+   },
+   "notas": "decoración de la foto: confeti"
+  },
+  {
+   "id": "ilustrado/fx/trazo",
+   "tipo": "sprite",
+   "origen": "ui/photo_fx_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "caber": [
+    160,
+    160
+   ],
+   "ancla": "centro",
+   "limpieza": {
+    "multi": true,
+    "min_area": 20,
+    "banda": 2
+   },
+   "notas": "decoración de la foto: trazo"
+  },
+  {
+   "id": "ilustrado/fx/brillos",
+   "tipo": "sprite",
+   "origen": "ui/photo_fx_sheet.png",
+   "rejilla": [
+    3,
+    2
+   ],
+   "celda": [
+    2,
+    1
+   ],
+   "caber": [
+    160,
+    160
+   ],
+   "ancla": "centro",
+   "limpieza": {
+    "suave": true,
+    "luz": true,
+    "luz_gamma": 2,
+    "halo": 10
+   },
+   "notas": "decoración de la foto: brillos"
+  },
+  {
+   "id": "fondos/farm",
+   "tipo": "fondo",
+   "origen": "farm/farm_background.png",
+   "reemplaza": true,
+   "parches": [
+    {
+     "origen": "farm/farm_windmill_plate.png",
+     "rect": [
+      1362,
+      6,
+      1542,
+      228
+     ],
+     "pluma": 8
+    }
+   ],
+   "notas": "granja ilustrada; la cabeza del molino sale de su placa (sin aspas pintadas: las aspas giran encima)"
+  },
+  {
+   "id": "ilustrado/objetos/cow",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "alto": 240,
+   "notas": "vaca"
+  },
+  {
+   "id": "ilustrado/objetos/cow-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "como": "ilustrado/objetos/cow",
+   "alinear": "pies",
+   "notas": "vaca: pose"
+  },
+  {
+   "id": "ilustrado/objetos/pig",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "alto": 160,
+   "notas": "cerdo"
+  },
+  {
+   "id": "ilustrado/objetos/pig-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "como": "ilustrado/objetos/pig",
+   "alinear": "pies",
+   "notas": "cerdo: pose"
+  },
+  {
+   "id": "ilustrado/objetos/sheep",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "alto": 180,
+   "notas": "oveja"
+  },
+  {
+   "id": "ilustrado/objetos/sheep-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "como": "ilustrado/objetos/sheep",
+   "alinear": "pies",
+   "notas": "oveja: pose"
+  },
+  {
+   "id": "ilustrado/objetos/horse",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "alto": 285,
+   "notas": "caballo"
+  },
+  {
+   "id": "ilustrado/objetos/horse-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "como": "ilustrado/objetos/horse",
+   "alinear": "pies",
+   "notas": "caballo: pose"
+  },
+  {
+   "id": "ilustrado/objetos/chicken",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "alto": 130,
+   "notas": "gallina"
+  },
+  {
+   "id": "ilustrado/objetos/chicken-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "como": "ilustrado/objetos/chicken",
+   "alinear": "pies",
+   "notas": "gallina: pose"
+  },
+  {
+   "id": "ilustrado/objetos/duck",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "alto": 120,
+   "notas": "pato"
+  },
+  {
+   "id": "ilustrado/objetos/duck-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "como": "ilustrado/objetos/duck",
+   "alinear": "pies",
+   "notas": "pato: pose"
+  },
+  {
+   "id": "ilustrado/objetos/cat",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "alto": 130,
+   "notas": "gato (distractor)"
+  },
+  {
+   "id": "ilustrado/objetos/cat-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "como": "ilustrado/objetos/cat",
+   "alinear": "pies",
+   "notas": "gato (distractor): pose"
+  },
+  {
+   "id": "ilustrado/objetos/dog",
+   "tipo": "sprite",
+   "origen": "farm/farm_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "alto": 150,
+   "notas": "perro (distractor)"
+  },
+  {
+   "id": "ilustrado/objetos/dog-pose",
+   "tipo": "sprite",
+   "origen": "farm/farm_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "como": "ilustrado/objetos/dog",
+   "alinear": "pies",
+   "notas": "perro (distractor): pose"
+  },
+  {
+   "id": "ilustrado/props/farm-aspas",
+   "tipo": "sprite",
+   "origen": "farm/farm_environment_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "ancho": 150,
+   "ancla": "centro",
+   "notas": "aspas del molino (giran sobre el fondo con la placa)"
+  },
+  {
+   "id": "ilustrado/props/farm-ondas",
+   "tipo": "sprite",
+   "origen": "farm/farm_environment_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "ancho": 150,
+   "ancla": "centro",
+   "limpieza": {
+    "multi": true,
+    "min_area": 300,
+    "umbral": 100,
+    "luz": true
+   },
+   "notas": "ondas del agua (el pato)"
+  },
+  {
+   "id": "ilustrado/props/farm-hierba",
+   "tipo": "sprite",
+   "origen": "farm/farm_environment_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "alto": 70,
+   "notas": "mata de hierba que se mece"
+  },
+  {
+   "id": "ilustrado/props/farm-nube",
+   "tipo": "sprite",
+   "origen": "farm/farm_environment_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "ancho": 230,
+   "ancla": "centro",
+   "notas": "nube que pasa"
+  },
+  {
+   "id": "fondos/safari",
+   "tipo": "fondo",
+   "origen": "safari/safari_background.png",
+   "reemplaza": true,
+   "notas": "safari ilustrado (sin objetivos)"
+  },
+  {
+   "id": "ilustrado/objetos/lion",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "alto": 215,
+   "notas": "león"
+  },
+  {
+   "id": "ilustrado/objetos/lion-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "como": "ilustrado/objetos/lion",
+   "alinear": "pies",
+   "notas": "león: pose"
+  },
+  {
+   "id": "ilustrado/objetos/elephant",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "alto": 300,
+   "notas": "elefante"
+  },
+  {
+   "id": "ilustrado/objetos/elephant-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "como": "ilustrado/objetos/elephant",
+   "alinear": "pies",
+   "notas": "elefante: pose"
+  },
+  {
+   "id": "ilustrado/objetos/giraffe",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "alto": 420,
+   "notas": "jirafa"
+  },
+  {
+   "id": "ilustrado/objetos/giraffe-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "como": "ilustrado/objetos/giraffe",
+   "alinear": "pies",
+   "notas": "jirafa: pose"
+  },
+  {
+   "id": "ilustrado/objetos/zebra",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "alto": 225,
+   "notas": "cebra"
+  },
+  {
+   "id": "ilustrado/objetos/zebra-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_a_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "como": "ilustrado/objetos/zebra",
+   "alinear": "pies",
+   "notas": "cebra: pose"
+  },
+  {
+   "id": "ilustrado/objetos/monkey",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "alto": 190,
+   "notas": "mono"
+  },
+  {
+   "id": "ilustrado/objetos/monkey-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "como": "ilustrado/objetos/monkey",
+   "alinear": "pies",
+   "notas": "mono: pose"
+  },
+  {
+   "id": "ilustrado/objetos/butterfly",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "alto": 105,
+   "notas": "mariposa"
+  },
+  {
+   "id": "ilustrado/objetos/butterfly-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "como": "ilustrado/objetos/butterfly",
+   "notas": "mariposa: pose"
+  },
+  {
+   "id": "ilustrado/objetos/parrot",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "alto": 150,
+   "notas": "loro (distractor)"
+  },
+  {
+   "id": "ilustrado/objetos/parrot-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "como": "ilustrado/objetos/parrot",
+   "alinear": "pies",
+   "notas": "loro (distractor): pose"
+  },
+  {
+   "id": "ilustrado/objetos/frog",
+   "tipo": "sprite",
+   "origen": "safari/safari_animals_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "alto": 88,
+   "notas": "rana (distractor)"
+  },
+  {
+   "id": "ilustrado/objetos/frog-pose",
+   "tipo": "sprite",
+   "origen": "safari/safari_poses_b_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "como": "ilustrado/objetos/frog",
+   "alinear": "pies",
+   "notas": "rana (distractor): pose"
+  },
+  {
+   "id": "ilustrado/props/safari-ondas",
+   "tipo": "sprite",
+   "origen": "safari/safari_environment_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "ancho": 180,
+   "ancla": "centro",
+   "limpieza": {
+    "suave": true,
+    "luz": true,
+    "luz_gamma": 1.5,
+    "halo": 12
+   },
+   "notas": "ondas de la charca"
+  },
+  {
+   "id": "ilustrado/props/safari-hojas",
+   "tipo": "sprite",
+   "origen": "safari/safari_environment_sheet.png",
+   "rejilla": [
+    2,
+    2
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "ancho": 190,
+   "ancla": "centro",
+   "limpieza": {
+    "multi": true,
+    "min_area": 400
+   },
+   "notas": "hojas que caen al tocar el árbol"
+  }
+ ],
+ "descartes": {
+  "safari_environment_sheet.png#hierba": "lleva pintado el marcador de pivote en la base: fuera del juego (el fondo ya tiene hierba)",
+  "kitchen_fridge_door.png": "las puertas no encajan con la perspectiva de la nevera del fondo: la nevera se abre con su placa registrada",
+  "kitchen_clean_plate.png": "placa sin cortinas: la tela de kitchen_ambient_elements_v2 no reproduce las cortinas recogidas del fondo; las cortinas quedan pintadas",
+  "kitchen_ambient_elements_v2.png#tela": "ver kitchen_clean_plate",
+  "ui_icons_sheet.png#inicio,volver,siguiente": "sin botón equivalente inequívoco: el mapa conserva su icono",
+  "safari_environment_sheet.png#rama": "lleva pintado el marcador de pivote (anilla) en la base y tapaba la acacia: las acacias pintadas del fondo bastan; las hojas que caen sí se usan"
+ }
+}

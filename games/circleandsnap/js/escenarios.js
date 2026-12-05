@@ -12,9 +12,9 @@
 // Los sitios de cada tipo están separados para que dos objetos no se toquen. En cada partida los
 // objetos se reparten al azar entre sus sitios compatibles: no basta con aprenderse dónde están.
 (function (raiz, fabrica) {
-  if (typeof module === "object" && module.exports) module.exports = fabrica();
-  else raiz.CSEscenarios = fabrica();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = fabrica(require("./ilustrado.js"));
+  else raiz.CSEscenarios = fabrica(raiz.CSIlustrado);
+})(typeof self !== "undefined" ? self : this, function (IL) {
   "use strict";
 
   // forma: la elipse que hay que rodear, relativa al apoyo, en px a escala 1
@@ -109,7 +109,123 @@
     },
   ];
 
-  const destino = (id) => DESTINOS.find((d) => d.id === id) || null;
+  // ------------------------------------------------------------------ perfiles
+  //
+  // Cada destino tiene dos perfiles COHERENTES (fondo + sitios + props + figuras):
+  //   «clasico»   el dibujo por código (arte-*.js), sus sitios y sus props de siempre;
+  //   «ilustrado» el arte de producción importado por la fábrica (ilustrado.js): su fondo, los
+  //               sitios y los props calibrados sobre esa ilustración y las figuras ilustradas, con
+  //               la silueta (forma) que mide cada dibujo.
+  // El juego elige «ilustrado» solo si están TODOS sus sprites (fondo, figuras y capas); si falta
+  // uno, o con ?sprites=0, juega el clásico entero. Nunca se mezcla el fondo de uno con los sitios
+  // o los toques del otro. El fondo ilustrado se guarda como fondos/<destino>.webp: el clásico se
+  // pinta siempre por código.
+  const ilustradoDe = (id) => (IL && IL.dato(id)) || null;
 
-  return { OBJETOS, DESTINOS, destino };
+  // Figuras de cada palabra en el perfil ilustrado: el dibujo entero y, si hay, una pose.
+  // anim: la animación ligera de un dibujo entero (sin el rig de piezas del clásico).
+  const FIGURAS_ILUSTRADAS = {
+    apple: {}, banana: {}, milk: {}, bread: {}, cheese: {}, spoon: {}, cup: {}, carrot: {}, egg: {},
+    cow: { pose: true }, pig: { pose: true }, sheep: { pose: true }, horse: { pose: true },
+    chicken: { pose: true }, duck: { pose: true }, cat: { pose: true }, dog: { pose: true },
+    lion: { pose: true }, elephant: { pose: true }, giraffe: { pose: true }, zebra: { pose: true },
+    monkey: { pose: true, anim: "sentado" }, butterfly: { pose: true }, parrot: { pose: true }, frog: { pose: true },
+  };
+
+  // Sitios y props de cada perfil ilustrado, medidos sobre su fondo (1672 × 941 → 1920 × 1080:
+  // × 1,1483). Los props: x, y = su punto de dibujo; zona [x0, y0, x1, y1] o r = dónde se tocan
+  // (siempre sobre algo que se ve: no quedan zonas de toque invisibles del perfil clásico).
+  // Revisión: tools/fabrica-sprites/juegos/circleandsnap/superponer.* (revision/superposicion-*.jpg).
+  const PERFILES = {
+    kitchen: {
+      // la nevera a la izquierda, el fregadero y la isla en el centro, el fogón y las baldas a la derecha
+      sitios: [
+        { x: 1522, y: 279, tipo: "estante", escala: 0.62 }, { x: 1624, y: 279, tipo: "estante", escala: 0.62 },
+        { x: 560, y: 432, tipo: "estante", escala: 0.7 }, { x: 1422, y: 442, tipo: "estante", escala: 0.7 },
+        { x: 715, y: 498, tipo: "encimera", escala: 0.82 }, { x: 895, y: 498, tipo: "encimera", escala: 0.82 },
+        { x: 1075, y: 498, tipo: "encimera", escala: 0.82 }, { x: 1255, y: 498, tipo: "encimera", escala: 0.82 },
+        { x: 600, y: 790, tipo: "mesa" }, { x: 830, y: 790, tipo: "mesa" }, { x: 1060, y: 790, tipo: "mesa" },
+        { x: 1290, y: 790, tipo: "mesa" },
+      ],
+      props: [
+        // (la puerta de arriba de la nevera se abre con su placa: el congelador vacío, sin objetivos)
+        { id: "nevera", tipo: "placa", fig: "ilustrado/props/kitchen-nevera-abierta", zona: [140, 146, 330, 560], sonido: "puerta" },
+        { id: "olla", tipo: "olla", fig: "ilustrado/props/kitchen-olla", vapor: "ilustrado/props/kitchen-vapor", x: 1712, y: 466, zona: [1636, 356, 1788, 470], sonido: "burbujas" },
+        { id: "planta", tipo: "colgante", fig: "ilustrado/props/kitchen-hojas", x: 1668, y: 208, zona: [1525, 55, 1705, 215], sonido: "hojas" },
+        { id: "ventana", tipo: "ventana", zona: [802, 136, 1186, 350] },
+      ],
+    },
+    farm: {
+      // el granero y la cerca a la izquierda, el molino y la charca a la derecha
+      sitios: [
+        { x: 760, y: 640, tipo: "prado", escala: 0.72 }, { x: 980, y: 560, tipo: "prado", escala: 0.68 },
+        { x: 1290, y: 560, tipo: "prado", escala: 0.72 },
+        { x: 690, y: 920, tipo: "prado", escala: 0.95 }, { x: 1110, y: 960, tipo: "prado" },
+        { x: 1500, y: 840, tipo: "prado", escala: 0.9 },
+        { x: 520, y: 420, tipo: "corral", escala: 0.66 }, { x: 640, y: 398, tipo: "corral", escala: 0.62 },
+        { x: 1790, y: 472, tipo: "agua", escala: 0.72 },
+      ],
+      // (la charca es más pequeña que la del clásico: el pato nada menos lejos)
+      objetos: { duck: { mov: { rango: 55, vel: 22 } } },
+      props: [
+        { id: "molino", tipo: "aspas", fig: "ilustrado/props/farm-aspas", x: 1643, y: 88, r: 95, sonido: "viento" },
+        { id: "granero", tipo: "pintado", zona: [276, 228, 444, 346], sonido: "puerta" },
+        { id: "sol", tipo: "brillo", x: 1275, y: 76, r: 62, sonido: "brillo" },
+        { id: "nubes", tipo: "nubes", fig: "ilustrado/props/farm-nube" },
+        { id: "hierba", tipo: "matas", fig: "ilustrado/props/farm-hierba", matas: [[520, 1080], [905, 1084], [1300, 1082]] },
+        { id: "charca", tipo: "pintado", zona: [1640, 400, 1920, 500], sonido: "burbujas" },
+      ],
+    },
+    safari: {
+      // acacias a los lados, la charca a la derecha, rocas abajo
+      sitios: [
+        { x: 1150, y: 600, tipo: "sabana", escala: 0.7 }, { x: 790, y: 650, tipo: "sabana", escala: 0.8 },
+        { x: 900, y: 940, tipo: "sabana" }, { x: 1290, y: 880, tipo: "sabana", escala: 0.92 },
+        { x: 1660, y: 820, tipo: "alto", escala: 0.86 },
+        { x: 236, y: 448, tipo: "rama", escala: 0.7 }, { x: 1705, y: 440, tipo: "rama", escala: 0.72 },
+        { x: 1330, y: 380, tipo: "aire" },
+        { x: 1478, y: 596, tipo: "charca", escala: 0.85 },
+      ],
+      props: [
+        { id: "arbol", tipo: "hojas", fig: "ilustrado/props/safari-hojas", x: 300, y: 130, zona: [70, 150, 200, 400], sonido: "hojas" },
+        { id: "sol", tipo: "brillo", x: 1303, y: 80, r: 62, sonido: "brillo" },
+        { id: "charca", tipo: "ondas", fig: "ilustrado/props/safari-ondas", x: 1730, y: 520, zona: [1560, 470, 1920, 570], sonido: "burbujas" },
+      ],
+    },
+  };
+
+  // El destino en un perfil: su fondo, sitios, props y las figuras (con su silueta) de ese perfil.
+  function destino(id, perfil = "clasico") {
+    const d = DESTINOS.find((x) => x.id === id);
+    if (!d) return null;
+    if (perfil !== "ilustrado" || !PERFILES[id]) return { ...d, perfil: "clasico", fondoCodigo: true, figuras: null };
+    const P = PERFILES[id];
+    const figuras = {};
+    for (const palabra of [...d.objetivos, ...d.distractores]) {
+      const base = OBJETOS[palabra], fi = FIGURAS_ILUSTRADAS[palabra] || {};
+      const fig = "ilustrado/objetos/" + palabra, m = ilustradoDe(fig);
+      const [ancho, alto] = m ? m.visible : [base.ancho, base.alto];
+      // la silueta para el círculo: la del dibujo ilustrado (no se agranda ninguna tolerancia)
+      figuras[palabra] = { ...base, ...((P.objetos || {})[palabra] || {}), fig, pose: fi.pose ? fig + "-pose" : null,
+        animIlustrada: fi.anim || base.anim, ancho, alto, forma: elip(ancho, alto) };
+    }
+    return { ...d, perfil: "ilustrado", fondoCodigo: false, sitios: P.sitios, props: P.props, figuras };
+  }
+
+  // Los sprites que necesita el perfil ilustrado de un destino (si falta uno, se juega el clásico).
+  function requeridos(id) {
+    const d = destino(id, "ilustrado");
+    if (!d || d.perfil !== "ilustrado") return null;
+    const r = [d.fondo, ...Object.values(d.figuras).map((f) => f.fig)];
+    for (const pr of d.props) for (const k of ["fig", "vapor"]) if (pr[k]) r.push(pr[k]);
+    return [...new Set(r)];
+  }
+
+  // Qué perfil se puede jugar: «ilustrado» si hay(sprite) dice que están todos sus sprites.
+  function perfilPosible(id, hay) {
+    const r = requeridos(id);
+    return r && hay && r.every((s) => hay(s)) ? "ilustrado" : "clasico";
+  }
+
+  return { OBJETOS, DESTINOS, PERFILES, FIGURAS_ILUSTRADAS, destino, requeridos, perfilPosible };
 });

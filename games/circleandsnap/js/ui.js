@@ -2,6 +2,10 @@
 // sin texto que haga falta leer: repetir la palabra, álbum (con cuántas fotos), mapa, girar la
 // vista (para la mesa), sonido y, en el mapa, el nivel (con dibujo / solo escuchar). En el álbum,
 // borrarlo (pide confirmación: es para los mayores).
+//
+// Iconos ilustrados (ilustrado.js) donde hay uno inequívoco: repetir, álbum y sonido (el de sonido
+// apagado sigue siendo 🔇). El mapa, girar, el nivel y borrar conservan el suyo. Los botones, sus
+// ids, aria-label, foco y estados no cambian: el dibujo solo sustituye al emoji si está cargado.
 (function (raiz) {
   "use strict";
 
@@ -45,6 +49,10 @@
       ver(this.b.borrar, s.pantalla === "album");
       ver(this.b.girar, s.pantalla !== "portada");
       this.b.silencio.querySelector(".icono").textContent = s.silencio ? "🔇" : "🔈";
+      const il = this.ilustrados || {};
+      this.b.repetir.classList.toggle("con-imagen", !!il.repetir);
+      this.b.album.classList.toggle("con-imagen", !!il.album);
+      this.b.silencio.classList.toggle("con-imagen", !!il.silencio && !s.silencio);
       this.b.nivel.querySelector(".icono").textContent = s.nivel === 2 ? "👂" : "👀";
       this.b.nivel.title = s.nivel === 2 ? "Nivel 2: solo escuchar" : "Nivel 1: la palabra con su dibujo";
       this.cuenta.textContent = s.fotos || "";
@@ -60,7 +68,22 @@
     }
 
     confirmar() { document.getElementById("confirmar").classList.remove("oculto"); }
+
+    // Pone los iconos ilustrados que estén cargados (con ?sprites=0 no hay: siguen los emoji).
+    iconos(sprites) {
+      this.ilustrados = {};
+      for (const [b, id] of Object.entries(UI.ICONOS)) {
+        const img = sprites && sprites.imagen(id + ".png");
+        if (!img) continue;
+        const im = document.createElement("img");
+        im.className = "icono-img"; im.alt = ""; im.draggable = false; im.src = img.src;
+        this.b[b].insertBefore(im, this.b[b].firstChild);
+        this.ilustrados[b] = true;
+      }
+      this.estado();
+    }
   }
 
+  UI.ICONOS = { repetir: "ilustrado/ui/icono-repetir", album: "ilustrado/ui/icono-album", silencio: "ilustrado/ui/icono-volumen" };
   raiz.CSUI = UI;
 })(typeof self !== "undefined" ? self : this);

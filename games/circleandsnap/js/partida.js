@@ -61,8 +61,10 @@
     // distractores solo si queda sitio. Los sitios de cada tipo, al azar.
     colocar() {
       const libres = barajar(this.destino.sitios, this.r);
+      // (cada perfil del destino trae sus figuras, con su silueta; si no, las de siempre)
+      const defDe = (palabra) => (this.destino.figuras && this.destino.figuras[palabra]) || E.OBJETOS[palabra];
       const poner = (palabra, objetivo) => {
-        const def = E.OBJETOS[palabra];
+        const def = defDe(palabra);
         const valen = libres.filter((s) => def.sitios.includes(s.tipo));
         if (!valen.length) return null;
         const s = valen[Math.floor(this.r() * valen.length)], k = s.escala || 1;
@@ -70,7 +72,7 @@
         return { uid: palabra, palabra, objetivo, def, x: s.x, y: s.y, x0: s.x, y0: s.y, escala: k, sitio: s.tipo,
           dir: this.r() < 0.5 ? -1 : 1, fase: this.r() * 10, destino: s.x, pausa: this.r() * 3, reaccion: 0 };
       };
-      const porExigencia = (a, b) => E.OBJETOS[a].sitios.length - E.OBJETOS[b].sitios.length;
+      const porExigencia = (a, b) => defDe(a).sitios.length - defDe(b).sitios.length;
       this.objetos = [];
       for (const p of this.destino.objetivos.slice().sort(porExigencia)) { const o = poner(p, true); if (o) this.objetos.push(o); }
       for (const p of barajar(this.destino.distractores, this.r)) { const o = poner(p, false); if (o) this.objetos.push(o); }
@@ -145,7 +147,9 @@
         if (((p.x - f.x) / f.rx) ** 2 + ((p.y - f.y) / f.ry) ** 2 <= 1) { o.reaccion = 1; this.emitir("toque", { objeto: o }); return o; }
       }
       for (const pr of this.destino.props) {
-        const dentro = pr.r ? Math.hypot(p.x - pr.x, p.y - pr.y) <= pr.r : pr.ancho && p.x >= pr.x && p.x <= pr.x + pr.ancho && p.y >= pr.y && p.y <= pr.y + pr.alto;
+        const z = pr.zona;
+        const dentro = z ? p.x >= z[0] && p.x <= z[2] && p.y >= z[1] && p.y <= z[3]
+          : pr.r ? Math.hypot(p.x - pr.x, p.y - pr.y) <= pr.r : pr.ancho && p.x >= pr.x && p.x <= pr.x + pr.ancho && p.y >= pr.y && p.y <= pr.y + pr.alto;
         if (dentro) { this.emitir("toque", { prop: pr }); return pr; }
       }
       return null;

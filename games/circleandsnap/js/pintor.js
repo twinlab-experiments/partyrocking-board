@@ -1,6 +1,8 @@
 // Circle & Snap: pinta las figuras del arte (arte.js) en Canvas 2D. Usa el sprite de la fábrica si
 // está cargado (MesaSprites) y, si no, pinta la figura por código una vez en un lienzo aparte y
-// reutiliza ese lienzo (el dibujo por código de respaldo, ?sprites=0, es el mismo dibujo).
+// reutiliza ese lienzo (el dibujo por código de respaldo, ?sprites=0, es el mismo dibujo). El arte
+// ilustrado (ids de ilustrado.js) solo existe como sprite, con su caja: sin sprite no se dibuja (el
+// perfil ilustrado no se elige si falta; ver escenarios.js).
 //
 //   const P = new CSPintor(sprites)
 //   P.dibujar(ctx, id, x, y, {escala, rot, voltear, alfa, oscuro, sx, sy, pivote})
@@ -68,6 +70,15 @@
     lienzo(id, oscuro = false) {
       const clave = id + (oscuro ? "|o" : "");
       if (this.cache.has(clave)) return this.cache.get(clave);
+      // el arte ilustrado (ilustrado.js): solo su sprite, con su caja; sin él no hay dibujo
+      const ilu = !A.figura(id) && raiz.CSIlustrado && raiz.CSIlustrado.dato(id);
+      if (ilu) {
+        const im = ilu.caja && this.sprites && this.sprites.imagen(id + ".png");
+        if (!im) return null;
+        const r = { img: im, caja: ilu.caja };
+        this.cache.set(clave, r);
+        return r;
+      }
       const plana = A.plana(id);
       if (!plana) return null;
       let img = this.sprites && this.sprites.imagen(id + ".png");
@@ -107,6 +118,9 @@
       ctx.restore();
       return true;
     }
+
+    // ¿Está cargado el sprite de este dibujo? (el ilustrado no tiene dibujo por código)
+    hay(id) { return !!(this.sprites && this.sprites.imagen(id + ".png")); }
 
     // Vacía lo pintado (cuando llegan los sprites, para usarlos).
     vaciar() { this.cache.clear(); }

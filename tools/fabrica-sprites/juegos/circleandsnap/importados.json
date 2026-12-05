@@ -1,0 +1,2498 @@
+{
+ "fondos/farm": {
+  "extra": {},
+  "firma": "94983f823f2ed0d5",
+  "meta": {
+   "desplazamiento": [
+    0,
+    0
+   ],
+   "escala_master": 1.148325,
+   "origen": "farm/farm_background.png",
+   "tam": [
+    1920,
+    1080
+   ],
+   "tipo": "fondo"
+  },
+  "sha256": "d0b95f70b63e08a49d496876f18d82657eaf4b474e27bd34ac9e834427fece4d"
+ },
+ "fondos/kitchen": {
+  "extra": {},
+  "firma": "b888eb30d834560b",
+  "meta": {
+   "desplazamiento": [
+    0,
+    0
+   ],
+   "escala_master": 1.148325,
+   "origen": "kitchen/kitchen_background.png",
+   "tam": [
+    1920,
+    1080
+   ],
+   "tipo": "fondo"
+  },
+  "sha256": "40152dae86c90430f5a803592b1105957b33f320653e70ed89ab06447d8c0982"
+ },
+ "fondos/safari": {
+  "extra": {},
+  "firma": "aedbb671e2e8342f",
+  "meta": {
+   "desplazamiento": [
+    0,
+    0
+   ],
+   "escala_master": 1.148325,
+   "origen": "safari/safari_background.png",
+   "tam": [
+    1920,
+    1080
+   ],
+   "tipo": "fondo"
+  },
+  "sha256": "375e474cde8f3da5603447de661b24709335cff05278a387006c3041a599ec6b"
+ },
+ "ilustrado/fx/alineacion": {
+  "extra": {
+   "mundo_por_px": 0.41237113402061853
+  },
+  "firma": "f2109bf0c95d8060",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -83,
+    -86,
+    83,
+    86
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "escala": 2,
+   "origen": "ui/photo_fx_sheet.png",
+   "tam": [
+    332,
+    344
+   ],
+   "tipo": "sprite",
+   "visible": [
+    153.8,
+    160.0
+   ]
+  },
+  "sha256": "a1b7a7b5b2f039515321e44463f20e6e94799222429e79506b4aec801ebebbf4"
+ },
+ "ilustrado/fx/brillos": {
+  "extra": {
+   "mundo_por_px": 0.5797101449275363
+  },
+  "firma": "a772857cb8413d64",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -86,
+    -80,
+    86,
+    80
+   ],
+   "celda": [
+    2,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/photo_fx_sheet.png",
+   "tam": [
+    344,
+    320
+   ],
+   "tipo": "sprite",
+   "visible": [
+    160.0,
+    147.2
+   ]
+  },
+  "sha256": "f3a6f4acc1746c7b99ba6d8d38ed6949add01674c85ce0ea2c7ff11cd5972e5d"
+ },
+ "ilustrado/fx/confeti": {
+  "extra": {
+   "mundo_por_px": 0.6779661016949152
+  },
+  "firma": "02551a546f4f7e19",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -78,
+    -86,
+    78,
+    86
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/photo_fx_sheet.png",
+   "tam": [
+    312,
+    344
+   ],
+   "tipo": "sprite",
+   "visible": [
+    143.1,
+    160.0
+   ]
+  },
+  "sha256": "3fb146e56aaeec89045a479f4168fd12a32f65d24142f2bd5298cfe95db30a0a"
+ },
+ "ilustrado/fx/destello": {
+  "extra": {
+   "mundo_por_px": 0.4878048780487805
+  },
+  "firma": "caedc5eab503333c",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -86,
+    -86,
+    86,
+    86
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "ui/photo_fx_sheet.png",
+   "tam": [
+    344,
+    344
+   ],
+   "tipo": "sprite",
+   "visible": [
+    160.0,
+    159.5
+   ]
+  },
+  "sha256": "4b9a07a4ba87071d27def73d436bf0b21b9bafe9c4cefc4bc68afecf227701c7"
+ },
+ "ilustrado/fx/enfoque": {
+  "extra": {
+   "mundo_por_px": 0.4610951008645533
+  },
+  "firma": "01e19bbf373ce43e",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -86,
+    -84,
+    86,
+    84
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "ui/photo_fx_sheet.png",
+   "tam": [
+    344,
+    336
+   ],
+   "tipo": "sprite",
+   "visible": [
+    160.0,
+    155.4
+   ]
+  },
+  "sha256": "f968774f9dc7c73e297ee172dc3f1d2a29957188facf2d22886db8a89637c8d8"
+ },
+ "ilustrado/fx/trazo": {
+  "extra": {
+   "mundo_por_px": 0.4166666666666667
+  },
+  "firma": "6a5b8927910d1bee",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -86,
+    -50,
+    86,
+    50
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/photo_fx_sheet.png",
+   "tam": [
+    344,
+    200
+   ],
+   "tipo": "sprite",
+   "visible": [
+    160.0,
+    87.5
+   ]
+  },
+  "sha256": "b19d07ebbd4004f3c9c4c18cd43f97bcbb6299f88543311e9175a91df3edcc64"
+ },
+ "ilustrado/guias/liebre-celebrar": {
+  "extra": {
+   "mundo_por_px": 0.5501618122977346
+  },
+  "firma": "13a01c026c24e940",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -98,
+    -317,
+    98,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "guias/original_guides_sheet.png",
+   "tam": [
+    392,
+    646
+   ],
+   "tipo": "sprite",
+   "visible": [
+    182.1,
+    310.8
+   ]
+  },
+  "sha256": "aa0d7a1b8819a004545a3a23c68a61214905572f7b0e7df0f38bd45a3b298598"
+ },
+ "ilustrado/guias/liebre-reposo": {
+  "extra": {
+   "mundo_por_px": 0.5501618122977346,
+   "pies": 0.4714318959979096
+  },
+  "firma": "e7f2ecf574c4e621",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -86,
+    -346,
+    86,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "guias/original_guides_sheet.png",
+   "tam": [
+    344,
+    704
+   ],
+   "tipo": "sprite",
+   "visible": [
+    158.4,
+    340.0
+   ]
+  },
+  "sha256": "f447e052ffec239c7a5b48f506cc5407fac08832815c706c8a3666445a3b0279"
+ },
+ "ilustrado/guias/zorro-celebrar": {
+  "extra": {
+   "mundo_por_px": 0.5564924114671164
+  },
+  "firma": "af6f1ad87f40b879",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -124,
+    -313,
+    124,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "guias/original_guides_sheet.png",
+   "tam": [
+    496,
+    638
+   ],
+   "tipo": "sprite",
+   "visible": [
+    235.4,
+    306.6
+   ]
+  },
+  "sha256": "12374120505ff29c50489b2a4cf71867e7bb4cca60d87091ef9b2995bf1e543d"
+ },
+ "ilustrado/guias/zorro-reposo": {
+  "extra": {
+   "mundo_por_px": 0.5564924114671164,
+   "pies": 24.350580629063614
+  },
+  "firma": "cc6d852e95ac217a",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -103,
+    -336,
+    103,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "guias/original_guides_sheet.png",
+   "tam": [
+    412,
+    684
+   ],
+   "tipo": "sprite",
+   "visible": [
+    193.7,
+    330.0
+   ]
+  },
+  "sha256": "bd911cd617221ff7b6a693c3191e0e4794c20662bff8e1d457f98499620e36e9"
+ },
+ "ilustrado/objetos/apple": {
+  "extra": {
+   "mundo_por_px": 0.313953488372093,
+   "pies": -3.026852404218289
+  },
+  "firma": "0d07e1f2337b1888",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -63,
+    -141,
+    63,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "tam": [
+    252,
+    294
+   ],
+   "tipo": "sprite",
+   "visible": [
+    112.4,
+    135.0
+   ]
+  },
+  "sha256": "2f7e733002393a303ce0f359100f96ac5e751662d104b42658cfff7564401008"
+ },
+ "ilustrado/objetos/banana": {
+  "extra": {
+   "mundo_por_px": 0.38306451612903225,
+   "pies": -3.509862642258824
+  },
+  "firma": "47b5e91da51934c7",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -101,
+    -112,
+    101,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "tam": [
+    404,
+    236
+   ],
+   "tipo": "sprite",
+   "visible": [
+    190.0,
+    105.7
+   ]
+  },
+  "sha256": "22cf96ecaeb8c117f5f947ba56f5ce0ea609a4dee8e72a62e2cfe2ae9f419462"
+ },
+ "ilustrado/objetos/bread": {
+  "extra": {
+   "mundo_por_px": 0.49528301886792453,
+   "pies": -18.643148606703164
+  },
+  "firma": "d013bb59643cbbf6",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -111,
+    -184,
+    111,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "tam": [
+    444,
+    380
+   ],
+   "tipo": "sprite",
+   "visible": [
+    210.0,
+    177.8
+   ]
+  },
+  "sha256": "ffbf9844accb1e9580c43a1d2172367d48444e8914466a8ddc1f94815b4f04e4"
+ },
+ "ilustrado/objetos/butterfly": {
+  "extra": {
+   "mundo_por_px": 0.1977401129943503,
+   "pies": 15.245700382435565
+  },
+  "firma": "21569c77135130af",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -62,
+    -111,
+    62,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_b_sheet.png",
+   "tam": [
+    248,
+    234
+   ],
+   "tipo": "sprite",
+   "visible": [
+    110.5,
+    105.0
+   ]
+  },
+  "sha256": "af675c459873e1a6a61d2bfcae6018542475007183dc2dc44e58906359be74f4"
+ },
+ "ilustrado/objetos/butterfly-pose": {
+  "extra": {
+   "mundo_por_px": 0.1977401129943503
+  },
+  "firma": "7f69aa53e75f0c31",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -42,
+    -97,
+    42,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_b_sheet.png",
+   "tam": [
+    168,
+    206
+   ],
+   "tipo": "sprite",
+   "visible": [
+    71.4,
+    90.2
+   ]
+  },
+  "sha256": "3257fbc6fd1526315c837e33191d0ea0e9308ac400e8fe11a9f8beb5b19f035a"
+ },
+ "ilustrado/objetos/carrot": {
+  "extra": {
+   "mundo_por_px": 0.24390243902439024,
+   "pies": 64.23018292682926
+  },
+  "firma": "2a98f4fb60b55d8b",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -111,
+    -99,
+    111,
+    6
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_objects_sheet.png",
+   "tam": [
+    444,
+    210
+   ],
+   "tipo": "sprite",
+   "visible": [
+    210.0,
+    92.2
+   ]
+  },
+  "sha256": "cb5208cf186b63c65f4ab9866a154e7a65f8435addf2c2a03ae9cecbe75d4b6b"
+ },
+ "ilustrado/objetos/cat": {
+  "extra": {
+   "mundo_por_px": 0.24667931688804554,
+   "pies": -11.405711968380494
+  },
+  "firma": "95af27fb3f95162b",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -69,
+    -136,
+    69,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_b_sheet.png",
+   "tam": [
+    276,
+    284
+   ],
+   "tipo": "sprite",
+   "visible": [
+    125.1,
+    130.0
+   ]
+  },
+  "sha256": "6ba75603eb9c137377ba829958dd5b06ced136845062708ed05bec2298303d92"
+ },
+ "ilustrado/objetos/cat-pose": {
+  "extra": {
+   "mundo_por_px": 0.24667931688804554
+  },
+  "firma": "adab0e9868c99793",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -100,
+    -128,
+    38,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_b_sheet.png",
+   "tam": [
+    276,
+    268
+   ],
+   "tipo": "sprite",
+   "visible": [
+    125.1,
+    121.6
+   ]
+  },
+  "sha256": "1817d8526db4912324ff355444c75dbdead6183d034132f825bc23b8ea814e1b"
+ },
+ "ilustrado/objetos/cheese": {
+  "extra": {
+   "mundo_por_px": 0.46419098143236076,
+   "pies": -59.12999215451862
+  },
+  "firma": "b7af5a7c3406297c",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -94,
+    -178,
+    94,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "tam": [
+    376,
+    368
+   ],
+   "tipo": "sprite",
+   "visible": [
+    175.0,
+    171.3
+   ]
+  },
+  "sha256": "6fecf4b30577bd1ef594a32ee0d452d596ebb348bf427b9d4121bd30441e5758"
+ },
+ "ilustrado/objetos/chicken": {
+  "extra": {
+   "mundo_por_px": 0.23297491039426524,
+   "pies": -3.7213163971811483
+  },
+  "firma": "704f98b0a3b8b447",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -58,
+    -136,
+    58,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_b_sheet.png",
+   "tam": [
+    232,
+    284
+   ],
+   "tipo": "sprite",
+   "visible": [
+    103.0,
+    130.0
+   ]
+  },
+  "sha256": "255cc9fab53efecc608a42a087df7368df5fbf4d575ba356a326dfeebea95141"
+ },
+ "ilustrado/objetos/chicken-pose": {
+  "extra": {
+   "mundo_por_px": 0.23297491039426524
+  },
+  "firma": "6e673f73b2daabd5",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -53,
+    -115,
+    76,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_b_sheet.png",
+   "tam": [
+    258,
+    242
+   ],
+   "tipo": "sprite",
+   "visible": [
+    115.8,
+    108.3
+   ]
+  },
+  "sha256": "a9a1b51879cac1a38d8e80dc421daac0cfbe2a4f43d29f7478d4f67ced03a91e"
+ },
+ "ilustrado/objetos/cow": {
+  "extra": {
+   "mundo_por_px": 0.4528301886792453,
+   "pies": -14.567438411469055
+  },
+  "firma": "5162d58d19e065d7",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -133,
+    -246,
+    133,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_a_sheet.png",
+   "tam": [
+    532,
+    504
+   ],
+   "tipo": "sprite",
+   "visible": [
+    252.2,
+    240.0
+   ]
+  },
+  "sha256": "888204afbd57bd0b48f7d38ab254ad586f99939d12de357673b8fb95c366d4ef"
+ },
+ "ilustrado/objetos/cow-pose": {
+  "extra": {
+   "mundo_por_px": 0.4528301886792453
+  },
+  "firma": "2e3d8da655663b42",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -162,
+    -171,
+    110,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_a_sheet.png",
+   "tam": [
+    544,
+    354
+   ],
+   "tipo": "sprite",
+   "visible": [
+    259.5,
+    164.4
+   ]
+  },
+  "sha256": "080a0bf4ec6196ecf1d0532c82c3c8d7c8a3386723265fdbaa5e5052ec54f07a"
+ },
+ "ilustrado/objetos/cup": {
+  "extra": {
+   "mundo_por_px": 0.2085661080074488,
+   "pies": -17.827278100509204
+  },
+  "firma": "f3a2119a0774d8a3",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -74,
+    -118,
+    74,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_objects_sheet.png",
+   "tam": [
+    296,
+    248
+   ],
+   "tipo": "sprite",
+   "visible": [
+    135.2,
+    112.0
+   ]
+  },
+  "sha256": "4a5818b876f3871bbd6a4ade6b5d2864608df722cdf5e9a9d67846aebec2fc4d"
+ },
+ "ilustrado/objetos/dog": {
+  "extra": {
+   "mundo_por_px": 0.2862595419847328,
+   "pies": -7.670845815864681
+  },
+  "firma": "5010fe1bf5bdbca7",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -87,
+    -156,
+    87,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_b_sheet.png",
+   "tam": [
+    348,
+    324
+   ],
+   "tipo": "sprite",
+   "visible": [
+    160.3,
+    150.0
+   ]
+  },
+  "sha256": "072e6802b20e2e4e552ad8d04fdb9ea9079e8e7aee4c6ebd61a5c0767853ddfa"
+ },
+ "ilustrado/objetos/dog-pose": {
+  "extra": {
+   "mundo_por_px": 0.2862595419847328
+  },
+  "firma": "5199ada15df66997",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -82,
+    -155,
+    67,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_b_sheet.png",
+   "tam": [
+    298,
+    322
+   ],
+   "tipo": "sprite",
+   "visible": [
+    136.3,
+    148.3
+   ]
+  },
+  "sha256": "a9b803dda25f6c25bd199a2ad10a6c87baef69e25300832d1752fdf351b88dfb"
+ },
+ "ilustrado/objetos/duck": {
+  "extra": {
+   "mundo_por_px": 0.22429906542056074,
+   "pies": -8.716940595122999
+  },
+  "firma": "4f32e15789d9e825",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -56,
+    -126,
+    56,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_b_sheet.png",
+   "tam": [
+    224,
+    264
+   ],
+   "tipo": "sprite",
+   "visible": [
+    98.0,
+    120.0
+   ]
+  },
+  "sha256": "9eed7af764077c85bfa7d0ae3a6a16f9937f512df2c0df77961f0803d502d9f3"
+ },
+ "ilustrado/objetos/duck-pose": {
+  "extra": {
+   "mundo_por_px": 0.22429906542056074
+  },
+  "firma": "f751711da7bca119",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -56,
+    -127,
+    55,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_b_sheet.png",
+   "tam": [
+    222,
+    266
+   ],
+   "tipo": "sprite",
+   "visible": [
+    97.6,
+    120.7
+   ]
+  },
+  "sha256": "16ba720430e7124097f65b4546f60c213a52ae35e5d2545f88e5f52f2fbe89af"
+ },
+ "ilustrado/objetos/egg": {
+  "extra": {
+   "mundo_por_px": 0.25547445255474455,
+   "pies": -0.6729350635944087
+  },
+  "firma": "33d2ce2121f2fb57",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -47,
+    -112,
+    47,
+    6
+   ],
+   "celda": [
+    2,
+    1
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "tam": [
+    188,
+    236
+   ],
+   "tipo": "sprite",
+   "visible": [
+    80.7,
+    105.0
+   ]
+  },
+  "sha256": "b6a35ed0340c76e1f815634f42042d1d75d61a6b44ac75ff6dcacec03d3b52ac"
+ },
+ "ilustrado/objetos/elephant": {
+  "extra": {
+   "mundo_por_px": 0.6928406466512702,
+   "pies": -26.52631601706176
+  },
+  "firma": "35b9a696ce35ab20",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -196,
+    -306,
+    196,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_a_sheet.png",
+   "tam": [
+    784,
+    624
+   ],
+   "tipo": "sprite",
+   "visible": [
+    379.7,
+    300.0
+   ]
+  },
+  "sha256": "6fd61678a8409fcc7e79bb79480d6b3c5cbdc07b4169f981cbd134bee4853555"
+ },
+ "ilustrado/objetos/elephant-pose": {
+  "extra": {
+   "mundo_por_px": 0.6928406466512702
+  },
+  "firma": "a892d319c677c749",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -201,
+    -309,
+    221,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_a_sheet.png",
+   "tam": [
+    844,
+    630
+   ],
+   "tipo": "sprite",
+   "visible": [
+    408.1,
+    302.1
+   ]
+  },
+  "sha256": "3892b8e4aeaeff019efcf10df35991dcb60e8cf5c83fb432442388482e4f8529"
+ },
+ "ilustrado/objetos/frog": {
+  "extra": {
+   "mundo_por_px": 0.17254901960784313,
+   "pies": -9.021269905442132
+  },
+  "firma": "92372ba6e6b50d5f",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -52,
+    -94,
+    52,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_b_sheet.png",
+   "tam": [
+    208,
+    200
+   ],
+   "tipo": "sprite",
+   "visible": [
+    91.8,
+    88.0
+   ]
+  },
+  "sha256": "d95f5a4410486189d75b29316d0204ab63dca5261646f8fec4f0ae6759b0ea1c"
+ },
+ "ilustrado/objetos/frog-pose": {
+  "extra": {
+   "mundo_por_px": 0.17254901960784313
+  },
+  "firma": "5d210263ee34ba22",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -25,
+    -85,
+    74,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_b_sheet.png",
+   "tam": [
+    198,
+    182
+   ],
+   "tipo": "sprite",
+   "visible": [
+    86.6,
+    78.5
+   ]
+  },
+  "sha256": "7c3ec41bf7db67ea0ef1f2d081f94cfe61f315e14c9c2ba3207cf0ecd30f03de"
+ },
+ "ilustrado/objetos/giraffe": {
+  "extra": {
+   "mundo_por_px": 0.8484848484848485,
+   "pies": -37.44989049396
+  },
+  "firma": "466c052158d47955",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -159,
+    -426,
+    159,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_a_sheet.png",
+   "tam": [
+    636,
+    864
+   ],
+   "tipo": "sprite",
+   "visible": [
+    304.6,
+    420.0
+   ]
+  },
+  "sha256": "a2b1cbab11a6df9c969010bab50c1eee043f41a6fefaf61a087a2b40964a8f19"
+ },
+ "ilustrado/objetos/giraffe-pose": {
+  "extra": {
+   "mundo_por_px": 0.8484848484848485
+  },
+  "firma": "18734338d4578ff9",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -162,
+    -428,
+    225,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_a_sheet.png",
+   "tam": [
+    774,
+    868
+   ],
+   "tipo": "sprite",
+   "visible": [
+    374.2,
+    421.7
+   ]
+  },
+  "sha256": "24dae82e2533ca5086d3a56a4cfec5c4c9799f437c13c36a44623a5b51bda0ab"
+ },
+ "ilustrado/objetos/horse": {
+  "extra": {
+   "mundo_por_px": 0.4947916666666667,
+   "pies": 0.1400831935123108
+  },
+  "firma": "99ec931db63879b2",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -150,
+    -291,
+    150,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_a_sheet.png",
+   "tam": [
+    600,
+    594
+   ],
+   "tipo": "sprite",
+   "visible": [
+    286.5,
+    285.0
+   ]
+  },
+  "sha256": "c7a75d5f2038144bc4cb8c805190e56aa03bf8e7c128f01491d0db6d5b536e27"
+ },
+ "ilustrado/objetos/horse-pose": {
+  "extra": {
+   "mundo_por_px": 0.4947916666666667
+  },
+  "firma": "d209f07cb645e588",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -130,
+    -285,
+    171,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_a_sheet.png",
+   "tam": [
+    602,
+    582
+   ],
+   "tipo": "sprite",
+   "visible": [
+    288.0,
+    278.6
+   ]
+  },
+  "sha256": "fa998d90ca880fa0b5b069f5803baf78b92ff0b4d40cb6a3af87c70c9dca5b4c"
+ },
+ "ilustrado/objetos/lion": {
+  "extra": {
+   "mundo_por_px": 0.49311926605504586,
+   "pies": 9.490701187899603
+  },
+  "firma": "dc1b376133e58c9c",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -129,
+    -221,
+    129,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_a_sheet.png",
+   "tam": [
+    516,
+    454
+   ],
+   "tipo": "sprite",
+   "visible": [
+    245.1,
+    215.0
+   ]
+  },
+  "sha256": "c77edb277c1ac426c3aeaa2532d6f75b32475d5c97725bd1bb202104eaeddf06"
+ },
+ "ilustrado/objetos/lion-pose": {
+  "extra": {
+   "mundo_por_px": 0.49311926605504586
+  },
+  "firma": "ab3eaafd2b5a6fc0",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -111,
+    -222,
+    148,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_a_sheet.png",
+   "tam": [
+    518,
+    456
+   ],
+   "tipo": "sprite",
+   "visible": [
+    246.6,
+    216.0
+   ]
+  },
+  "sha256": "936309f1ed3f16c7b0162d4d104e92d5e6fc6a9b86da2807fb1ce2dbde4f8f1c"
+ },
+ "ilustrado/objetos/milk": {
+  "extra": {
+   "mundo_por_px": 0.4418604651162791,
+   "pies": -6.811448353412203
+  },
+  "firma": "74e8e47a30d635b8",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -79,
+    -196,
+    79,
+    6
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_food_sheet_v2.png",
+   "tam": [
+    316,
+    404
+   ],
+   "tipo": "sprite",
+   "visible": [
+    144.5,
+    190.0
+   ]
+  },
+  "sha256": "5550f6b927a02da3b409abb9fb9dbe0cb955b1bcbf3d189652d4d73cc849b846"
+ },
+ "ilustrado/objetos/monkey": {
+  "extra": {
+   "mundo_por_px": 0.3259005145797599,
+   "pies": 7.207927902078495
+  },
+  "firma": "bc2b49fcf74dd93a",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -97,
+    -196,
+    97,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_b_sheet.png",
+   "tam": [
+    388,
+    404
+   ],
+   "tipo": "sprite",
+   "visible": [
+    180.9,
+    190.0
+   ]
+  },
+  "sha256": "e599e02b5d36cb162428c7456bc88eda24c7aa8990133941fb0c3eed1b122e0d"
+ },
+ "ilustrado/objetos/monkey-pose": {
+  "extra": {
+   "mundo_por_px": 0.3259005145797599
+  },
+  "firma": "c05720c34b6caec4",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -99,
+    -189,
+    106,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_b_sheet.png",
+   "tam": [
+    410,
+    390
+   ],
+   "tipo": "sprite",
+   "visible": [
+    191.6,
+    182.5
+   ]
+  },
+  "sha256": "6db8628be2d08f05417e4a26e8817c6b0c2a4da6bd4277a357923f9d29da54ec"
+ },
+ "ilustrado/objetos/parrot": {
+  "extra": {
+   "mundo_por_px": 0.2608695652173913,
+   "pies": -13.614960026284088
+  },
+  "firma": "53aa61ad3ac98cb9",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -81,
+    -156,
+    81,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_b_sheet.png",
+   "tam": [
+    324,
+    324
+   ],
+   "tipo": "sprite",
+   "visible": [
+    150.0,
+    150.0
+   ]
+  },
+  "sha256": "6f2fe10f64ec4901078e689c5ce48ce3d93d67b8bc1132d473ef9080da165e8c"
+ },
+ "ilustrado/objetos/parrot-pose": {
+  "extra": {
+   "mundo_por_px": 0.2608695652173913
+  },
+  "firma": "92c122f1bc3cfa70",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -80,
+    -157,
+    90,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_b_sheet.png",
+   "tam": [
+    340,
+    326
+   ],
+   "tipo": "sprite",
+   "visible": [
+    156.8,
+    150.8
+   ]
+  },
+  "sha256": "67245a73ba0724fedd32b7c3238d51d2e1cefd1b4799c29963309c63f9407626"
+ },
+ "ilustrado/objetos/pig": {
+  "extra": {
+   "mundo_por_px": 0.34782608695652173,
+   "pies": -18.94686219672029
+  },
+  "firma": "2425d402702c00f3",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -97,
+    -166,
+    97,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_a_sheet.png",
+   "tam": [
+    388,
+    344
+   ],
+   "tipo": "sprite",
+   "visible": [
+    181.2,
+    160.0
+   ]
+  },
+  "sha256": "0e39e0a90c7be735eb8449c34a402a89d57fc28d8720751897a2e7b910cc0cad"
+ },
+ "ilustrado/objetos/pig-pose": {
+  "extra": {
+   "mundo_por_px": 0.34782608695652173
+  },
+  "firma": "c4b76b5ee978f500",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -119,
+    -119,
+    76,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_a_sheet.png",
+   "tam": [
+    390,
+    250
+   ],
+   "tipo": "sprite",
+   "visible": [
+    181.2,
+    112.7
+   ]
+  },
+  "sha256": "d36817230a91bea53070efc4809821eef0310041639f77548b8c1b8fb1ddca4c"
+ },
+ "ilustrado/objetos/sheep": {
+  "extra": {
+   "mundo_por_px": 0.3358208955223881,
+   "pies": -15.252118324997411
+  },
+  "firma": "28622eb3c9379b17",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -99,
+    -186,
+    99,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_animals_a_sheet.png",
+   "tam": [
+    396,
+    384
+   ],
+   "tipo": "sprite",
+   "visible": [
+    184.7,
+    180.0
+   ]
+  },
+  "sha256": "289c06748c90f5b8b40d7fad2894cc54c622725e0b9b6a28c4170f13f34d1aaa"
+ },
+ "ilustrado/objetos/sheep-pose": {
+  "extra": {
+   "mundo_por_px": 0.3358208955223881
+  },
+  "firma": "179b803fd8e9e698",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -84,
+    -183,
+    115,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_poses_a_sheet.png",
+   "tam": [
+    398,
+    378
+   ],
+   "tipo": "sprite",
+   "visible": [
+    186.7,
+    176.3
+   ]
+  },
+  "sha256": "99e3d9d1977c686e075a89baffa90f2df95389ff292b40b94918b43ba43ba99c"
+ },
+ "ilustrado/objetos/spoon": {
+  "extra": {
+   "mundo_por_px": 0.2729528535980149,
+   "pies": 59.12852515568984
+  },
+  "firma": "b58f2e62fcc26966",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -117,
+    -78,
+    117,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_objects_sheet.png",
+   "tam": [
+    468,
+    168
+   ],
+   "tipo": "sprite",
+   "visible": [
+    220.0,
+    71.8
+   ]
+  },
+  "sha256": "28f1659dc419690a58e2a71a427fc5b23314280b493bcca559407db1b549801d"
+ },
+ "ilustrado/objetos/zebra": {
+  "extra": {
+   "mundo_por_px": 0.4620123203285421,
+   "pies": -17.61759000700377
+  },
+  "firma": "efe8089eb85aa9d6",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -114,
+    -231,
+    114,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_animals_a_sheet.png",
+   "tam": [
+    456,
+    474
+   ],
+   "tipo": "sprite",
+   "visible": [
+    215.3,
+    225.0
+   ]
+  },
+  "sha256": "b6b8e7bcc5bcc3e707112146df574d95ebce1d204a504e82a137e3f5ec5729dd"
+ },
+ "ilustrado/objetos/zebra-pose": {
+  "extra": {
+   "mundo_por_px": 0.4620123203285421
+  },
+  "firma": "1a00283f5d545a27",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -100,
+    -232,
+    130,
+    6
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_poses_a_sheet.png",
+   "tam": [
+    460,
+    476
+   ],
+   "tipo": "sprite",
+   "visible": [
+    217.1,
+    225.5
+   ]
+  },
+  "sha256": "a1525bcc54a2a56e62b4564eb8187afb479d7607197da12f72455c7e1b467d09"
+ },
+ "ilustrado/props/farm-aspas": {
+  "extra": {
+   "mundo_por_px": 0.3456221198156682
+  },
+  "firma": "3722285dfb2cf6f2",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -81,
+    -79,
+    81,
+    79
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_environment_sheet.png",
+   "tam": [
+    324,
+    316
+   ],
+   "tipo": "sprite",
+   "visible": [
+    150.0,
+    144.5
+   ]
+  },
+  "sha256": "516c961c1d0bd7dbb5fe10e965594f77c1fb7b09984eb99904c6739b5274444a"
+ },
+ "ilustrado/props/farm-hierba": {
+  "extra": {
+   "mundo_por_px": 0.20408163265306123,
+   "pies": -0.666029958781543
+  },
+  "firma": "74c4706c7bbba1fc",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -44,
+    -76,
+    44,
+    6
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_environment_sheet.png",
+   "tam": [
+    176,
+    164
+   ],
+   "tipo": "sprite",
+   "visible": [
+    75.9,
+    70.0
+   ]
+  },
+  "sha256": "2b63fb98e0ccf5ab77720b15c99572e004c35a9c748c816d16ad387b3c5adf97"
+ },
+ "ilustrado/props/farm-nube": {
+  "extra": {
+   "mundo_por_px": 0.42357274401473294
+  },
+  "firma": "475bd2e32036980c",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -121,
+    -61,
+    121,
+    61
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "farm/farm_environment_sheet.png",
+   "tam": [
+    484,
+    244
+   ],
+   "tipo": "sprite",
+   "visible": [
+    230.0,
+    108.9
+   ]
+  },
+  "sha256": "182bf7727442610678f78d33f5908b25ec20bb02679ab8779d66cbea6b78c05b"
+ },
+ "ilustrado/props/farm-ondas": {
+  "extra": {
+   "mundo_por_px": 0.2152080344332855
+  },
+  "firma": "d99d991a2ca6d119",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -81,
+    -16,
+    81,
+    16
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "farm/farm_environment_sheet.png",
+   "tam": [
+    324,
+    64
+   ],
+   "tipo": "sprite",
+   "visible": [
+    150.0,
+    18.1
+   ]
+  },
+  "sha256": "72e6ff7fa7113e388c94c8dcef35d2042dc9bc28429f30d5a74e252c31921624"
+ },
+ "ilustrado/props/kitchen-hojas": {
+  "extra": {
+   "mundo_por_px": 0.4424778761061947
+  },
+  "firma": "51c6eced004f9c21",
+  "meta": {
+   "ancla": "arriba",
+   "caja": [
+    -41,
+    -6,
+    41,
+    156
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_ambient_elements_v2.png",
+   "tam": [
+    164,
+    324
+   ],
+   "tipo": "sprite",
+   "visible": [
+    69.5,
+    150.0
+   ]
+  },
+  "sha256": "519b5453e726a38a5a3e435b5abc04fd6adcfaf5c0101bbedf664619d01d0e36"
+ },
+ "ilustrado/props/kitchen-nevera-abierta": {
+  "extra": {},
+  "firma": "2aa630783a397e8e",
+  "meta": {
+   "alto": 276,
+   "ancho": 248,
+   "origen": "kitchen/kitchen_fridge_plate.png",
+   "rect": [
+    80,
+    114,
+    296,
+    354
+   ],
+   "tam": [
+    248,
+    276
+   ],
+   "tipo": "capa",
+   "x": 91.87,
+   "y": 130.62
+  },
+  "sha256": "b8d3a79935c128d26c240d8d6a2d5404a10582aad8d149eebaf6168ea0f3f92c"
+ },
+ "ilustrado/props/kitchen-olla": {
+  "extra": {
+   "mundo_por_px": 0.40214477211796246,
+   "pies": -0.19160429353080133
+  },
+  "firma": "f597904de9584cc7",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -81,
+    -115,
+    81,
+    6
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_ambient_elements_v2.png",
+   "tam": [
+    324,
+    242
+   ],
+   "tipo": "sprite",
+   "visible": [
+    150.0,
+    109.0
+   ]
+  },
+  "sha256": "f73b183bda8add582d87c5a26266f4655c3c152850b3fefdcf1637d7945ea228"
+ },
+ "ilustrado/props/kitchen-vapor": {
+  "extra": {
+   "mundo_por_px": 0.42483660130718953,
+   "pies": -3.152071563088512
+  },
+  "firma": "87b77841ecfeec84",
+  "meta": {
+   "ancla": "base",
+   "caja": [
+    -66,
+    -136,
+    66,
+    6
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "kitchen/kitchen_ambient_elements_v2.png",
+   "tam": [
+    264,
+    284
+   ],
+   "tipo": "sprite",
+   "visible": [
+    118.1,
+    130.0
+   ]
+  },
+  "sha256": "e708acb523d0c98cc2d3a2148ccdb14e2b2ef2414c7f75eac451911fbf792b05"
+ },
+ "ilustrado/props/safari-hojas": {
+  "extra": {
+   "mundo_por_px": 0.4185022026431718
+  },
+  "firma": "4b66ef4a46228d24",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -101,
+    -64,
+    101,
+    64
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_environment_sheet.png",
+   "tam": [
+    404,
+    256
+   ],
+   "tipo": "sprite",
+   "visible": [
+    190.0,
+    114.7
+   ]
+  },
+  "sha256": "a81d0c325889b011b68449fd1f96db471b47cabcbfd38fd7be112961b7c710cd"
+ },
+ "ilustrado/props/safari-ondas": {
+  "extra": {
+   "mundo_por_px": 0.3973509933774834
+  },
+  "firma": "afad257caadf1d49",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -96,
+    -38,
+    96,
+    38
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "safari/safari_environment_sheet.png",
+   "tam": [
+    384,
+    152
+   ],
+   "tipo": "sprite",
+   "visible": [
+    180.0,
+    63.6
+   ]
+  },
+  "sha256": "06b9cf6338f706eb7af9e9d98f19eb6028fb3ef37ae05e3c7052a6da1578e65c"
+ },
+ "ilustrado/ui/album-pagina": {
+  "extra": {
+   "mundo_por_px": 1.0712111990261717
+  },
+  "firma": "8e689451af396ec9",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -886,
+    -389,
+    886,
+    389
+   ],
+   "escala": 1,
+   "origen": "ui/album_page.png",
+   "rect": [
+    0,
+    0,
+    1774,
+    887
+   ],
+   "tam": [
+    1772,
+    778
+   ],
+   "tipo": "sprite",
+   "visible": [
+    1760.0,
+    764.8
+   ]
+  },
+  "sha256": "abe6ff7288426d22cd4beca7df535c1051897a5ed1bb75f72b09c6328c4b928b"
+ },
+ "ilustrado/ui/album-tapa": {
+  "extra": {
+   "mundo_por_px": 0.4126984126984127
+  },
+  "firma": "325664823f9923d5",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -266,
+    -179,
+    266,
+    179
+   ],
+   "escala": 1,
+   "origen": "ui/album_cover.png",
+   "rect": [
+    0,
+    0,
+    1536,
+    1024
+   ],
+   "tam": [
+    532,
+    358
+   ],
+   "tipo": "sprite",
+   "visible": [
+    520.0,
+    344.2
+   ]
+  },
+  "sha256": "de39286399a408cefa39adff2401e11938cae0c79d416580d801e4e7589ff4c8"
+ },
+ "ilustrado/ui/icono-album": {
+  "extra": {
+   "mundo_por_px": 0.25196850393700787
+  },
+  "firma": "eeb84dc5959b1142",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -53,
+    -54,
+    53,
+    54
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/ui_icons_sheet.png",
+   "tam": [
+    212,
+    216
+   ],
+   "tipo": "sprite",
+   "visible": [
+    93.5,
+    96.0
+   ]
+  },
+  "sha256": "24e3f718fd7ed4e4f58b6e4e5ad47c44a0059045796878c9c56db3e9696cd6b1"
+ },
+ "ilustrado/ui/icono-repetir": {
+  "extra": {
+   "mundo_por_px": 0.24181360201511334
+  },
+  "firma": "f14a316e72da594a",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -51,
+    -54,
+    51,
+    54
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "ui/ui_icons_sheet.png",
+   "tam": [
+    204,
+    216
+   ],
+   "tipo": "sprite",
+   "visible": [
+    88.7,
+    96.0
+   ]
+  },
+  "sha256": "731ad6921411079f0b09efd6abddd63cfbb476959a3b016087dd3fe9e3565f4a"
+ },
+ "ilustrado/ui/icono-volumen": {
+  "extra": {
+   "mundo_por_px": 0.22377622377622378
+  },
+  "firma": "79fda068b300f135",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -54,
+    -48,
+    54,
+    48
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/ui_icons_sheet.png",
+   "tam": [
+    216,
+    192
+   ],
+   "tipo": "sprite",
+   "visible": [
+    96.0,
+    83.5
+   ]
+  },
+  "sha256": "b09adac2f257ed48022133f2351f0646a871ccd9eb2aad716567a9d94e33e1bb"
+ },
+ "ilustrado/ui/marco-amarillo": {
+  "extra": {
+   "mundo_por_px": 0.48316251830161056
+  },
+  "firma": "23026cca8e2eb763",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -171,
+    -114,
+    171,
+    114
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "nueve": [
+    51,
+    52,
+    51,
+    53
+   ],
+   "origen": "ui/album_frames_sheet.png",
+   "tam": [
+    684,
+    456
+   ],
+   "tipo": "sprite",
+   "visible": [
+    330.0,
+    214.5
+   ]
+  },
+  "sha256": "7eb0ca5dac9b20ac3f2ca942afc61d6116c22caaa110619b86a3056912d0aa1b"
+ },
+ "ilustrado/ui/marco-estrellas": {
+  "extra": {
+   "mundo_por_px": 0.4852941176470588
+  },
+  "firma": "39d646d230a86b06",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -171,
+    -114,
+    171,
+    114
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "nueve": [
+    61,
+    58,
+    59,
+    63
+   ],
+   "origen": "ui/album_frames_sheet.png",
+   "tam": [
+    684,
+    456
+   ],
+   "tipo": "sprite",
+   "visible": [
+    330.0,
+    216.0
+   ]
+  },
+  "sha256": "c3cfb72387e8d6c8461a7a83a8024009c8d041da59230a67262a2bfb5a814be4"
+ },
+ "ilustrado/ui/marco-instantanea": {
+  "extra": {
+   "mundo_por_px": 0.49107142857142855
+  },
+  "firma": "794142e8062cdca3",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -171,
+    -118,
+    171,
+    118
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "nueve": [
+    46,
+    53,
+    46,
+    96
+   ],
+   "origen": "ui/album_frames_sheet.png",
+   "tam": [
+    684,
+    472
+   ],
+   "tipo": "sprite",
+   "visible": [
+    330.0,
+    223.4
+   ]
+  },
+  "sha256": "5f0920d22d234337e597d09ea923e4394e75adc5999615d2bb41ee0a3758a17c"
+ },
+ "ilustrado/ui/marco-turquesa": {
+  "extra": {
+   "mundo_por_px": 0.4881656804733728
+  },
+  "firma": "ce7264d8c6e16518",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -171,
+    -117,
+    171,
+    117
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "nueve": [
+    50,
+    52,
+    49,
+    55
+   ],
+   "origen": "ui/album_frames_sheet.png",
+   "tam": [
+    684,
+    468
+   ],
+   "tipo": "sprite",
+   "visible": [
+    330.0,
+    221.6
+   ]
+  },
+  "sha256": "448189e17c51adfe6bb056cbbeff26e42246d1f8e8b84cebfbf77791823c8b92"
+ },
+ "ilustrado/ui/pegatina-camara": {
+  "extra": {
+   "mundo_por_px": 0.39344262295081966
+  },
+  "firma": "994f832bf4f5c1d7",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -66,
+    -55,
+    66,
+    55
+   ],
+   "celda": [
+    2,
+    0
+   ],
+   "escala": 2,
+   "origen": "ui/reward_stickers_sheet.png",
+   "tam": [
+    264,
+    220
+   ],
+   "tipo": "sprite",
+   "visible": [
+    120.0,
+    96.4
+   ]
+  },
+  "sha256": "363a60b55a4ebcbd82d81ee3c8e1f0572f040004d943b0b5334771f7f907e69d"
+ },
+ "ilustrado/ui/pegatina-cocina": {
+  "extra": {
+   "mundo_por_px": 0.3560830860534125
+  },
+  "firma": "f62e0588018d8caa",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -66,
+    -59,
+    66,
+    59
+   ],
+   "celda": [
+    2,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/reward_stickers_sheet.png",
+   "tam": [
+    264,
+    236
+   ],
+   "tipo": "sprite",
+   "visible": [
+    120.0,
+    105.0
+   ]
+  },
+  "sha256": "604a8da5afd3a5d4444656f798fb1cf48adbe268147b262d62ad8ee2540992dd"
+ },
+ "ilustrado/ui/pegatina-estrella": {
+  "extra": {
+   "mundo_por_px": 0.40268456375838924
+  },
+  "firma": "beb75e5d3e6bc03e",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -66,
+    -63,
+    66,
+    63
+   ],
+   "celda": [
+    0,
+    0
+   ],
+   "escala": 2,
+   "origen": "ui/reward_stickers_sheet.png",
+   "tam": [
+    264,
+    252
+   ],
+   "tipo": "sprite",
+   "visible": [
+    120.0,
+    112.8
+   ]
+  },
+  "sha256": "8a3eebb82ca83440041b2768733b4356bf5d042699deaa344d238d7877b02635"
+ },
+ "ilustrado/ui/pegatina-granja": {
+  "extra": {
+   "mundo_por_px": 0.3389830508474576
+  },
+  "firma": "9185f674e48fb135",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -55,
+    -66,
+    55,
+    66
+   ],
+   "celda": [
+    0,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/reward_stickers_sheet.png",
+   "tam": [
+    220,
+    264
+   ],
+   "tipo": "sprite",
+   "visible": [
+    98.0,
+    120.0
+   ]
+  },
+  "sha256": "b490f435c95ac82fb8bd90077dd7cf13a783ebec0fb4130f78ae87dd9a02ad3b"
+ },
+ "ilustrado/ui/pegatina-medalla": {
+  "extra": {
+   "mundo_por_px": 0.36585365853658536
+  },
+  "firma": "9a356b858cf7dcaa",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -46,
+    -66,
+    46,
+    66
+   ],
+   "celda": [
+    1,
+    0
+   ],
+   "escala": 2,
+   "origen": "ui/reward_stickers_sheet.png",
+   "tam": [
+    184,
+    264
+   ],
+   "tipo": "sprite",
+   "visible": [
+    79.8,
+    120.0
+   ]
+  },
+  "sha256": "b7a31fe6d10c1c69b69757991b07998e96e5cadbfbc03cbb2f79bafbf28259d9"
+ },
+ "ilustrado/ui/pegatina-safari": {
+  "extra": {
+   "mundo_por_px": 0.3468208092485549
+  },
+  "firma": "cc8a73818a85eba7",
+  "meta": {
+   "ancla": "centro",
+   "caja": [
+    -66,
+    -63,
+    66,
+    63
+   ],
+   "celda": [
+    1,
+    1
+   ],
+   "escala": 2,
+   "origen": "ui/reward_stickers_sheet.png",
+   "tam": [
+    264,
+    252
+   ],
+   "tipo": "sprite",
+   "visible": [
+    120.0,
+    113.8
+   ]
+  },
+  "sha256": "ea1d5350d228d35c50c007e9e2cebb17fe8f75824413c59338b6863ed2611cc6"
+ },
+ "pantallas/mapa": {
+  "extra": {},
+  "firma": "b20e981a01d7966a",
+  "meta": {
+   "desplazamiento": [
+    0,
+    0
+   ],
+   "escala_master": 1.148325,
+   "origen": "ui/ui_adventure_map.png",
+   "tam": [
+    1920,
+    1080
+   ],
+   "tipo": "fondo"
+  },
+  "sha256": "f7b3f44dbc299992244ef7f9c869419f9810e12d205bdde756dedb7377cbd539"
+ },
+ "pantallas/portada": {
+  "extra": {},
+  "firma": "79163a7cd9cbc348",
+  "meta": {
+   "desplazamiento": [
+    0,
+    0
+   ],
+   "escala_master": 1.148325,
+   "origen": "ui/ui_title_background.png",
+   "tam": [
+    1920,
+    1080
+   ],
+   "tipo": "fondo"
+  },
+  "sha256": "74a47aba34705ff908599bf485e1468b120d328597f18fb144c055f950513062"
+ }
+}

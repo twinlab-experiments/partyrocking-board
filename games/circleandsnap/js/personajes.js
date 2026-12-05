@@ -1,8 +1,12 @@
 // Circle & Snap: los dos guías y sus animaciones.
 //
 // Los huecos son fijos: «bluey» propone los retos y «bingo» ayuda y celebra (config.js, guias). Su
-// aspecto sale del paquete activo:
-//   - por defecto, los cachorros PROVISIONALES originales (arte-personajes.js), por capas: respiran,
+// aspecto sale del paquete activo, por este orden:
+//   - si existe assets/privados/personajes.json, los recursos autorizados (ver abajo);
+//   - si están sus sprites, las guías ORIGINALES ilustradas del proyecto (ilustrado.js): el zorro
+//     (hueco bluey) y la liebre (hueco bingo), en reposo y celebrando; se animan con
+//     transformaciones (respirar, botar, inclinarse al hablar, saludar, señalar) como los privados;
+//   - si no, los cachorros PROVISIONALES originales (arte-personajes.js), por capas: respiran,
 //     parpadean, mueven las orejas, la cola y los brazos, y la cara (ojos y boca) se dibuja aquí;
 //   - si existe assets/privados/personajes.json (recursos autorizados que aporta la familia, fuera de
 //     Git), sus imágenes sustituyen a los provisionales. Este código no dibuja esos personajes: solo
@@ -21,6 +25,16 @@
   "use strict";
   const A = raiz.CSArte;
   const PROVISIONAL = { bluey: "cachorro-a", bingo: "cachorro-b" };
+  // Las guías originales ilustradas (sprites de la fábrica, con su caja alrededor de los pies).
+  const ILUSTRADAS = {
+    bluey: { reposo: "ilustrado/guias/zorro-reposo", celebrar: "ilustrado/guias/zorro-celebrar" },
+    bingo: { reposo: "ilustrado/guias/liebre-reposo", celebrar: "ilustrado/guias/liebre-celebrar" },
+  };
+  // Las de un hueco si están cargados sus sprites (la de reposo es obligatoria), o null.
+  const ilustradaPara = (hueco, pintor) => {
+    const I = ILUSTRADAS[hueco];
+    return I && pintor && pintor.hay(I.reposo) ? { reposo: I.reposo, celebrar: pintor.hay(I.celebrar) ? I.celebrar : I.reposo } : null;
+  };
   const POSES = ["reposo", "hablar", "señalar", "saludar", "sorpresa", "alegria", "celebrar", "parpadeo"];
 
   // ---------------------------------------------------------------- paquete autorizado (opcional)
@@ -51,6 +65,7 @@
       this.rig = PROVISIONAL[hueco];
       this.R = A.RIGS[this.rig];
       this.privado = null;               // el paquete autorizado de este hueco, si hay
+      this.ilustrada = null;             // la guía original ilustrada, si están sus sprites
       this.pose = "reposo"; this.tPose = 0; this.durPose = 0;
       this.t = Math.random() * 10;
       this.parpadeo = 2 + Math.random() * 2; this.ojosCerrados = 0;
@@ -126,6 +141,7 @@
       const ap = this.aplaste || 0, respira = Math.sin(this.t * 2.2) * 0.012;
       ctx.scale(this.escala * (1 + ap * 0.08), this.escala * (1 - ap * 0.1 + respira));
       if (this.privado) this._dibujarPrivado(ctx);
+      else if (this.ilustrada) this._dibujarIlustrada(ctx, pintor);
       else this._dibujarCapas(ctx, pintor);
       ctx.restore();
     }
@@ -145,6 +161,19 @@
       ctx.rotate(rot);
       if (P.voltear) ctx.scale(-1, 1);
       ctx.drawImage(img, -ax * w, -ay * alto, w, alto);
+    }
+
+    // La guía original ilustrada: su dibujo de reposo o de celebración, con movimiento propio.
+    _dibujarIlustrada(ctx, pintor) {
+      const I = this.ilustrada, fiesta = this.pose === "alegria" || this.pose === "celebrar";
+      let rot = this.a.cuerpo + (this.hablando ? Math.sin(this.t * 7) * 0.025 : 0);
+      if (this.pose === "señalar") rot += this.mirar && this.mirar.x < this.x ? -0.08 : 0.08;
+      if (this.pose === "saludar") rot += Math.sin(this.t * 9) * 0.06;
+      if (this.pose === "sorpresa") rot -= 0.05;
+      ctx.rotate(rot);
+      // (al hablar, un pequeño estirón con la voz)
+      if (this.hablando) ctx.scale(1, 1 + this.boca * 0.025);
+      pintor.dibujar(ctx, fiesta ? I.celebrar : I.reposo, 0, 0);
     }
 
     _dibujarCapas(ctx, pintor) {
@@ -217,5 +246,5 @@
     }
   }
 
-  raiz.CSPersonajes = { Guia, cargarPrivados, PROVISIONAL, POSES };
+  raiz.CSPersonajes = { Guia, cargarPrivados, PROVISIONAL, POSES, ILUSTRADAS, ilustradaPara };
 })(typeof self !== "undefined" ? self : this);

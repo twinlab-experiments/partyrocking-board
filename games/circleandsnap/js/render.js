@@ -2,6 +2,13 @@
 // Pinta la escena (fondo en caché, props que se mueven, objetos y animales animados por capas),
 // los trazos de cera, las pistas, el mapa de destinos, el álbum y la portada. La foto y su
 // animación están en foto.js; los guías, en personajes.js.
+//
+// Dos estilos, nunca mezclados en una escena (el perfil del destino de la partida, escenarios.js):
+//   clásico    el dibujo por código (arte-*.js) o sus sprites; animales por piezas (CSArte.RIGS);
+//   ilustrado  el arte de producción (ilustrado.js): fondo pintado, dibujos enteros con una
+//              animación ligera (botar, respirar, una pose a ratos) y props calibrados encima.
+// La portada, el mapa y el álbum usan su ilustración si está cargada y, si no, su dibujo de siempre;
+// los textos, las zonas de toque y los estados los pone siempre el juego.
 (function (raiz) {
   "use strict";
   const A = raiz.CSArte, E = raiz.CSEscenarios, V = raiz.CSVocabulario;
@@ -53,19 +60,24 @@
     }
     terminar() { this.ctx.restore(); }
 
-    // El fondo de un destino, en un lienzo (sprite o pintado por código), una vez.
-    fondo(id) {
-      if (this.fondos.has(id)) return this.fondos.get(id);
-      const img = this.sprites.imagen(id + ".png");
-      let c = img;
-      if (!img) {
+    // El fondo de un destino, en un lienzo, una vez. codigo: el del perfil clásico, pintado siempre
+    // por código (el sprite fondos/<id> es el ilustrado); si no, el sprite (o, si faltara, el código).
+    fondo(id, codigo = false) {
+      const clave = id + (codigo ? "|codigo" : "");
+      if (this.fondos.has(clave)) return this.fondos.get(clave);
+      let c = codigo ? null : this.sprites.imagen(id + ".png");
+      if (!c) {
         c = document.createElement("canvas"); c.width = 1920; c.height = 1080;
         const g = c.getContext("2d");
         raiz.CSPintor.formas(g, A.plana(id));
       }
-      this.fondos.set(id, c);
+      this.fondos.set(clave, c);
       return c;
     }
+    // Una ilustración de pantalla completa (portada, mapa) o null si no está.
+    pantalla(id) { return this.sprites.imagen(id + ".png") || null; }
+    // Un sprite ilustrado con su caja (o null): para dibujarlo con pintor.dibujar.
+    hay(id) { return this.pintor.hay(id); }
     olvidarFondos() { this.fondos.clear(); }
 
     imagenFoto(url) {
@@ -81,8 +93,9 @@
     tocarProp(pr) {
       const s = this.prop(pr.id);
       s.toque = 1;
-      if (pr.tipo === "puerta") { s.objetivo = 1; s.cerrarEn = 2.6; }
-      if (pr.tipo === "molino") s.vel = 6;
+      if (pr.tipo === "puerta" || pr.tipo === "placa") { s.objetivo = 1; s.cerrarEn = 2.6; }
+      if (pr.tipo === "molino" || pr.tipo === "aspas") s.vel = 6;
+      if (pr.tipo === "hojas") s.cae = 0;
     }
     actualizarProps(dt) {
       for (const s of Object.values(this.props)) {
@@ -91,22 +104,26 @@
         s.abre += (s.objetivo - s.abre) * Math.min(1, dt * 6);
         s.vel += (1 - s.vel) * Math.min(1, dt * 0.8);
         s.gira += dt * 0.8 * s.vel;
+        if (s.cae != null) { s.cae += dt; if (s.cae > 2.4) s.cae = null; }
       }
     }
 
     // La escena entera. limpia: sin pistas ni marcas (para la foto).
+    // El perfil (clásico o ilustrado) es el del destino de la partida: fondo, props y figuras juntos.
     escena(c, partida, { t, limpia = false, pista = 0, efectos = null } = {}) {
-      const d = partida.destino;
-      c.drawImage(this.fondo(d.fondo), 0, 0, 1920, 1080);
-      for (const pr of d.props) this._prop(c, pr, t, false);
+      const d = partida.destino, ilu = d.perfil === "ilustrado";
+      this.perfil = ilu ? "ilustrado" : "clasico";
+      c.drawImage(this.fondo(d.fondo, !ilu), 0, 0, 1920, 1080);
+      const prop = (pr, delante) => (ilu ? this._propIlustrado(c, pr, t, delante) : this._prop(c, pr, t, delante));
+      for (const pr of d.props) prop(pr, false);
       if (efectos && !limpia) efectos.dibujar(c, "abajo");
       const objetivo = partida.objetivo;
       for (const o of partida.objetos) {
         if (!limpia && pista >= 3 && o === objetivo) this._brillo(c, partida.forma(o), t);
         this._sombra(c, o);
       }
-      for (const o of partida.objetos) this.objeto(c, o, t);
-      for (const pr of d.props) this._prop(c, pr, t, true);
+      for (const o of partida.objetos) { if (ilu) this.objetoIlustrado(c, o, t); else this.objeto(c, o, t); }
+      for (const pr of d.props) prop(pr, true);
     }
 
     _brillo(c, f, t) {
@@ -117,7 +134,7 @@
     }
 
     _sombra(c, o) {
-      const an = o.def.anim;
+      const an = o.def.animIlustrada || o.def.anim;
       if (an === "volar" || an === "colgar" || an === "nadar") return;
       const k = o.escala, salto = o.reaccion > 0 ? Math.sin(o.reaccion * Math.PI) : 0;
       c.fillStyle = "rgba(70,45,25,0.16)";
@@ -209,6 +226,144 @@
         }
       }
       c.restore();
+    }
+
+    // Un dibujo ilustrado entero con una animación ligera, sin deformarlo (respira, bota al andar,
+    // se inclina) y, a ratos, su pose (pastar, picotear, levantar la pata, aletear, saltar). Su silueta
+    // para el círculo es la de su dibujo (escenarios.js), y no cambia con la animación.
+    objetoIlustrado(c, o, t) {
+      const P = this.pintor, def = o.def, k = o.escala, ph = o.fase;
+      const reac = o.reaccion > 0 ? Math.sin(o.reaccion * Math.PI) : 0;
+      const ciclo = (v, p = 6) => Math.pow(Math.max(0, Math.sin(v)), p);
+      let pose = false;
+      c.save();
+      c.translate(o.x, o.y - reac * 22 * k);
+      c.scale(k * o.dir, k);
+      switch (def.animIlustrada) {
+        case "cuadrupedo": {
+          if (o.andando) { c.translate(0, -Math.abs(Math.sin(t * 9 + ph)) * 4); c.rotate(Math.sin(t * 9 + ph) * 0.02); }
+          else { c.scale(1, 1 + Math.sin(t * 2 + ph) * 0.012); pose = o.reaccion > 0 || ciclo(t * 0.33 + ph) > 0.3; }
+          break;
+        }
+        case "ave": {
+          if (o.andando) c.translate(0, -Math.abs(Math.sin(t * 10 + ph)) * 5);
+          else pose = ciclo(t * 1.2 + ph, 10) > 0.3;
+          break;
+        }
+        case "nadar": {
+          c.translate(0, Math.sin(t * 2 + ph) * 3); c.rotate(Math.sin(t * 1.5 + ph) * 0.04);
+          pose = o.reaccion > 0 || ciclo(t * 0.4 + ph, 8) > 0.5;
+          break;
+        }
+        case "volar": {
+          c.translate(0, Math.sin(t * 3 + ph) * 4);
+          pose = Math.sin(t * 13 + ph) > 0.2;            // (abre y cierra las alas: sus dos dibujos)
+          break;
+        }
+        case "posado": case "sentado": {
+          c.rotate(Math.sin(t * 0.9 + ph) * 0.025 - reac * 0.06);
+          c.scale(1, 1 + Math.sin(t * 2.2 + ph) * 0.01);
+          pose = o.reaccion > 0 || ciclo(t * 0.37 + ph, 8) > 0.4;
+          break;
+        }
+        case "rana": {
+          const u = (t + ph) % 5.5, salto = u < 0.45 ? Math.sin((u / 0.45) * Math.PI) : 0;
+          c.translate(0, -salto * 40);
+          pose = salto > 0.05 || o.reaccion > 0;
+          break;
+        }
+        default: {                                           // comida y cacharros
+          const vaiven = ciclo(t * 0.7 + ph, 12);
+          c.rotate(Math.sin(t * 9) * 0.05 * vaiven + Math.sin(o.reaccion * 18) * 0.08 * reac);
+        }
+      }
+      const fig = pose && def.pose && P.hay(def.pose) ? def.pose : def.fig;
+      P.dibujar(c, fig, 0, 0);
+      if (def.animIlustrada === "nadar" && P.hay("ilustrado/props/farm-ondas")) {
+        const u = (t * 0.5 + ph) % 1;
+        P.dibujar(c, "ilustrado/props/farm-ondas", 0, -4, { escala: 0.75 + u * 0.5, alfa: 0.9 * (1 - u) });
+        P.dibujar(c, "ilustrado/props/farm-ondas", 0, -4, { escala: 0.7, alfa: 0.8 });
+      }
+      c.restore();
+    }
+
+    // Los props del perfil ilustrado: lo que se mueve encima del fondo pintado, alineado con él.
+    _propIlustrado(c, pr, t, delante) {
+      const s = this.prop(pr.id), P = this.pintor;
+      const centro = pr.zona ? [(pr.zona[0] + pr.zona[2]) / 2, (pr.zona[1] + pr.zona[3]) / 2] : [pr.x, pr.y];
+      // (lo que se toca y está pintado en el fondo: un brillo suave que se apaga)
+      const destello = () => {
+        if (s.toque <= 0.01) return;
+        const r = pr.r ? pr.r * 1.6 : Math.max(pr.zona[2] - pr.zona[0], pr.zona[3] - pr.zona[1]) * 0.6;
+        const g = c.createRadialGradient(centro[0], centro[1], 0, centro[0], centro[1], r);
+        g.addColorStop(0, `rgba(255,248,210,${0.45 * s.toque})`); g.addColorStop(1, "rgba(255,248,210,0)");
+        c.fillStyle = g; c.beginPath(); c.arc(centro[0], centro[1], r, 0, TAU); c.fill();
+      };
+      if (delante) return;
+      switch (pr.tipo) {
+        case "placa": {                                     // la nevera: su placa abierta, fundida
+          const m = raiz.CSIlustrado.dato(pr.fig), img = this.sprites.imagen(pr.fig + ".png");
+          if (!m || !img || s.abre < 0.01) return;
+          c.save(); c.globalAlpha = Math.min(1, s.abre * 1.2);
+          c.drawImage(img, m.x, m.y, m.ancho, m.alto);
+          c.globalAlpha = 0.3 * s.abre; c.fillStyle = "#fffbe0"; c.fillRect(m.x + 10, m.y + 10, m.ancho - 20, m.alto - 20);
+          c.restore();
+          return;
+        }
+        case "olla": {
+          const tiembla = Math.sin(t * 23) * (0.006 + s.toque * 0.05);
+          P.dibujar(c, pr.fig, pr.x, pr.y, { rot: tiembla });
+          for (let i = 0; i < 2; i++) {                       // el vapor sube y se deshace
+            const u = (t * 0.35 + i * 0.5) % 1;
+            P.dibujar(c, pr.vapor, pr.x - 6 + Math.sin(t + i * 2) * 6, pr.y - 95 - u * 70, { escala: 0.55 + u * 0.35 + s.toque * 0.3, alfa: 0.7 * Math.sin(u * Math.PI) });
+          }
+          return;
+        }
+        case "colgante":
+          P.dibujar(c, pr.fig, pr.x, pr.y, { rot: Math.sin(t * 1.3) * 0.04 + Math.sin(t * 20) * 0.12 * s.toque });
+          return;
+        case "ventana": {                                   // de vez en cuando pasa un pájaro
+          const [x0, y0, x1, y1] = pr.zona, u = (t * 0.1) % 1;
+          if (u > 0.45) return;
+          c.save(); c.beginPath(); c.rect(x0 + 8, y0 + 8, x1 - x0 - 16, y1 - y0 - 16); c.clip();
+          this._pajaro(c, x0 - 20 + (u / 0.45) * (x1 - x0 + 40), y0 + 60 - Math.sin(u * 20) * 14, t, 0.8);
+          c.restore();
+          return;
+        }
+        case "aspas":
+          P.dibujar(c, pr.fig, pr.x, pr.y, { rot: s.gira });
+          return;
+        case "brillo": {                                    // el sol pintado: late un poco y brilla al tocarlo
+          const r = pr.r * (1.5 + Math.sin(t * 1.6) * 0.08 + s.toque * 0.6);
+          const g = c.createRadialGradient(pr.x, pr.y, pr.r * 0.6, pr.x, pr.y, r);
+          g.addColorStop(0, `rgba(255,250,200,${0.28 + 0.3 * s.toque})`); g.addColorStop(1, "rgba(255,250,200,0)");
+          c.fillStyle = g; c.beginPath(); c.arc(pr.x, pr.y, r, 0, TAU); c.fill();
+          return;
+        }
+        case "pintado":
+          destello();
+          return;
+        case "nubes":
+          for (let i = 0; i < 2; i++) P.dibujar(c, pr.fig, ((t * (7 + i * 4) + i * 1100) % 2400) - 240, 120 + i * 70, { escala: 0.8 + i * 0.25, alfa: 0.85 });
+          return;
+        case "matas":
+          pr.matas.forEach(([x, y], i) => P.dibujar(c, pr.fig, x, y, { rot: Math.sin(t * 1.6 + i * 1.7) * 0.06 }));
+          return;
+        case "hojas": {                                     // al tocar la acacia caen unas hojas
+          destello();
+          if (s.cae == null) return;
+          const u = s.cae / 2.4;
+          P.dibujar(c, pr.fig, pr.x + Math.sin(s.cae * 3) * 30, pr.y + u * 330, { rot: Math.sin(s.cae * 2) * 0.4, alfa: Math.min(1, (1 - u) * 2), escala: 0.9 });
+          return;
+        }
+        case "ondas":
+          for (let i = 0; i < 2; i++) {
+            const u = (t * 0.3 + i * 0.5) % 1;
+            P.dibujar(c, pr.fig, pr.x, pr.y, { escala: 0.6 + u * 0.6 + s.toque * 0.2, alfa: 0.8 * Math.sin(u * Math.PI) });
+          }
+          return;
+        default:
+      }
     }
 
     _prop(c, pr, t, delante) {
@@ -341,6 +496,24 @@
 
     // ================================================================ ayudas en la escena
 
+    // El dibujo entero de una palabra con su apoyo en (0, 0), en el estilo que toca (ilustrado si
+    // es el de la escena o del álbum ilustrado y está su sprite). → lo que mide, para encajarlo.
+    _dimsEntera(palabra, ilustrada) {
+      const fig = "ilustrado/objetos/" + palabra, m = ilustrada && this.hay(fig) && raiz.CSIlustrado.dato(fig);
+      if (m) return { ancho: m.visible[0], alto: m.visible[1], fig };
+      const def = E.OBJETOS[palabra];
+      return { ancho: def.ancho, alto: def.alto, fig: null };
+    }
+    _entera(c, palabra, dims) {
+      if (dims.fig) { this.pintor.dibujar(c, dims.fig, 0, 0); return; }
+      const def = E.OBJETOS[palabra], R = A.RIGS[palabra];
+      if (R && R.tipo === "cuadrupedo") {
+        for (const [px] of R.patas) this.pintor.dibujar(c, def.fig + "-pata", px, R.cadera, {});
+        this.pintor.dibujar(c, def.fig, 0, 0);
+        this.pintor.dibujar(c, def.fig + "-cabeza", R.cabeza[0], R.cabeza[1]);
+      } else if (A.plana(def.fig)) this.pintor.dibujar(c, def.fig, 0, 0);
+    }
+
     // La tarjeta de la misión (nivel 1, o desde la pista 2): el dibujo de lo que hay que buscar.
     tarjeta(c, palabra, t, aparece) {
       if (!palabra || aparece <= 0) return;
@@ -350,17 +523,11 @@
       c.fillStyle = "rgba(60,40,20,0.2)"; c.beginPath(); c.roundRect(-w / 2 + 6, 8, w, h, 26); c.fill();
       c.fillStyle = "#fffaf0"; c.strokeStyle = "#e8a23a"; c.lineWidth = 7;
       c.beginPath(); c.roundRect(-w / 2, 0, w, h, 26); c.fill(); c.stroke();
-      const def = E.OBJETOS[palabra], k = Math.min(150 / def.ancho, 110 / def.alto);
-      const pl = A.plana(def.fig);
-      // (los animales por partes: la tarjeta lleva su dibujo entero)
-      const R = A.RIGS[palabra];
+      // (los animales por partes: la tarjeta lleva su dibujo entero, del estilo de la escena)
+      const dims = this._dimsEntera(palabra, this.perfil === "ilustrado"), k = Math.min(150 / dims.ancho, 110 / dims.alto);
       const latido = 1 + Math.sin(t * 3) * 0.04;
       c.save(); c.translate(0, 140); c.scale(k * latido, k * latido);
-      if (R && R.tipo === "cuadrupedo") {
-        for (const [px] of R.patas) this.pintor.dibujar(c, def.fig + "-pata", px, R.cadera, {});
-        this.pintor.dibujar(c, def.fig, 0, 0);
-        this.pintor.dibujar(c, def.fig + "-cabeza", R.cabeza[0], R.cabeza[1]);
-      } else if (pl) this.pintor.dibujar(c, def.fig, 0, 0);
+      this._entera(c, palabra, dims);
       c.restore();
       c.fillStyle = "#7a4a1e"; c.font = `bold 34px ${LETRA}`; c.textAlign = "center";
       c.fillText(V.PALABRAS[palabra].en, 0, h - 14);
@@ -395,7 +562,57 @@
 
     // ================================================================ mapa
 
-    mapa(c, { album, t, destinos, nuevo }) {
+    mapa(c, op) {
+      const img = this.pantalla("pantallas/mapa");
+      if (img) { this._mapaIlustrado(c, img, op); return; }
+      this._mapaClasico(c, op);
+    }
+
+    // El mapa ilustrado: la casa (cocina), el granero (granja) y la sabana (safari) están pintados;
+    // encima, el nombre y las fotos hechas de cada uno, y su zona de toque sobre su dibujo.
+    _mapaIlustrado(c, img, { album, t, destinos, nuevo }) {
+      c.drawImage(img, 0, 0, 1920, 1080);
+      this.zonas = [];
+      for (const d of destinos) {
+        const S = Render.MAPA[d.id];
+        if (!S) continue;
+        const [x0, y0, x1, y1] = S.zona, [ex, ey] = S.etiqueta;
+        // un brillo detrás de lo pintado: el destino recién desbloqueado late más
+        const late = nuevo === d.id ? 0.35 + Math.sin(t * 4) * 0.15 : 0.12 + Math.sin(t * 1.4 + ex) * 0.05;
+        const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = Math.max(x1 - x0, y1 - y0) * 0.6;
+        const g = c.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);
+        g.addColorStop(0, `rgba(255,250,215,${late})`); g.addColorStop(1, "rgba(255,250,215,0)");
+        c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, TAU); c.fill();
+        // el cartel: nombre y seis puntos (las fotos hechas)
+        const w = 310, h = 104, k = nuevo === d.id ? 1 + Math.sin(t * 4) * 0.03 : 1;
+        c.save(); c.translate(ex, ey); c.scale(k, k);
+        c.fillStyle = "rgba(60,40,20,0.25)"; c.beginPath(); c.roundRect(-w / 2 + 5, -h / 2 + 7, w, h, 26); c.fill();
+        c.fillStyle = "#fffaf0"; c.strokeStyle = d.color; c.lineWidth = 7;
+        c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 26); c.fill(); c.stroke();
+        c.fillStyle = "#4a3426"; c.font = `bold 42px ${TITULO}`; c.textAlign = "center"; c.textBaseline = "alphabetic";
+        c.fillText(d.nombre, 0, 4);
+        const hechas = album.hechas(d.id).length;
+        for (let i = 0; i < 6; i++) {
+          c.fillStyle = i < hechas ? "#f2b33a" : "#e6dccb";
+          c.beginPath(); c.arc(-75 + i * 30, 30, 10, 0, TAU); c.fill();
+        }
+        c.restore();
+        if (album.completa(d.id)) this.pegatina(c, "medalla", ex + w / 2 - 10, ey - h / 2 - 8, 1, 0.2, d.color);
+        // (se entra tocando el dibujo o su cartel)
+        this.zonas.push({ tipo: "destino", id: d.id, x0, y0, x1, y1 });
+        this.zonas.push({ tipo: "destino", id: d.id, x0: ex - w / 2, y0: ey - h / 2, x1: ex + w / 2, y1: ey + h / 2 });
+      }
+      // el título, sobre la hierba
+      c.textAlign = "center"; c.lineJoin = "round";
+      c.font = `bold 66px ${TITULO}`; c.lineWidth = 14; c.strokeStyle = "#fffaf0";
+      c.strokeText("Where shall we go?", 940, 790); c.fillStyle = "#7a4a1e"; c.fillText("Where shall we go?", 940, 790);
+      c.font = `30px ${LETRA}`; c.lineWidth = 8; c.strokeText("¿Adónde vamos?", 940, 838); c.fillStyle = "#a0703f"; c.fillText("¿Adónde vamos?", 940, 838);
+      // el álbum
+      this.libro(c, 1135, 958, 1 + Math.sin(t * 2) * 0.02, album.total());
+      this.zonas.push({ tipo: "album", x0: 990, y0: 870, x1: 1285, y1: 1050 });
+    }
+
+    _mapaClasico(c, { album, t, destinos, nuevo }) {
       this._papel(c, "#f7ecd2", "#efdfbd");
       this.zonas = [];
       c.fillStyle = "#7a4a1e"; c.textAlign = "center"; c.font = `bold 64px ${TITULO}`;
@@ -432,8 +649,18 @@
       this.zonas.push({ tipo: "album", x0: 960, y0: 780, x1: 1210, y1: 990 });
     }
 
-    // Un libro-álbum pequeño (botón del mapa y destino de las fotos).
+    // Un libro-álbum pequeño (botón del mapa y destino de las fotos): la tapa ilustrada si está.
     libro(c, x, y, k = 1, n = 0) {
+      if (this.hay("ilustrado/ui/album-tapa")) {
+        c.save(); c.translate(x, y); c.scale(k, k); c.rotate(-0.06);
+        c.fillStyle = "rgba(70,45,25,0.25)"; c.beginPath(); c.roundRect(-136, -84, 290, 190, 20); c.fill();
+        this.pintor.dibujar(c, "ilustrado/ui/album-tapa", 0, 0, { escala: 0.55 });
+        c.fillStyle = "#4a3426"; c.textAlign = "center"; c.textBaseline = "alphabetic";
+        c.font = `bold 32px ${TITULO}`; c.fillText("ALBUM", 6, 20);
+        c.font = `26px ${LETRA}`; c.fillText("📷 " + n, 6, 52);
+        c.restore();
+        return;
+      }
       c.save(); c.translate(x, y); c.scale(k, k); c.rotate(-0.08);
       c.fillStyle = "rgba(70,45,25,0.25)"; c.beginPath(); c.roundRect(-96, -66, 200, 150, 16); c.fill();
       c.fillStyle = "#e85d4a"; c.strokeStyle = "#7a2a22"; c.lineWidth = 6;
@@ -447,11 +674,13 @@
 
     // ================================================================ álbum
 
-    album(c, { album, destino, destinos, t, tocada, giro }) {
-      this._papel(c, "#c99a6b", "#bf8f60");
-      this.zonas = [];
-      const d = destinos.find((x) => x.id === destino);
-      // pestañas
+    album(c, op) {
+      if (this.hay("ilustrado/ui/album-pagina")) { this._albumIlustrado(c, op); return; }
+      this._albumClasico(c, op);
+    }
+
+    // Las pestañas de los destinos (comunes a los dos estilos).
+    _pestanas(c, destinos, destino) {
       destinos.forEach((x, i) => {
         const px = 360 + i * 300, sel = x.id === destino;
         c.fillStyle = sel ? x.color : "#e8d9bd"; c.strokeStyle = "#7a4a1e"; c.lineWidth = 4;
@@ -460,6 +689,46 @@
         c.fillText(x.nombre, px + 135, sel ? 80 : 92);
         this.zonas.push({ tipo: "pestaña", id: x.id, x0: px, y0: 20, x1: px + 270, y1: 120 });
       });
+    }
+
+    // El álbum ilustrado: la doble página pintada y, encima, las fotos (capturas de la escena real)
+    // en marcos ilustrados (uno por destino), las pegatinas y el título.
+    _albumIlustrado(c, { album, destino, destinos, t, tocada, giro }) {
+      this._papel(c, "#c99a6b", "#bf8f60");
+      this.zonas = [];
+      const d = destinos.find((x) => x.id === destino);
+      this._pestanas(c, destinos, destino);
+      const u = giro == null ? 1 : facil(giro);
+      c.save();
+      c.translate(960, 575); c.scale(0.92 + 0.08 * u, 1); c.globalAlpha = 0.4 + 0.6 * u;
+      c.fillStyle = "rgba(60,40,20,0.3)"; c.beginPath(); c.roundRect(-870, -370, 1750, 780, 40); c.fill();
+      this.pintor.dibujar(c, "ilustrado/ui/album-pagina", 0, 0);
+      c.restore();
+      if (!d) return;
+      c.fillStyle = "#7a4a1e"; c.font = `bold 52px ${TITULO}`; c.textAlign = "center";
+      c.fillText(d.nombre, 545, 262);
+      const sello = Render.SELLO[d.id];
+      if (sello) this.pegatina(c, sello, 815, 238, 0.7, 0.12);
+      const MARGEN = [[190, 615], [900, 615], [1020, 615], [1790, 615], [190, 905], [900, 905], [1020, 905], [1790, 905]];
+      let m = 0;
+      for (const s of album.pegatinas(d.id)) {
+        const [sx, sy] = s.tipo === "medalla" ? [1700, 262] : MARGEN[m++ % MARGEN.length];
+        this.pegatina(c, s.tipo, sx, sy, s.tipo === "medalla" ? 1.3 : 0.7, (s.giro * Math.PI) / 180, d.color);
+      }
+      const huecos = [[345, 440], [735, 440], [540, 752], [1185, 440], [1575, 440], [1380, 752]], E_ = 0.86;
+      d.objetivos.forEach((palabra, i) => {
+        const [x, y] = huecos[i], f = album.foto(d.id, palabra);
+        const tq = tocada && tocada.palabra === palabra ? tocada.u : 0;
+        this.polaroid(c, x, y, { url: f && f.url, palabra, giro: ((f ? f.giro : 0) * Math.PI) / 180 + Math.sin(tq * 20) * 0.06 * tq, escala: (E_ + tq * 0.08) * u, vacia: !f, t, marco: Render.MARCO[d.id] });
+        this.zonas.push({ tipo: "foto", palabra, destino: d.id, hecha: !!f, x0: x - 150 * E_, y0: y - 175 * E_, x1: x + 150 * E_, y1: y + 175 * E_ });
+      });
+    }
+
+    _albumClasico(c, { album, destino, destinos, t, tocada, giro }) {
+      this._papel(c, "#c99a6b", "#bf8f60");
+      this.zonas = [];
+      const d = destinos.find((x) => x.id === destino);
+      this._pestanas(c, destinos, destino);
       // el libro abierto (gira al pasar de página)
       const u = giro == null ? 1 : facil(giro);
       c.save();
@@ -494,19 +763,17 @@
     }
 
     // Una foto instantánea (el marco blanco, la imagen y la palabra). vacia: el hueco por rellenar.
-    polaroid(c, x, y, { url = null, imagen = null, palabra, giro = 0, escala = 1, vacia = false, revela = 1, t = 0 }) {
+    polaroid(c, x, y, { url = null, imagen = null, palabra, giro = 0, escala = 1, vacia = false, revela = 1, t = 0, marco = null }) {
       const W = 290, H = 340, L = 250;
+      if (marco && !this.hay(marco)) marco = null;
       c.save(); c.translate(x, y); c.rotate(giro); c.scale(escala, escala);
       if (vacia) {
         c.strokeStyle = "#d8c6a6"; c.lineWidth = 5; c.setLineDash([16, 12]);
         c.beginPath(); c.roundRect(-W / 2, -H / 2, W, H, 14); c.stroke(); c.setLineDash([]);
-        const def = E.OBJETOS[palabra];
-        if (def) {
-          const k = Math.min(170 / def.ancho, 170 / def.alto);
-          c.save(); c.globalAlpha = 0.13; c.translate(0, -H / 2 + 20 + L / 2 + (def.alto * k) / 2); c.scale(k, k);
-          const R = A.RIGS[palabra];
-          if (R && R.tipo === "cuadrupedo") { for (const [px] of R.patas) this.pintor.dibujar(c, def.fig + "-pata", px, R.cadera, {}); this.pintor.dibujar(c, def.fig, 0, 0); this.pintor.dibujar(c, def.fig + "-cabeza", R.cabeza[0], R.cabeza[1]); }
-          else this.pintor.dibujar(c, def.fig, 0, 0);
+        if (E.OBJETOS[palabra]) {
+          const dims = this._dimsEntera(palabra, !!marco), k = Math.min(170 / dims.ancho, 170 / dims.alto);
+          c.save(); c.globalAlpha = 0.13; c.translate(0, -H / 2 + 20 + L / 2 + (dims.alto * k) / 2); c.scale(k, k);
+          this._entera(c, palabra, dims);
           c.restore();
         }
         c.fillStyle = "#c9b48e"; c.font = `bold 60px ${LETRA}`; c.textAlign = "center"; c.fillText("?", 0, 140);
@@ -520,6 +787,7 @@
       else { c.fillStyle = "#e8e2d6"; c.fillRect(-L / 2, -H / 2 + 20, L, L); }
       if (revela < 1) { c.fillStyle = `rgba(250,248,240,${1 - revela})`; c.fillRect(-L / 2, -H / 2 + 20, L, L); }
       c.strokeStyle = "rgba(0,0,0,0.08)"; c.lineWidth = 2; c.strokeRect(-L / 2, -H / 2 + 20, L, L);
+      if (marco) this.nueve(c, marco, -W / 2 - 6, -H / 2 - 6, W + 12, H + 12);
       c.fillStyle = "#4a3426"; c.font = `bold 40px ${LETRA}`; c.textAlign = "center";
       if (palabra) c.fillText(V.PALABRAS[palabra].en, 0, H / 2 - 22);
       // una cinta adhesiva arriba
@@ -527,8 +795,25 @@
       c.restore();
     }
 
-    // Pegatinas dibujadas (estrella, corazón, sol, flor, arcoíris, huella, medalla).
+    // Un marco ilustrado estirado a (x, y, w, h) por nueve trozos: las esquinas no se deforman.
+    nueve(c, id, x, y, w, h) {
+      const m = raiz.CSIlustrado.dato(id), img = this.sprites.imagen(id + ".png");
+      if (!m || !img || !m.nueve) return false;
+      const [l, a, r, b] = m.nueve, e = m.escala || 1, W = img.width, H = img.height;
+      const L = l / e, A_ = a / e, R = r / e, B = b / e;
+      const xs = [[0, l, x, L], [l, W - l - r, x + L, w - L - R], [W - r, r, x + w - R, R]];
+      const ys = [[0, a, y, A_], [a, H - a - b, y + A_, h - A_ - B], [H - b, b, y + h - B, B]];
+      for (const [sx, sw, dx, dw] of xs) for (const [sy, sh, dy, dh] of ys) {
+        if (sw > 0 && sh > 0 && dw > 0 && dh > 0) c.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+      }
+      return true;
+    }
+
+    // Pegatinas: la estrella y la medalla ilustradas si están; las demás, dibujadas (corazón, sol,
+    // flor, arcoíris, huella) y las de los destinos (cocina, granja, safari) si están.
     pegatina(c, tipo, x, y, k = 1, giro = 0, color = "#f2b33a") {
+      const id = "ilustrado/ui/pegatina-" + tipo;
+      if (this.hay(id)) { this.pintor.dibujar(c, id, x, y, { rot: giro, escala: k * 0.78 }); return; }
       c.save(); c.translate(x, y); c.rotate(giro); c.scale(k, k);
       c.lineJoin = "round";
       const borde = () => { c.lineWidth = 10; c.strokeStyle = "#ffffff"; c.stroke(); c.lineWidth = 3; c.strokeStyle = "rgba(74,52,38,0.6)"; c.stroke(); };
@@ -555,6 +840,34 @@
     // ================================================================ portada
 
     portada(c, t) {
+      const img = this.pantalla("pantallas/portada");
+      if (img) { this._portadaIlustrada(c, img, t); return; }
+      this._portadaClasica(c, t);
+    }
+
+    // La portada ilustrada: la habitación pintada; el título, la cámara y el botón los pone el juego.
+    _portadaIlustrada(c, img, t) {
+      c.drawImage(img, 0, 0, 1920, 1080);
+      const X = 930;
+      if (this.hay("ilustrado/ui/pegatina-camara")) this.pintor.dibujar(c, "ilustrado/ui/pegatina-camara", X, 190 + Math.sin(t * 2) * 8, { escala: 1.5, rot: Math.sin(t * 1.3) * 0.04 });
+      c.textAlign = "center"; c.lineJoin = "round";
+      c.font = `bold 120px ${TITULO}`; c.lineWidth = 18; c.strokeStyle = "#ffffff";
+      c.strokeText("Circle & Snap", X, 400); c.fillStyle = "#e8573f"; c.fillText("Circle & Snap", X, 400);
+      c.font = `bold 54px ${LETRA}`; c.lineWidth = 10; c.strokeText("My Little Photo Album", X, 485); c.fillStyle = "#7a4a1e"; c.fillText("My Little Photo Album", X, 485);
+      this._botonJugar(c, X, 830, t);
+      this.zonas = [{ tipo: "jugar", x0: 0, y0: 0, x1: 1920, y1: 1080 }];
+    }
+
+    _botonJugar(c, x, y, t) {
+      const k = 1 + Math.sin(t * 3) * 0.05;
+      c.save(); c.translate(x, y); c.scale(k, k);
+      c.fillStyle = "rgba(60,40,20,0.25)"; c.beginPath(); c.arc(6, 10, 78, 0, TAU); c.fill();
+      c.fillStyle = "#5cb94a"; c.strokeStyle = "#2f6b2a"; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, 78, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(-22, -36); c.lineTo(38, 0); c.lineTo(-22, 36); c.closePath(); c.fill();
+      c.restore();
+    }
+
+    _portadaClasica(c, t) {
       this._papel(c, "#ffe9c2", "#ffdca6");
       // rayos suaves
       c.save(); c.translate(1150, 470); c.rotate(t * 0.05);
@@ -576,13 +889,7 @@
       c.font = `bold 120px ${TITULO}`; c.lineWidth = 18; c.strokeStyle = "#ffffff"; c.lineJoin = "round";
       c.strokeText("Circle & Snap", 1150, 690); c.fillStyle = "#e8573f"; c.fillText("Circle & Snap", 1150, 690);
       c.font = `bold 54px ${LETRA}`; c.fillStyle = "#7a4a1e"; c.fillText("My Little Photo Album", 1150, 770);
-      // botón de jugar
-      const k = 1 + Math.sin(t * 3) * 0.05;
-      c.save(); c.translate(1150, 900); c.scale(k, k);
-      c.fillStyle = "rgba(60,40,20,0.25)"; c.beginPath(); c.arc(6, 10, 78, 0, TAU); c.fill();
-      c.fillStyle = "#5cb94a"; c.strokeStyle = "#2f6b2a"; c.lineWidth = 8; c.beginPath(); c.arc(0, 0, 78, 0, TAU); c.fill(); c.stroke();
-      c.fillStyle = "#ffffff"; c.beginPath(); c.moveTo(-22, -36); c.lineTo(38, 0); c.lineTo(-22, 36); c.closePath(); c.fill();
-      c.restore();
+      this._botonJugar(c, 1150, 900, t);
       this.zonas = [{ tipo: "jugar", x0: 0, y0: 0, x1: 1920, y1: 1080 }];
     }
 
@@ -605,6 +912,15 @@
     zonaEn(p) { return this.zonas.slice().reverse().find((z) => p.x >= z.x0 && p.x <= z.x1 && p.y >= z.y0 && p.y <= z.y1) || null; }
   }
 
+  // El mapa ilustrado (pantallas/mapa, 1672 × 941 → 1920 × 1080): la zona de toque de cada destino
+  // sobre su dibujo (casa, granero y molino, acacia y charca) y dónde va su cartel.
+  Render.MAPA = {
+    kitchen: { zona: [10, 150, 540, 600], etiqueta: [610, 655] },
+    farm: { zona: [680, 30, 1300, 515], etiqueta: [990, 568] },
+    safari: { zona: [1320, 140, 1890, 580], etiqueta: [1600, 628] },
+  };
+  Render.MARCO = { kitchen: "ilustrado/ui/marco-amarillo", farm: "ilustrado/ui/marco-turquesa", safari: "ilustrado/ui/marco-estrellas" };
+  Render.SELLO = { kitchen: "cocina", farm: "granja", safari: "safari" };
   Render.LETRA = LETRA;
   Render.TITULO = TITULO;
   Render.facil = facil;

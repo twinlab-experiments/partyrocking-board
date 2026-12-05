@@ -696,30 +696,6 @@
   "notas": "cachorro provisional B (blanco con lunares, lazo amarillo): cola"
  },
  {
-  "id": "fondos/kitchen",
-  "ruta": "fondos/kitchen.png",
-  "tam": [
-   1920,
-   1080
-  ],
-  "categoria": "fondos",
-  "fuente": "procedural",
-  "licencia": "propio (scripts de tools/fabrica-sprites)",
-  "notas": "cocina cálida: pared con luz de ventana, azulejos, armarios verde agua, estante, ventana con cortinas de flores, dibujo enmarcado, horno, nevera con imanes, mesa con mantel de cuadros, alfombra y lámpara"
- },
- {
-  "id": "fondos/farm",
-  "ruta": "fondos/farm.png",
-  "tam": [
-   1920,
-   1080
-  ],
-  "categoria": "fondos",
-  "fuente": "procedural",
-  "licencia": "propio (scripts de tools/fabrica-sprites)",
-  "notas": "granja soleada: cielo en degradado, colinas con bruma, árboles con manzanas, granero rojo con pajar, molino, valla, prado con flores, estanque con nenúfares, barro y camino"
- },
- {
   "id": "props/farm-aspas",
   "ruta": "props/farm-aspas.png",
   "tam": [
@@ -744,6 +720,936 @@
   "notas": "puerta del granero"
  },
  {
+  "id": "fondos/kitchen",
+  "ruta": "fondos/kitchen.png",
+  "tam": [
+   1920,
+   1080
+  ],
+  "categoria": "fondos",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_background.png",
+  "sha256_master": "888d38bcd7394bab91463a3193da904aed51f2f63182d035255f3e0fe22518e5",
+  "notas": "cocina ilustrada (sin objetivos), 1672×941 → 1920×1080 cubriendo, escala única"
+ },
+ {
+  "id": "ilustrado/props/kitchen-nevera-abierta",
+  "ruta": "ilustrado/props/kitchen-nevera-abierta.png",
+  "tam": [
+   248,
+   276
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_fridge_plate.png",
+  "sha256_master": "291ed3bfd4a671f5e27ed8975509de847c957e6521d0940c7ed1f58be51ac3ae",
+  "notas": "la puerta de arriba de la nevera abierta (placa registrada con el fondo), solo el congelador"
+ },
+ {
+  "id": "ilustrado/objetos/apple",
+  "ruta": "ilustrado/objetos/apple.png",
+  "tam": [
+   252,
+   294
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_food_sheet_v2.png",
+  "sha256_master": "023ee3d98f621c3f5b331ca14324ff9fa2d7a68a8139340af602f84ce75c2022",
+  "notas": "apple"
+ },
+ {
+  "id": "ilustrado/objetos/banana",
+  "ruta": "ilustrado/objetos/banana.png",
+  "tam": [
+   404,
+   236
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_food_sheet_v2.png",
+  "sha256_master": "023ee3d98f621c3f5b331ca14324ff9fa2d7a68a8139340af602f84ce75c2022",
+  "notas": "banana"
+ },
+ {
+  "id": "ilustrado/objetos/milk",
+  "ruta": "ilustrado/objetos/milk.png",
+  "tam": [
+   316,
+   404
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_food_sheet_v2.png",
+  "sha256_master": "023ee3d98f621c3f5b331ca14324ff9fa2d7a68a8139340af602f84ce75c2022",
+  "notas": "milk"
+ },
+ {
+  "id": "ilustrado/objetos/bread",
+  "ruta": "ilustrado/objetos/bread.png",
+  "tam": [
+   444,
+   380
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_food_sheet_v2.png",
+  "sha256_master": "023ee3d98f621c3f5b331ca14324ff9fa2d7a68a8139340af602f84ce75c2022",
+  "notas": "bread"
+ },
+ {
+  "id": "ilustrado/objetos/cheese",
+  "ruta": "ilustrado/objetos/cheese.png",
+  "tam": [
+   376,
+   368
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_food_sheet_v2.png",
+  "sha256_master": "023ee3d98f621c3f5b331ca14324ff9fa2d7a68a8139340af602f84ce75c2022",
+  "notas": "cheese"
+ },
+ {
+  "id": "ilustrado/objetos/egg",
+  "ruta": "ilustrado/objetos/egg.png",
+  "tam": [
+   188,
+   236
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_food_sheet_v2.png",
+  "sha256_master": "023ee3d98f621c3f5b331ca14324ff9fa2d7a68a8139340af602f84ce75c2022",
+  "notas": "egg (distractor)"
+ },
+ {
+  "id": "ilustrado/objetos/spoon",
+  "ruta": "ilustrado/objetos/spoon.png",
+  "tam": [
+   468,
+   168
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_objects_sheet.png",
+  "sha256_master": "fb2bac4c985292e8e5eb631e887eb42ba76d295cfcf181a2acd69925bd876021",
+  "notas": "spoon"
+ },
+ {
+  "id": "ilustrado/objetos/cup",
+  "ruta": "ilustrado/objetos/cup.png",
+  "tam": [
+   296,
+   248
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_objects_sheet.png",
+  "sha256_master": "fb2bac4c985292e8e5eb631e887eb42ba76d295cfcf181a2acd69925bd876021",
+  "notas": "cup (distractor)"
+ },
+ {
+  "id": "ilustrado/objetos/carrot",
+  "ruta": "ilustrado/objetos/carrot.png",
+  "tam": [
+   444,
+   210
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_objects_sheet.png",
+  "sha256_master": "fb2bac4c985292e8e5eb631e887eb42ba76d295cfcf181a2acd69925bd876021",
+  "notas": "carrot (distractor)"
+ },
+ {
+  "id": "ilustrado/props/kitchen-olla",
+  "ruta": "ilustrado/props/kitchen-olla.png",
+  "tam": [
+   324,
+   242
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_ambient_elements_v2.png",
+  "sha256_master": "a8ac736198aec5ad1676d3e23b637d7a82328dbd760a71148f3ba11d29fabfd6",
+  "notas": "olla sobre el fuego (ambiente)"
+ },
+ {
+  "id": "ilustrado/props/kitchen-vapor",
+  "ruta": "ilustrado/props/kitchen-vapor.png",
+  "tam": [
+   264,
+   284
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_ambient_elements_v2.png",
+  "sha256_master": "a8ac736198aec5ad1676d3e23b637d7a82328dbd760a71148f3ba11d29fabfd6",
+  "notas": "vapor de la olla"
+ },
+ {
+  "id": "ilustrado/props/kitchen-hojas",
+  "ruta": "ilustrado/props/kitchen-hojas.png",
+  "tam": [
+   164,
+   324
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/kitchen/kitchen_ambient_elements_v2.png",
+  "sha256_master": "a8ac736198aec5ad1676d3e23b637d7a82328dbd760a71148f3ba11d29fabfd6",
+  "notas": "rama colgante de la planta (se mece)"
+ },
+ {
+  "id": "ilustrado/guias/zorro-reposo",
+  "ruta": "ilustrado/guias/zorro-reposo.png",
+  "tam": [
+   412,
+   684
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/guias/original_guides_sheet.png",
+  "sha256_master": "eaeac02be526ccf0c5c63f804297e1e976f3f2f8ed9318a7bb1777db23ed911f",
+  "notas": "guía original: zorro en reposo"
+ },
+ {
+  "id": "ilustrado/guias/zorro-celebrar",
+  "ruta": "ilustrado/guias/zorro-celebrar.png",
+  "tam": [
+   496,
+   638
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/guias/original_guides_sheet.png",
+  "sha256_master": "eaeac02be526ccf0c5c63f804297e1e976f3f2f8ed9318a7bb1777db23ed911f",
+  "notas": "guía original: zorro celebrando"
+ },
+ {
+  "id": "ilustrado/guias/liebre-reposo",
+  "ruta": "ilustrado/guias/liebre-reposo.png",
+  "tam": [
+   344,
+   704
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/guias/original_guides_sheet.png",
+  "sha256_master": "eaeac02be526ccf0c5c63f804297e1e976f3f2f8ed9318a7bb1777db23ed911f",
+  "notas": "guía original: liebre en reposo"
+ },
+ {
+  "id": "ilustrado/guias/liebre-celebrar",
+  "ruta": "ilustrado/guias/liebre-celebrar.png",
+  "tam": [
+   392,
+   646
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/guias/original_guides_sheet.png",
+  "sha256_master": "eaeac02be526ccf0c5c63f804297e1e976f3f2f8ed9318a7bb1777db23ed911f",
+  "notas": "guía original: liebre celebrando"
+ },
+ {
+  "id": "pantallas/portada",
+  "ruta": "pantallas/portada.png",
+  "tam": [
+   1920,
+   1080
+  ],
+  "categoria": "pantallas",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/ui_title_background.png",
+  "sha256_master": "2aef363664c87a97783ad8eac382453051dfaf742bf9bba10e7c383420ee1b25",
+  "notas": "fondo de la portada (título y botón en el juego)"
+ },
+ {
+  "id": "pantallas/mapa",
+  "ruta": "pantallas/mapa.png",
+  "tam": [
+   1920,
+   1080
+  ],
+  "categoria": "pantallas",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/ui_adventure_map.png",
+  "sha256_master": "8a4c3071c8d63f3704cac1ad38b0ee450f9197bae60de21f3ad49e8187477bb9",
+  "notas": "mapa de destinos (zonas, nombres y progreso en el juego)"
+ },
+ {
+  "id": "ilustrado/ui/album-tapa",
+  "ruta": "ilustrado/ui/album-tapa.png",
+  "tam": [
+   532,
+   358
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/album_cover.png",
+  "sha256_master": "df9b25c2df863f661398b47fc900d7867cceac35c4d0542053e27a206c2a3a9b",
+  "notas": "tapa del álbum (el título se escribe en el juego)"
+ },
+ {
+  "id": "ilustrado/ui/album-pagina",
+  "ruta": "ilustrado/ui/album-pagina.png",
+  "tam": [
+   1772,
+   778
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/album_page.png",
+  "sha256_master": "a1be9bb8b125d7ed14743e52338bf4ffc0fb18a031e67d799e4364368b34fe17",
+  "notas": "doble página del álbum (las fotos son capturas)"
+ },
+ {
+  "id": "ilustrado/ui/marco-instantanea",
+  "ruta": "ilustrado/ui/marco-instantanea.png",
+  "tam": [
+   684,
+   472
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/album_frames_sheet.png",
+  "sha256_master": "1d25036bdaf8f8ef3c958729db81ea197a4aefa8516ca16ced1aaf4fc3728937",
+  "notas": "marco de foto (instantanea), se estira por nueve trozos"
+ },
+ {
+  "id": "ilustrado/ui/marco-turquesa",
+  "ruta": "ilustrado/ui/marco-turquesa.png",
+  "tam": [
+   684,
+   468
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/album_frames_sheet.png",
+  "sha256_master": "1d25036bdaf8f8ef3c958729db81ea197a4aefa8516ca16ced1aaf4fc3728937",
+  "notas": "marco de foto (turquesa), se estira por nueve trozos"
+ },
+ {
+  "id": "ilustrado/ui/marco-amarillo",
+  "ruta": "ilustrado/ui/marco-amarillo.png",
+  "tam": [
+   684,
+   456
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/album_frames_sheet.png",
+  "sha256_master": "1d25036bdaf8f8ef3c958729db81ea197a4aefa8516ca16ced1aaf4fc3728937",
+  "notas": "marco de foto (amarillo), se estira por nueve trozos"
+ },
+ {
+  "id": "ilustrado/ui/marco-estrellas",
+  "ruta": "ilustrado/ui/marco-estrellas.png",
+  "tam": [
+   684,
+   456
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/album_frames_sheet.png",
+  "sha256_master": "1d25036bdaf8f8ef3c958729db81ea197a4aefa8516ca16ced1aaf4fc3728937",
+  "notas": "marco de foto (estrellas), se estira por nueve trozos"
+ },
+ {
+  "id": "ilustrado/ui/icono-repetir",
+  "ruta": "ilustrado/ui/icono-repetir.png",
+  "tam": [
+   204,
+   216
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/ui_icons_sheet.png",
+  "sha256_master": "936542b2caa6157504938ff9a89394bd23b4d27db26918ed284f9423952ec707",
+  "notas": "icono de botón: repetir"
+ },
+ {
+  "id": "ilustrado/ui/icono-album",
+  "ruta": "ilustrado/ui/icono-album.png",
+  "tam": [
+   212,
+   216
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/ui_icons_sheet.png",
+  "sha256_master": "936542b2caa6157504938ff9a89394bd23b4d27db26918ed284f9423952ec707",
+  "notas": "icono de botón: album"
+ },
+ {
+  "id": "ilustrado/ui/icono-volumen",
+  "ruta": "ilustrado/ui/icono-volumen.png",
+  "tam": [
+   216,
+   192
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/ui_icons_sheet.png",
+  "sha256_master": "936542b2caa6157504938ff9a89394bd23b4d27db26918ed284f9423952ec707",
+  "notas": "icono de botón: volumen"
+ },
+ {
+  "id": "ilustrado/ui/pegatina-estrella",
+  "ruta": "ilustrado/ui/pegatina-estrella.png",
+  "tam": [
+   264,
+   252
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/reward_stickers_sheet.png",
+  "sha256_master": "a85f6cffef1762c706926083adbb875f3062e93e22015839e74b5b0f9f9858ea",
+  "notas": "pegatina: estrella"
+ },
+ {
+  "id": "ilustrado/ui/pegatina-medalla",
+  "ruta": "ilustrado/ui/pegatina-medalla.png",
+  "tam": [
+   184,
+   264
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/reward_stickers_sheet.png",
+  "sha256_master": "a85f6cffef1762c706926083adbb875f3062e93e22015839e74b5b0f9f9858ea",
+  "notas": "pegatina: medalla"
+ },
+ {
+  "id": "ilustrado/ui/pegatina-camara",
+  "ruta": "ilustrado/ui/pegatina-camara.png",
+  "tam": [
+   264,
+   220
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/reward_stickers_sheet.png",
+  "sha256_master": "a85f6cffef1762c706926083adbb875f3062e93e22015839e74b5b0f9f9858ea",
+  "notas": "pegatina: camara"
+ },
+ {
+  "id": "ilustrado/ui/pegatina-granja",
+  "ruta": "ilustrado/ui/pegatina-granja.png",
+  "tam": [
+   220,
+   264
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/reward_stickers_sheet.png",
+  "sha256_master": "a85f6cffef1762c706926083adbb875f3062e93e22015839e74b5b0f9f9858ea",
+  "notas": "pegatina: granja"
+ },
+ {
+  "id": "ilustrado/ui/pegatina-safari",
+  "ruta": "ilustrado/ui/pegatina-safari.png",
+  "tam": [
+   264,
+   252
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/reward_stickers_sheet.png",
+  "sha256_master": "a85f6cffef1762c706926083adbb875f3062e93e22015839e74b5b0f9f9858ea",
+  "notas": "pegatina: safari"
+ },
+ {
+  "id": "ilustrado/ui/pegatina-cocina",
+  "ruta": "ilustrado/ui/pegatina-cocina.png",
+  "tam": [
+   264,
+   236
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/reward_stickers_sheet.png",
+  "sha256_master": "a85f6cffef1762c706926083adbb875f3062e93e22015839e74b5b0f9f9858ea",
+  "notas": "pegatina: cocina"
+ },
+ {
+  "id": "ilustrado/fx/enfoque",
+  "ruta": "ilustrado/fx/enfoque.png",
+  "tam": [
+   344,
+   336
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/photo_fx_sheet.png",
+  "sha256_master": "11d848f5ba7edf4df144166b5b85a2463cf36faad93611351cf21e09b260131f",
+  "notas": "decoración de la foto: enfoque"
+ },
+ {
+  "id": "ilustrado/fx/destello",
+  "ruta": "ilustrado/fx/destello.png",
+  "tam": [
+   344,
+   344
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/photo_fx_sheet.png",
+  "sha256_master": "11d848f5ba7edf4df144166b5b85a2463cf36faad93611351cf21e09b260131f",
+  "notas": "decoración de la foto: destello"
+ },
+ {
+  "id": "ilustrado/fx/alineacion",
+  "ruta": "ilustrado/fx/alineacion.png",
+  "tam": [
+   332,
+   344
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/photo_fx_sheet.png",
+  "sha256_master": "11d848f5ba7edf4df144166b5b85a2463cf36faad93611351cf21e09b260131f",
+  "notas": "decoración de la foto: alineacion"
+ },
+ {
+  "id": "ilustrado/fx/confeti",
+  "ruta": "ilustrado/fx/confeti.png",
+  "tam": [
+   312,
+   344
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/photo_fx_sheet.png",
+  "sha256_master": "11d848f5ba7edf4df144166b5b85a2463cf36faad93611351cf21e09b260131f",
+  "notas": "decoración de la foto: confeti"
+ },
+ {
+  "id": "ilustrado/fx/trazo",
+  "ruta": "ilustrado/fx/trazo.png",
+  "tam": [
+   344,
+   200
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/photo_fx_sheet.png",
+  "sha256_master": "11d848f5ba7edf4df144166b5b85a2463cf36faad93611351cf21e09b260131f",
+  "notas": "decoración de la foto: trazo"
+ },
+ {
+  "id": "ilustrado/fx/brillos",
+  "ruta": "ilustrado/fx/brillos.png",
+  "tam": [
+   344,
+   320
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/ui/photo_fx_sheet.png",
+  "sha256_master": "11d848f5ba7edf4df144166b5b85a2463cf36faad93611351cf21e09b260131f",
+  "notas": "decoración de la foto: brillos"
+ },
+ {
+  "id": "fondos/farm",
+  "ruta": "fondos/farm.png",
+  "tam": [
+   1920,
+   1080
+  ],
+  "categoria": "fondos",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_background.png",
+  "sha256_master": "c1db0686e80068b52918c53e9180b7ade57af00588aa004273487ffd09d8d9d7",
+  "notas": "granja ilustrada; la cabeza del molino sale de su placa (sin aspas pintadas: las aspas giran encima)"
+ },
+ {
+  "id": "ilustrado/objetos/cow",
+  "ruta": "ilustrado/objetos/cow.png",
+  "tam": [
+   532,
+   504
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_a_sheet.png",
+  "sha256_master": "520c49033d471466426fd2f76b977c76e501ad8db1b9199f6ba3c2fa6dd773f1",
+  "notas": "vaca"
+ },
+ {
+  "id": "ilustrado/objetos/cow-pose",
+  "ruta": "ilustrado/objetos/cow-pose.png",
+  "tam": [
+   544,
+   354
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_a_sheet.png",
+  "sha256_master": "aacd804c2dcec0660aa03076fee2292e31f2e348977595d3e09318bc883f66fa",
+  "notas": "vaca: pose"
+ },
+ {
+  "id": "ilustrado/objetos/pig",
+  "ruta": "ilustrado/objetos/pig.png",
+  "tam": [
+   388,
+   344
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_a_sheet.png",
+  "sha256_master": "520c49033d471466426fd2f76b977c76e501ad8db1b9199f6ba3c2fa6dd773f1",
+  "notas": "cerdo"
+ },
+ {
+  "id": "ilustrado/objetos/pig-pose",
+  "ruta": "ilustrado/objetos/pig-pose.png",
+  "tam": [
+   390,
+   250
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_a_sheet.png",
+  "sha256_master": "aacd804c2dcec0660aa03076fee2292e31f2e348977595d3e09318bc883f66fa",
+  "notas": "cerdo: pose"
+ },
+ {
+  "id": "ilustrado/objetos/sheep",
+  "ruta": "ilustrado/objetos/sheep.png",
+  "tam": [
+   396,
+   384
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_a_sheet.png",
+  "sha256_master": "520c49033d471466426fd2f76b977c76e501ad8db1b9199f6ba3c2fa6dd773f1",
+  "notas": "oveja"
+ },
+ {
+  "id": "ilustrado/objetos/sheep-pose",
+  "ruta": "ilustrado/objetos/sheep-pose.png",
+  "tam": [
+   398,
+   378
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_a_sheet.png",
+  "sha256_master": "aacd804c2dcec0660aa03076fee2292e31f2e348977595d3e09318bc883f66fa",
+  "notas": "oveja: pose"
+ },
+ {
+  "id": "ilustrado/objetos/horse",
+  "ruta": "ilustrado/objetos/horse.png",
+  "tam": [
+   600,
+   594
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_a_sheet.png",
+  "sha256_master": "520c49033d471466426fd2f76b977c76e501ad8db1b9199f6ba3c2fa6dd773f1",
+  "notas": "caballo"
+ },
+ {
+  "id": "ilustrado/objetos/horse-pose",
+  "ruta": "ilustrado/objetos/horse-pose.png",
+  "tam": [
+   602,
+   582
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_a_sheet.png",
+  "sha256_master": "aacd804c2dcec0660aa03076fee2292e31f2e348977595d3e09318bc883f66fa",
+  "notas": "caballo: pose"
+ },
+ {
+  "id": "ilustrado/objetos/chicken",
+  "ruta": "ilustrado/objetos/chicken.png",
+  "tam": [
+   232,
+   284
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_b_sheet.png",
+  "sha256_master": "91276495385dda5df36226198ee2d23647beff13d8566973b18713f089a50d4c",
+  "notas": "gallina"
+ },
+ {
+  "id": "ilustrado/objetos/chicken-pose",
+  "ruta": "ilustrado/objetos/chicken-pose.png",
+  "tam": [
+   258,
+   242
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_b_sheet.png",
+  "sha256_master": "9c58a8cf268e639825383b99fbc9a6ec08f6accc3cb61b29201464a5af8b2df4",
+  "notas": "gallina: pose"
+ },
+ {
+  "id": "ilustrado/objetos/duck",
+  "ruta": "ilustrado/objetos/duck.png",
+  "tam": [
+   224,
+   264
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_b_sheet.png",
+  "sha256_master": "91276495385dda5df36226198ee2d23647beff13d8566973b18713f089a50d4c",
+  "notas": "pato"
+ },
+ {
+  "id": "ilustrado/objetos/duck-pose",
+  "ruta": "ilustrado/objetos/duck-pose.png",
+  "tam": [
+   222,
+   266
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_b_sheet.png",
+  "sha256_master": "9c58a8cf268e639825383b99fbc9a6ec08f6accc3cb61b29201464a5af8b2df4",
+  "notas": "pato: pose"
+ },
+ {
+  "id": "ilustrado/objetos/cat",
+  "ruta": "ilustrado/objetos/cat.png",
+  "tam": [
+   276,
+   284
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_b_sheet.png",
+  "sha256_master": "91276495385dda5df36226198ee2d23647beff13d8566973b18713f089a50d4c",
+  "notas": "gato (distractor)"
+ },
+ {
+  "id": "ilustrado/objetos/cat-pose",
+  "ruta": "ilustrado/objetos/cat-pose.png",
+  "tam": [
+   276,
+   268
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_b_sheet.png",
+  "sha256_master": "9c58a8cf268e639825383b99fbc9a6ec08f6accc3cb61b29201464a5af8b2df4",
+  "notas": "gato (distractor): pose"
+ },
+ {
+  "id": "ilustrado/objetos/dog",
+  "ruta": "ilustrado/objetos/dog.png",
+  "tam": [
+   348,
+   324
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_animals_b_sheet.png",
+  "sha256_master": "91276495385dda5df36226198ee2d23647beff13d8566973b18713f089a50d4c",
+  "notas": "perro (distractor)"
+ },
+ {
+  "id": "ilustrado/objetos/dog-pose",
+  "ruta": "ilustrado/objetos/dog-pose.png",
+  "tam": [
+   298,
+   322
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_poses_b_sheet.png",
+  "sha256_master": "9c58a8cf268e639825383b99fbc9a6ec08f6accc3cb61b29201464a5af8b2df4",
+  "notas": "perro (distractor): pose"
+ },
+ {
+  "id": "ilustrado/props/farm-aspas",
+  "ruta": "ilustrado/props/farm-aspas.png",
+  "tam": [
+   324,
+   316
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_environment_sheet.png",
+  "sha256_master": "9410152a2c3b640c872cfdd5a787ed2095a8efd57f39623925de87ad6e60b1cf",
+  "notas": "aspas del molino (giran sobre el fondo con la placa)"
+ },
+ {
+  "id": "ilustrado/props/farm-ondas",
+  "ruta": "ilustrado/props/farm-ondas.png",
+  "tam": [
+   324,
+   64
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_environment_sheet.png",
+  "sha256_master": "9410152a2c3b640c872cfdd5a787ed2095a8efd57f39623925de87ad6e60b1cf",
+  "notas": "ondas del agua (el pato)"
+ },
+ {
+  "id": "ilustrado/props/farm-hierba",
+  "ruta": "ilustrado/props/farm-hierba.png",
+  "tam": [
+   176,
+   164
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_environment_sheet.png",
+  "sha256_master": "9410152a2c3b640c872cfdd5a787ed2095a8efd57f39623925de87ad6e60b1cf",
+  "notas": "mata de hierba que se mece"
+ },
+ {
+  "id": "ilustrado/props/farm-nube",
+  "ruta": "ilustrado/props/farm-nube.png",
+  "tam": [
+   484,
+   244
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/farm/farm_environment_sheet.png",
+  "sha256_master": "9410152a2c3b640c872cfdd5a787ed2095a8efd57f39623925de87ad6e60b1cf",
+  "notas": "nube que pasa"
+ },
+ {
   "id": "fondos/safari",
   "ruta": "fondos/safari.png",
   "tam": [
@@ -751,8 +1657,281 @@
    1080
   ],
   "categoria": "fondos",
-  "fuente": "procedural",
-  "licencia": "propio (scripts de tools/fabrica-sprites)",
-  "notas": "safari al atardecer: cielo cálido con resplandor, montañas con bruma, sabana en capas, acacia grande con sombra, árbol pequeño, roca, charca y arbustos"
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_background.png",
+  "sha256_master": "4944fd32030b1c691b934f33d5f2c0292caa25d92b8053b2f4bbff9f1412c584",
+  "notas": "safari ilustrado (sin objetivos)"
+ },
+ {
+  "id": "ilustrado/objetos/lion",
+  "ruta": "ilustrado/objetos/lion.png",
+  "tam": [
+   516,
+   454
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_a_sheet.png",
+  "sha256_master": "3b0ab6ae40e9cc8fb99985203caeb8df67ee12abe0a476502ba6640a92603155",
+  "notas": "león"
+ },
+ {
+  "id": "ilustrado/objetos/lion-pose",
+  "ruta": "ilustrado/objetos/lion-pose.png",
+  "tam": [
+   518,
+   456
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_a_sheet.png",
+  "sha256_master": "63239276aa37340dcdb2d3780675290e2b8a257c80db431d9d1316aec5ded197",
+  "notas": "león: pose"
+ },
+ {
+  "id": "ilustrado/objetos/elephant",
+  "ruta": "ilustrado/objetos/elephant.png",
+  "tam": [
+   784,
+   624
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_a_sheet.png",
+  "sha256_master": "3b0ab6ae40e9cc8fb99985203caeb8df67ee12abe0a476502ba6640a92603155",
+  "notas": "elefante"
+ },
+ {
+  "id": "ilustrado/objetos/elephant-pose",
+  "ruta": "ilustrado/objetos/elephant-pose.png",
+  "tam": [
+   844,
+   630
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_a_sheet.png",
+  "sha256_master": "63239276aa37340dcdb2d3780675290e2b8a257c80db431d9d1316aec5ded197",
+  "notas": "elefante: pose"
+ },
+ {
+  "id": "ilustrado/objetos/giraffe",
+  "ruta": "ilustrado/objetos/giraffe.png",
+  "tam": [
+   636,
+   864
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_a_sheet.png",
+  "sha256_master": "3b0ab6ae40e9cc8fb99985203caeb8df67ee12abe0a476502ba6640a92603155",
+  "notas": "jirafa"
+ },
+ {
+  "id": "ilustrado/objetos/giraffe-pose",
+  "ruta": "ilustrado/objetos/giraffe-pose.png",
+  "tam": [
+   774,
+   868
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_a_sheet.png",
+  "sha256_master": "63239276aa37340dcdb2d3780675290e2b8a257c80db431d9d1316aec5ded197",
+  "notas": "jirafa: pose"
+ },
+ {
+  "id": "ilustrado/objetos/zebra",
+  "ruta": "ilustrado/objetos/zebra.png",
+  "tam": [
+   456,
+   474
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_a_sheet.png",
+  "sha256_master": "3b0ab6ae40e9cc8fb99985203caeb8df67ee12abe0a476502ba6640a92603155",
+  "notas": "cebra"
+ },
+ {
+  "id": "ilustrado/objetos/zebra-pose",
+  "ruta": "ilustrado/objetos/zebra-pose.png",
+  "tam": [
+   460,
+   476
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_a_sheet.png",
+  "sha256_master": "63239276aa37340dcdb2d3780675290e2b8a257c80db431d9d1316aec5ded197",
+  "notas": "cebra: pose"
+ },
+ {
+  "id": "ilustrado/objetos/monkey",
+  "ruta": "ilustrado/objetos/monkey.png",
+  "tam": [
+   388,
+   404
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_b_sheet.png",
+  "sha256_master": "5e39d24a9aff5c45e575e8852c3e292565c49082fe2ff8eaea04010a6ad5b253",
+  "notas": "mono"
+ },
+ {
+  "id": "ilustrado/objetos/monkey-pose",
+  "ruta": "ilustrado/objetos/monkey-pose.png",
+  "tam": [
+   410,
+   390
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_b_sheet.png",
+  "sha256_master": "c785a7cfe2d47f1bda33147acf92cd3729ee8686a13ac9bea7e499fd90916294",
+  "notas": "mono: pose"
+ },
+ {
+  "id": "ilustrado/objetos/butterfly",
+  "ruta": "ilustrado/objetos/butterfly.png",
+  "tam": [
+   248,
+   234
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_b_sheet.png",
+  "sha256_master": "5e39d24a9aff5c45e575e8852c3e292565c49082fe2ff8eaea04010a6ad5b253",
+  "notas": "mariposa"
+ },
+ {
+  "id": "ilustrado/objetos/butterfly-pose",
+  "ruta": "ilustrado/objetos/butterfly-pose.png",
+  "tam": [
+   168,
+   206
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_b_sheet.png",
+  "sha256_master": "c785a7cfe2d47f1bda33147acf92cd3729ee8686a13ac9bea7e499fd90916294",
+  "notas": "mariposa: pose"
+ },
+ {
+  "id": "ilustrado/objetos/parrot",
+  "ruta": "ilustrado/objetos/parrot.png",
+  "tam": [
+   324,
+   324
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_b_sheet.png",
+  "sha256_master": "5e39d24a9aff5c45e575e8852c3e292565c49082fe2ff8eaea04010a6ad5b253",
+  "notas": "loro (distractor)"
+ },
+ {
+  "id": "ilustrado/objetos/parrot-pose",
+  "ruta": "ilustrado/objetos/parrot-pose.png",
+  "tam": [
+   340,
+   326
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_b_sheet.png",
+  "sha256_master": "c785a7cfe2d47f1bda33147acf92cd3729ee8686a13ac9bea7e499fd90916294",
+  "notas": "loro (distractor): pose"
+ },
+ {
+  "id": "ilustrado/objetos/frog",
+  "ruta": "ilustrado/objetos/frog.png",
+  "tam": [
+   208,
+   200
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_animals_b_sheet.png",
+  "sha256_master": "5e39d24a9aff5c45e575e8852c3e292565c49082fe2ff8eaea04010a6ad5b253",
+  "notas": "rana (distractor)"
+ },
+ {
+  "id": "ilustrado/objetos/frog-pose",
+  "ruta": "ilustrado/objetos/frog-pose.png",
+  "tam": [
+   198,
+   182
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_poses_b_sheet.png",
+  "sha256_master": "c785a7cfe2d47f1bda33147acf92cd3729ee8686a13ac9bea7e499fd90916294",
+  "notas": "rana (distractor): pose"
+ },
+ {
+  "id": "ilustrado/props/safari-ondas",
+  "ruta": "ilustrado/props/safari-ondas.png",
+  "tam": [
+   384,
+   152
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_environment_sheet.png",
+  "sha256_master": "828790ff1f965bd4312fd6f631bb6b007740f7a719655375fe4031be07ca7157",
+  "notas": "ondas de la charca"
+ },
+ {
+  "id": "ilustrado/props/safari-hojas",
+  "ruta": "ilustrado/props/safari-hojas.png",
+  "tam": [
+   404,
+   256
+  ],
+  "categoria": "ilustrado",
+  "fuente": "ilustrado",
+  "licencia": "del proyecto, sin licencia pública (ver ejemplos/circleandsnap/produccion/README.md)",
+  "procedencia": "ChatGPT Images, ilustración original del proyecto (ejemplos/circleandsnap/produccion/inventario.json)",
+  "origen": "ejemplos/circleandsnap/produccion/originales/safari/safari_environment_sheet.png",
+  "sha256_master": "828790ff1f965bd4312fd6f631bb6b007740f7a719655375fe4031be07ca7157",
+  "notas": "hojas que caen al tocar el árbol"
  }
 ]
